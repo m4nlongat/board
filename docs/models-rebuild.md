@@ -5,8 +5,18 @@ ratings (half-life 16, 25 % summer carry, opponent-adjusted, shrunk), projected 
 context, ridge stage 1 (margin / total) fit on 2017-2025, ridge stage 2 on the gap vs the ESPN opener (2023-25,
 n≈517, corr ≈ 0.34). Not yet ported: snap-count personnel features, 2016 "Opening" openers, the key-number
 margin distribution. Rolling check 2025 at |move| ≥ 1.0: ~30 bets, CLV EV around 0 (the original fit showed
-+1.2 % on 2023-25 opens), so the reads are labelled Provisional/refit and must earn a live record. NCAAF, NHL
-and MLB remain OFF.
++1.2 % on 2023-25 opens), so the reads are labelled Provisional/refit and must earn a live record.
+NCAAF is refit as `ncaaf-vas-refit-v1` (`lib/sports/ncaaf-vas.js`): sportsdataverse advanced box per team-game 2022-26,
+division-shrunk EW ratings (half-life 9, carry 0.7), online market rating from ESPN consensus closes, ridge stage 1,
+ridge stage 2 variant A on the ESPN BET/DraftKings opener (n≈2,000, corr ≈ 0.19 spread / 0.29 total). Variant A is
+UNPROVEN in the research; variant B (off-consensus opener) needs several books' openers, which the board now records
+per game (`hist[gid].opens`), so B can be fit from live captures later. Not ported: QB from player box, preseason
+talent / returning production (parquet only), key players. Rolling check 2025 at |move| ≥ 1.0: 23 bets, negative.
+NHL is refit as `nhl-vas-refit-v1` (`lib/sports/nhl-vas.js`): MoneyPuck team game logs (xG/goals/shots per 60, 5v5 xG
+share) 2021-26, EW opponent-adjusted team vector, rest/back-to-back, ridge-logistic stage 1, ridge stage 2 on the
+open→close logit move of the no-vig home probability (ESPN openers 2023-26). Rule: predicted move ≥ 0.08 logit →
+DIAMOND, ≥ 0.05 → GOLD. Not ported: goalie history vector, lineups, the shot-map CNN (the board's Goalie Matrix still
+shows GSAx). MLB stays OFF until the offseason build (regular-season rule).
 
 Status 2026-10-16. The fitted model files and the Node engines were lost with the original backend:
 `nfl/lib/vas-engine.js`, `nfl/lib/vas-data.js`, `data/cache/nfl-vas-model.json`, and the NCAAF / MLB / NHL
