@@ -1,0 +1,48 @@
+// In-page 4codds relay, injected by bridge.mjs into a real Brave tab on 4codds.com.
+// Taps the page's Phoenix websocket (100ms ticks) + polls the REST board, normalises, and POSTs to THE.BOARD.
+(function () {
+  'use strict';
+  if (window.__TB_BRIDGE__) return; window.__TB_BRIDGE__ = true;
+  const INGEST_URL = '__INGEST_URL__';
+  const INGEST_TOKEN = '__INGEST_TOKEN__';
+  const SPORTS = { 'football/NFL': 'nfl', 'football/NCAAF': 'ncaaf', 'baseball/MLB': 'mlb', 'hockey/NHL': 'nhl' };
+  const POST_MS = 500, BOARD_MS = 2500;
+  const BOOK_MAP = { SHARPBOOKC: 'circa', STN: 'stn', BOOMERS: 'boom', HARDROCK: 'hardrock', PINNACLE: 'pin', BETMGM: 'mgm', CAESARS: 'czr', DRAFTKINGS: 'dk', FANDUEL: 'fd', BET365: 'bet365', BETRIVERS: 'betrivers', UNIBET: 'unibet', BOVADA: 'bovada', BETONLINE: 'betonline', SHARPBOOKB: 'bookmaker', LOWVIG: 'lowvig', FANATICS: 'fanatics', NOVIG: 'novig', THESCORE: 'thescore' };
+  const state = {}; for (const s of Object.values(SPORTS)) state[s] = { roster: new Map(), books: new Map(), dirty: false };
+  const emptyLine = () => ({ ml: [null, null], s: null, so: [null, null], t: null, to: [null, null] });
+  const sportOfView = (v) => SPORTS[v] || null;
+  function putCell(sport, gid, cell) {
+    const [market, side, lineVal, , best] = cell;
+    if (!Array.isArray(best) || typeof best[0] !== 'string') return;
+    const key = BOOK_MAP[best[0]], odds = best[1]; if (!Number.isFinite(odds)) return;
+    const g = state[sport].books.get(gid) || {};
+    const set = (bk) => { const b = g[bk] || (g[bk] = emptyLine()); if (market === 'ml') b.ml[side === 'home' ? 0 : 1] = odds; else if (market === 'sp') { if (side === 'home') b.s = lineVal; b.so[side === 'home' ? 0 : 1] = odds; } else if (market === 'tot') { b.t = lineVal; b.to[side === 'over' ? 0 : 1] = odds; } };
+    if (key) set(key); set('4c');
+    g.__at = Date.now(); state[sport].books.set(gid, g); state[sport].dirty = true;
+  }
+  const NativeWS = window.WebSocket; let currentView = null;
+  window.WebSocket = function (url, protocols) {
+    const ws = protocols ? new NativeWS(url, protocols) : new NativeWS(url);
+    if (/\/socket\/websocket/.test(String(url))) {
+      ws.addEventListener('message', (ev) => { try { const f = JSON.parse(ev.data); if (f[3] === 'cells' && f[4] && f[4].g && Array.isArray(f[4].c)) { const sport = sportOfView(currentView) || guess(f[4].g); if (sport) for (const c of f[4].c) putCell(sport, f[4].g, c); } } catch (e) {} });
+      const os = ws.send.bind(ws); ws.send = (d) => { try { const f = JSON.parse(d); if (f[3] === 'phx_join' && f[4] && f[4].sub && f[4].sub.view) currentView = f[4].sub.view; } catch (e) {} return os(d); };
+    }
+    return ws;
+  };
+  window.WebSocket.prototype = NativeWS.prototype;
+  function guess(gid) { for (const [sp, st] of Object.entries(state)) if (st.books.has(gid) || st.roster.has(gid)) return sp; return null; }
+  async function pollBoard(view, sport) {
+    try { const r = await fetch('/api/v2/live/board/' + view, { headers: { accept: 'application/json' }, credentials: 'include' }); if (!r.ok) return; const d = await r.json();
+      for (const g of d.games || []) { if (!g.home || !g.away) continue; state[sport].roster.set(g.id, { home: { name: g.home.name, short: g.home.short }, away: { name: g.away.name, short: g.away.short }, start: g.start }); for (const c of g.cells || []) putCell(sport, g.id, c); } } catch (e) {}
+  }
+  async function flush() {
+    for (const [sport, st] of Object.entries(state)) { if (!st.dirty) continue; st.dirty = false; const games = [];
+      for (const [gid, books] of st.books) { const meta = st.roster.get(gid); if (!meta) continue; const clean = {}; for (const [k, v] of Object.entries(books)) if (k !== '__at') clean[k] = v; if (!Object.keys(clean).length) continue; games.push({ id: gid, home: meta.home, away: meta.away, start: meta.start, at: books.__at || Date.now(), books: clean }); }
+      if (!games.length) continue;
+      try { await fetch(INGEST_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body: JSON.stringify({ sport, at: Date.now(), games }) }); } catch (e) {} }
+  }
+  let i = 0; const views = Object.keys(SPORTS);
+  setInterval(() => { const v = views[i++ % views.length]; pollBoard(v, SPORTS[v]); }, Math.round(BOARD_MS / views.length));
+  setInterval(flush, POST_MS);
+  console.log('[THE.BOARD bridge] in-page relay running ->', INGEST_URL);
+})();

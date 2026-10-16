@@ -1,0 +1,6 @@
+{
+  "ingestUrl": "https://the-board-production-c37f.up.railway.app/api/ingest/4codds",
+  "ingestToken": "PASTE_INGEST_TOKEN_HERE",
+  "bravePath": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+  "port": 9222
+}
