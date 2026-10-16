@@ -1,0 +1,13 @@
+{
+  "name": "the-board",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "THE.BOARD — NFL / NCAAF / MLB / NHL betting boards. Rebuilt server for the original front end.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/"
+  }
+}

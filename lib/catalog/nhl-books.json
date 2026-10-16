@@ -1,0 +1,330 @@
+[
+{
+"key": "circa",
+"name": "Circa Sports",
+"short": "Circa",
+"vegas": true
+},
+{
+"key": "pin",
+"name": "Pinnacle",
+"short": "Pinnacle"
+},
+{
+"key": "stn",
+"name": "Station Casinos",
+"short": "Station",
+"vegas": true
+},
+{
+"key": "boom",
+"name": "Boomer's",
+"short": "Boomer's",
+"vegas": true
+},
+{
+"key": "czr",
+"name": "Caesars",
+"short": "Caesars",
+"vegas": true
+},
+{
+"key": "mgm",
+"name": "BetMGM",
+"short": "BetMGM",
+"vegas": true
+},
+{
+"key": "sp",
+"name": "South Point",
+"short": "S. Point",
+"vegas": true
+},
+{
+"key": "wg",
+"name": "Westgate SuperBook",
+"short": "Westgate",
+"vegas": true
+},
+{
+"key": "wynn",
+"name": "Wynn",
+"short": "Wynn",
+"vegas": true
+},
+{
+"key": "dk",
+"name": "DraftKings",
+"short": "DK"
+},
+{
+"key": "fd",
+"name": "FanDuel",
+"short": "FanDuel"
+},
+{
+"key": "bet365",
+"name": "bet365",
+"short": "bet365"
+},
+{
+"key": "betonline",
+"name": "BetOnline",
+"short": "BetOnline"
+},
+{
+"key": "hardrock",
+"name": "Hard Rock Bet",
+"short": "Hard Rock"
+},
+{
+"key": "betr",
+"name": "betr",
+"short": "betr"
+},
+{
+"key": "bovada",
+"name": "Bovada",
+"short": "Bovada"
+},
+{
+"key": "novig",
+"name": "Novig",
+"short": "Novig"
+},
+{
+"key": "1xbet",
+"name": "1xBet",
+"short": "1xBet"
+},
+{
+"key": "ps3838",
+"name": "PS3838",
+"short": "PS3838"
+},
+{
+"key": "betrivers",
+"name": "BetRivers",
+"short": "BetRivers"
+},
+{
+"key": "betus",
+"name": "BetUS",
+"short": "BetUS"
+},
+{
+"key": "bet105",
+"name": "Bet105",
+"short": "Bet105"
+},
+{
+"key": "bookmaker",
+"name": "Bookmaker.eu",
+"short": "Bookmaker.eu"
+},
+{
+"key": "lowvig",
+"name": "LowVig",
+"short": "LowVig"
+},
+{
+"key": "mybookie",
+"name": "MyBookie",
+"short": "MyBookie"
+},
+{
+"key": "stake",
+"name": "Stake",
+"short": "Stake"
+},
+{
+"key": "thescore",
+"name": "theScore",
+"short": "theScore"
+},
+{
+"key": "thunderpick",
+"name": "Thunderpick",
+"short": "Thunderpick"
+},
+{
+"key": "versus",
+"name": "Versus",
+"short": "Versus"
+},
+{
+"key": "saba",
+"name": "SABA",
+"short": "SABA"
+},
+{
+"key": "polymarket",
+"name": "Polymarket",
+"short": "Polymarket"
+},
+{
+"key": "kalshi",
+"name": "Kalshi",
+"short": "Kalshi"
+},
+{
+"key": "goldrush",
+"name": "Goldrush",
+"short": "Goldrush"
+},
+{
+"key": "ballybet",
+"name": "Bally Bet",
+"short": "Bally Bet"
+},
+{
+"key": "unibet",
+"name": "Unibet",
+"short": "Unibet"
+},
+{
+"key": "galera",
+"name": "Galera.bet",
+"short": "Galera.bet"
+},
+{
+"key": "ladbrokes",
+"name": "Ladbrokes",
+"short": "Ladbrokes"
+},
+{
+"key": "gemini",
+"name": "Gemini",
+"short": "Gemini"
+},
+{
+"key": "betparx",
+"name": "betPARX",
+"short": "betPARX"
+},
+{
+"key": "ladbrokes_uk",
+"name": "Ladbrokes UK",
+"short": "Ladbrokes UK"
+},
+{
+"key": "bwin",
+"name": "bwin",
+"short": "bwin"
+},
+{
+"key": "unibet_ca",
+"name": "Unibet (Canada)",
+"short": "Unibet (Canada)"
+},
+{
+"key": "sportzino",
+"name": "Sportzino",
+"short": "Sportzino"
+},
+{
+"key": "coral",
+"name": "Coral",
+"short": "Coral"
+},
+{
+"key": "paddypower",
+"name": "Paddy Power",
+"short": "Paddy Power"
+},
+{
+"key": "betway",
+"name": "Betway",
+"short": "Betway"
+},
+{
+"key": "rebet",
+"name": "Rebet",
+"short": "Rebet"
+},
+{
+"key": "sx_bet",
+"name": "SX Bet",
+"short": "SX Bet"
+},
+{
+"key": "matchbook",
+"name": "Matchbook",
+"short": "Matchbook"
+},
+{
+"key": "fanatics",
+"name": "Fanatics",
+"short": "Fanatics"
+},
+{
+"key": "prophetx",
+"name": "ProphetX",
+"short": "ProphetX"
+},
+{
+"key": "robinhood",
+"name": "Robinhood",
+"short": "Robinhood"
+},
+{
+"key": "betano",
+"name": "Betano",
+"short": "Betano"
+},
+{
+"key": "fliff",
+"name": "Fliff",
+"short": "Fliff"
+},
+{
+"key": "underdog",
+"name": "Underdog Fantasy",
+"short": "Underdog Fantasy"
+},
+{
+"key": "smarkets",
+"name": "Smarkets",
+"short": "Smarkets"
+},
+{
+"key": "sbobet",
+"name": "SBOBET",
+"short": "SBOBET"
+},
+{
+"key": "prizepicks",
+"name": "PrizePicks",
+"short": "PrizePicks"
+},
+{
+"key": "bet365_us",
+"name": "Bet365 US",
+"short": "Bet365 US"
+},
+{
+"key": "betfair",
+"name": "Betfair",
+"short": "Betfair"
+},
+{
+"key": "betfair_lay",
+"name": "Betfair Exchange (Lay)",
+"short": "Betfair Exchange (Lay)"
+},
+{
+"key": "fanatics_markets",
+"name": "Fanatics Markets",
+"short": "Fanatics Markets"
+},
+{
+"key": "thrillzz",
+"name": "Thrillzz",
+"short": "Thrillzz"
+},
+{
+"key": "skybet",
+"name": "Sky Bet",
+"short": "Sky Bet"
+}
+]

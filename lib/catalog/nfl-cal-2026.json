@@ -1,0 +1,200 @@
+[
+{
+"type": 2,
+"week": 1,
+"label": "Week 1",
+"detail": "Sep 6-15",
+"start": "2026-09-06T07:00Z",
+"end": "2026-09-16T06:59Z",
+"id": "2026-2-01"
+},
+{
+"type": 2,
+"week": 2,
+"label": "Week 2",
+"detail": "Sep 16-22",
+"start": "2026-09-16T07:00Z",
+"end": "2026-09-23T06:59Z",
+"id": "2026-2-02"
+},
+{
+"type": 2,
+"week": 3,
+"label": "Week 3",
+"detail": "Sep 23-29",
+"start": "2026-09-23T07:00Z",
+"end": "2026-09-30T06:59Z",
+"id": "2026-2-03"
+},
+{
+"type": 2,
+"week": 4,
+"label": "Week 4",
+"detail": "Sep 30-Oct 6",
+"start": "2026-09-30T07:00Z",
+"end": "2026-10-07T06:59Z",
+"id": "2026-2-04"
+},
+{
+"type": 2,
+"week": 5,
+"label": "Week 5",
+"detail": "Oct 7-13",
+"start": "2026-10-07T07:00Z",
+"end": "2026-10-14T06:59Z",
+"id": "2026-2-05"
+},
+{
+"type": 2,
+"week": 6,
+"label": "Week 6",
+"detail": "Oct 14-20",
+"start": "2026-10-14T07:00Z",
+"end": "2026-10-21T06:59Z",
+"id": "2026-2-06"
+},
+{
+"type": 2,
+"week": 7,
+"label": "Week 7",
+"detail": "Oct 21-27",
+"start": "2026-10-21T07:00Z",
+"end": "2026-10-28T06:59Z",
+"id": "2026-2-07"
+},
+{
+"type": 2,
+"week": 8,
+"label": "Week 8",
+"detail": "Oct 28-Nov 3",
+"start": "2026-10-28T07:00Z",
+"end": "2026-11-04T07:59Z",
+"id": "2026-2-08"
+},
+{
+"type": 2,
+"week": 9,
+"label": "Week 9",
+"detail": "Nov 4-10",
+"start": "2026-11-04T08:00Z",
+"end": "2026-11-11T07:59Z",
+"id": "2026-2-09"
+},
+{
+"type": 2,
+"week": 10,
+"label": "Week 10",
+"detail": "Nov 11-17",
+"start": "2026-11-11T08:00Z",
+"end": "2026-11-18T07:59Z",
+"id": "2026-2-10"
+},
+{
+"type": 2,
+"week": 11,
+"label": "Week 11",
+"detail": "Nov 18-24",
+"start": "2026-11-18T08:00Z",
+"end": "2026-11-25T07:59Z",
+"id": "2026-2-11"
+},
+{
+"type": 2,
+"week": 12,
+"label": "Week 12",
+"detail": "Nov 25-Dec 1",
+"start": "2026-11-25T08:00Z",
+"end": "2026-12-02T07:59Z",
+"id": "2026-2-12"
+},
+{
+"type": 2,
+"week": 13,
+"label": "Week 13",
+"detail": "Dec 2-8",
+"start": "2026-12-02T08:00Z",
+"end": "2026-12-09T07:59Z",
+"id": "2026-2-13"
+},
+{
+"type": 2,
+"week": 14,
+"label": "Week 14",
+"detail": "Dec 9-15",
+"start": "2026-12-09T08:00Z",
+"end": "2026-12-16T07:59Z",
+"id": "2026-2-14"
+},
+{
+"type": 2,
+"week": 15,
+"label": "Week 15",
+"detail": "Dec 16-22",
+"start": "2026-12-16T08:00Z",
+"end": "2026-12-23T07:59Z",
+"id": "2026-2-15"
+},
+{
+"type": 2,
+"week": 16,
+"label": "Week 16",
+"detail": "Dec 23-29",
+"start": "2026-12-23T08:00Z",
+"end": "2026-12-30T07:59Z",
+"id": "2026-2-16"
+},
+{
+"type": 2,
+"week": 17,
+"label": "Week 17",
+"detail": "Dec 30-Jan 5",
+"start": "2026-12-30T08:00Z",
+"end": "2027-01-06T07:59Z",
+"id": "2026-2-17"
+},
+{
+"type": 2,
+"week": 18,
+"label": "Week 18",
+"detail": "Jan 6-12",
+"start": "2027-01-06T08:00Z",
+"end": "2027-01-13T07:59Z",
+"id": "2026-2-18"
+},
+{
+"type": 3,
+"week": 1,
+"label": "Wild Card",
+"detail": "Jan 13-19",
+"start": "2027-01-13T08:00Z",
+"end": "2027-01-20T07:59Z",
+"id": "2026-3-01"
+},
+{
+"type": 3,
+"week": 2,
+"label": "Divisional Round",
+"detail": "Jan 20-26",
+"start": "2027-01-20T08:00Z",
+"end": "2027-01-27T07:59Z",
+"id": "2026-3-02"
+},
+{
+"type": 3,
+"week": 3,
+"label": "Conference Championship",
+"detail": "Jan 27-Feb 2",
+"start": "2027-01-27T08:00Z",
+"end": "2027-02-03T07:59Z",
+"id": "2026-3-03"
+},
+{
+"type": 3,
+"week": 4,
+"label": "Super Bowl",
+"detail": "Feb 3-15",
+"start": "2027-02-03T08:00Z",
+"end": "2027-02-16T07:59Z",
+"id": "2026-3-04"
+}
+]

@@ -1,0 +1,6 @@
+original/samples/
+/data/
+.env
+.env.local
+docs/
+*.log
