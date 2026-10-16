@@ -29,29 +29,35 @@ async function getJSON(url) { const r = await fetch(url); return r.json(); }
 let id = 0; const pending = new Map();
 function rpc(ws, method, params = {}, sessionId) { return new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); }); }
 
-async function main() {
-  // wait for the debugger
-  let ver = null; for (let i = 0; i < 40; i++) { try { ver = await getJSON(`http://localhost:${PORT}/json/version`); break; } catch { await sleep(500); } }
-  if (!ver) { console.error('Could not reach Brave DevTools. Is another Brave using this profile?'); return; }
+async function connect() {
+  let ver = null; for (let i = 0; i < 60; i++) { try { ver = await getJSON(`http://localhost:${PORT}/json/version`); break; } catch { await sleep(500); } }
+  if (!ver) throw new Error('Could not reach Brave DevTools on port ' + PORT);
   const ws = new WebSocket(ver.webSocketDebuggerUrl);
-  await new Promise((r) => (ws.onopen = r));
-  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); }
-    if (m.method === 'Target.attachedToTarget') attachPage(m.params.sessionId, m.params.targetInfo); };
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('debugger socket error')); });
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); }
+    if (m.method === 'Target.attachedToTarget') attachPage(ws, m.params.sessionId, m.params.targetInfo); };
   await rpc(ws, 'Target.setDiscoverTargets', { discover: true });
   await rpc(ws, 'Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
   console.log('Bridge connected. Relaying 4codds ->', cfg.ingestUrl, '\nKeep this window and the Brave window open. Minimise them; the board updates live.');
-
-  async function attachPage(sessionId, info) {
-    if (info.type !== 'page' || !/4codds\.com/.test(info.url || '')) return;
-    try {
-      await rpc(ws, 'Page.enable', {}, sessionId);
-      await rpc(ws, 'Runtime.enable', {}, sessionId);
-      await rpc(ws, 'Page.addScriptToEvaluateOnNewDocument', { source: inpage }, sessionId);
-      await rpc(ws, 'Runtime.evaluate', { expression: inpage }, sessionId); // run now too
-      console.log('Injected relay into', info.url);
-    } catch (e) { /* page may navigate; re-attach handles it */ }
-  }
-  // keep process alive
-  setInterval(() => {}, 1 << 30);
+  return ws;
 }
-main().catch((e) => { console.error('bridge error:', e.message); });
+async function attachPage(ws, sessionId, info) {
+  if (info.type !== 'page' || !/4codds\.com/.test(info.url || '')) return;
+  try {
+    await rpc(ws, 'Page.enable', {}, sessionId);
+    await rpc(ws, 'Runtime.enable', {}, sessionId);
+    await rpc(ws, 'Page.addScriptToEvaluateOnNewDocument', { source: inpage }, sessionId);
+    await rpc(ws, 'Runtime.evaluate', { expression: inpage }, sessionId);
+    console.log(new Date().toLocaleTimeString(), 'injected relay into', info.url);
+  } catch (e) { /* navigations re-attach */ }
+}
+async function main() {
+  let fails = 0;
+  for (;;) {
+    try { const ws = await connect(); fails = 0; await new Promise((res) => { ws.onclose = () => { console.log('debugger disconnected; reconnecting…'); res(); }; }); }
+    catch (e) { fails++; console.error('bridge:', e.message, fails >= 5 ? '(is the Brave window still open?)' : ''); }
+    await sleep(Math.min(2000 * (fails + 1), 15000));
+  }
+}
+setInterval(() => console.log(new Date().toLocaleTimeString(), 'bridge alive'), 60_000).unref?.();
+main();

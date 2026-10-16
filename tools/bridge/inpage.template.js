@@ -33,7 +33,7 @@
   function guess(gid) { for (const [sp, st] of Object.entries(state)) if (st.books.has(gid) || st.roster.has(gid)) return sp; return null; }
   async function pollBoard(view, sport) {
     try { const r = await fetch('/api/v2/live/board/' + view, { headers: { accept: 'application/json' }, credentials: 'include' }); if (!r.ok) return; const d = await r.json();
-      for (const g of d.games || []) { if (!g.home || !g.away) continue; state[sport].roster.set(g.id, { home: { name: g.home.name, short: g.home.short }, away: { name: g.away.name, short: g.away.short }, start: g.start }); for (const c of g.cells || []) putCell(sport, g.id, c); } } catch (e) {}
+      for (const g of d.games || []) { if (!g.home || !g.away) continue; state[sport].roster.set(g.id, { home: { name: g.home.name, short: g.home.short }, away: { name: g.away.name, short: g.away.short }, start: g.start, main: g.main || {} }); for (const c of g.cells || []) putCell(sport, g.id, c); } } catch (e) {}
   }
   async function flush() {
     for (const [sport, st] of Object.entries(state)) { if (!st.dirty) continue; st.dirty = false; const games = [];
@@ -41,8 +41,34 @@
       if (!games.length) continue;
       try { await fetch(INGEST_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body: JSON.stringify({ sport, at: Date.now(), games }) }); } catch (e) {} }
   }
+  // --- history enrichment: fills each book's own column (both sides), which best-per-cell can't ---
+  const ENRICH_MS = 1200;
+  function setBook(sport, gid, code, market, side, lineVal, odds) {
+    const key = BOOK_MAP[code]; if (!key || !Number.isFinite(odds)) return;
+    const g = state[sport].books.get(gid) || {}; const b = g[key] || (g[key] = emptyLine());
+    if (market === 'ml') b.ml[side === 'home' ? 0 : 1] = odds;
+    else if (market === 'sp') { if (side === 'home') b.s = lineVal; b.so[side === 'home' ? 0 : 1] = odds; }
+    else if (market === 'tot') { b.t = lineVal; b.to[side === 'over' ? 0 : 1] = odds; }
+    g.__at = Date.now(); state[sport].books.set(gid, g); state[sport].dirty = true;
+  }
+  async function history(gid, market, line) {
+    const q = line != null ? '?market=' + market + '&line=' + line : '?market=' + market;
+    try { const r = await fetch('/api/v2/live/game/' + gid + '/history' + q, { headers: { accept: 'application/json' }, credentials: 'include' }); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+  }
+  const enrichQ = []; let enrichI = 0;
+  function refreshQueue() { enrichQ.length = 0; for (const [sport, st] of Object.entries(state)) for (const [gid, meta] of st.roster) enrichQ.push({ sport, gid, main: meta.main || {} }); }
+  async function enrichOne() {
+    if (!enrichQ.length) refreshQueue(); if (!enrichQ.length) return;
+    const { sport, gid, main } = enrichQ[enrichI++ % enrichQ.length];
+    for (const [market, line] of [['ml', null], ['sp', main.sp], ['tot', main.tot]]) {
+      if (market !== 'ml' && line == null) continue;
+      const d = await history(gid, market, line); if (!d || !Array.isArray(d.series)) continue;
+      for (const ser of d.series) { const bks = ser.books || {}; for (const code of Object.keys(bks)) { const pts = bks[code]; const last = pts && pts[pts.length - 1]; if (!last || last[1] == null) continue; setBook(sport, gid, code, ser.market || market, ser.side, ser.line != null ? ser.line : line, last[1]); } }
+    }
+  }
   let i = 0; const views = Object.keys(SPORTS);
   setInterval(() => { const v = views[i++ % views.length]; pollBoard(v, SPORTS[v]); }, Math.round(BOARD_MS / views.length));
+  setInterval(() => { enrichOne().catch(() => {}); }, ENRICH_MS);
   setInterval(flush, POST_MS);
   console.log('[THE.BOARD bridge] in-page relay running ->', INGEST_URL);
 })();
