@@ -30,6 +30,7 @@ npx @railway/cli@latest up
 | `server.js` | Entry point (loads `.env.local`, starts HTTP) |
 | `lib/app.js` | Router: identity, activity log, root routes, owner area, sport APIs, front-end files |
 | `lib/sports/football.js` | NFL + NCAAF engine (ESPN, Action Network, Pinnacle, Open-Meteo, nflverse) |
+| `lib/sports/nfl-vas.js`, `lib/sports/nfl-vas-data.js` | NFL VAS model: refit of `docs/research-nfl.md` (nflverse play-by-play + ESPN openers), walk-forward ratings, ridge stages, anchored live reads |
 | `lib/sports/nhl.js` | NHL engine (NHL API, Action Network + Pinnacle + ESPN lines, ESPN injuries, MoneyPuck) |
 | `lib/sports/mlb.js` | MLB engine (MLB Stats API, Baseball Savant, Action Network, Pinnacle) |
 | `lib/owner.js`, `lib/admin.js` | Owner sign-in, Admin Center data, exports |

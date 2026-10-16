@@ -1,5 +1,13 @@
 # Rebuilding the VAS models
 
+**2026-10-16 status.** NFL is refit and live as `nfl-vas-refit-v1` (`lib/sports/nfl-vas.js`): walk-forward EW
+ratings (half-life 16, 25 % summer carry, opponent-adjusted, shrunk), projected QB from last game's passer, schedule
+context, ridge stage 1 (margin / total) fit on 2017-2025, ridge stage 2 on the gap vs the ESPN opener (2023-25,
+n≈517, corr ≈ 0.34). Not yet ported: snap-count personnel features, 2016 "Opening" openers, the key-number
+margin distribution. Rolling check 2025 at |move| ≥ 1.0: ~30 bets, CLV EV around 0 (the original fit showed
++1.2 % on 2023-25 opens), so the reads are labelled Provisional/refit and must earn a live record. NCAAF, NHL
+and MLB remain OFF.
+
 Status 2026-10-16. The fitted model files and the Node engines were lost with the original backend:
 `nfl/lib/vas-engine.js`, `nfl/lib/vas-data.js`, `data/cache/nfl-vas-model.json`, and the NCAAF / MLB / NHL
 equivalents. Nothing under `original/` contains them (the front end only renders their output). No copy was
