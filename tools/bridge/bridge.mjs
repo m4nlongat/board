@@ -1,6 +1,6 @@
 // THE.BOARD 4codds bridge agent. Drives a real Brave (so Cloudflare sees a real browser) over the DevTools protocol:
 // opens 4codds.com, injects the in-page relay on every navigation, and keeps the tab alive. No extension, nothing to paste.
-// Config: tools/bridge/config.json { "ingestUrl": "...", "ingestToken": "...", "bravePath": "...", "port": 9222 }.
+// Config: tools/bridge/config.json { "ingestUrl": "..." or ["...", "..."] (every board to feed), "ingestToken": "...", "bravePath": "...", "port": 9222 }.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -13,8 +13,9 @@ const BRAVE = cfg.bravePath || '/Applications/Brave Browser.app/Contents/MacOS/B
 const PORT = cfg.port || 9222;
 const PROFILE = cfg.profileDir || path.join(os.homedir(), '.the-board-bridge', 'brave-profile');
 const START_URL = 'https://4codds.com/football/nfl';
+const INGEST_URLS = [].concat(cfg.ingestUrl || []).filter(Boolean);
 const inpage = fs.readFileSync(path.join(here, 'inpage.template.js'), 'utf8')
-  .replace('__INGEST_URL__', cfg.ingestUrl).replace('__INGEST_TOKEN__', cfg.ingestToken);
+  .replace('__INGEST_URLS__', JSON.stringify(INGEST_URLS)).replace('__INGEST_TOKEN__', cfg.ingestToken);
 
 if (!fs.existsSync(BRAVE)) { console.error('Brave not found at', BRAVE, '\nSet "bravePath" in tools/bridge/config.json.'); process.exit(1); }
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -38,7 +39,7 @@ async function connect() {
     if (m.method === 'Target.attachedToTarget') attachPage(ws, m.params.sessionId, m.params.targetInfo); };
   await rpc(ws, 'Target.setDiscoverTargets', { discover: true });
   await rpc(ws, 'Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
-  console.log('Bridge connected. Relaying 4codds ->', cfg.ingestUrl, '\nKeep this window and the Brave window open. Minimise them; the board updates live.');
+  console.log('Bridge connected. Relaying 4codds ->', INGEST_URLS.join(', '), '\nKeep this window and the Brave window open. Minimise them; the board updates live.');
   return ws;
 }
 async function attachPage(ws, sessionId, info) {

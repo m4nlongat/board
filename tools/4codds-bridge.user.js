@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   // ---- CONFIG: set these two, then save. INGEST_TOKEN must equal the board's INGEST_TOKEN env var. ----
-  const INGEST_URL = 'https://the-board-production-c37f.up.railway.app/api/ingest/4codds';
+  const INGEST_URLS = ['https://the-board-production-c37f.up.railway.app/api/ingest/4codds', 'https://board-production-967419ce.up.railway.app/api/ingest/4codds'];
   const INGEST_TOKEN = 'REPLACE_WITH_INGEST_TOKEN';
   const SPORTS = { 'football/NFL': 'nfl', 'football/NCAAF': 'ncaaf', 'baseball/MLB': 'mlb', 'hockey/NHL': 'nhl' };
   const POST_MS = 500;      // how often to flush changes to the board
@@ -93,7 +93,7 @@
         games.push({ id: gid, home: meta.home, away: meta.away, start: meta.start, at, books: clean });
       }
       if (!games.length) continue;
-      try { await fetch(INGEST_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body: JSON.stringify({ sport, at: Date.now(), games }) }); }
+      try { const body = JSON.stringify({ sport, at: Date.now(), games }); await Promise.all(INGEST_URLS.map((u) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body }).catch(() => {}))); }
       catch (e) { /* retry next cycle */ }
     }
   }
@@ -101,5 +101,5 @@
   let i = 0;
   setInterval(() => { const views = Object.keys(SPORTS); const v = views[i++ % views.length]; pollBoard(v, SPORTS[v]); }, BOARD_MS / Object.keys(SPORTS).length);
   setInterval(flush, POST_MS);
-  console.log('[THE.BOARD bridge] running. Relaying 4codds ->', INGEST_URL);
+  console.log('[THE.BOARD bridge] running. Relaying 4codds ->', INGEST_URLS.join(', '));
 })();
