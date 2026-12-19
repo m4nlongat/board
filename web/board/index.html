@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odds board · THE.BOARD</title>
+<meta name="description" content="Every book's price side by side, with the fair no-vig line, the best price and its edge.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="stylesheet" href="/board/board.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/nfl/" aria-label="THE.BOARD home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="currentColor"/><path d="M21 21 L33 32 L21 43" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="38.5" width="15" height="5" rx="2.5" fill="var(--bg)"/></svg>
+    <span>THE<b>.</b>BOARD</span>
+  </a>
+  <nav class="seg" id="sports" aria-label="Sport"></nav>
+  <nav class="links"><a href="/edges">Edges</a><a id="classic" href="/nfl/">Classic board</a></nav>
+</header>
+
+<section class="bar">
+  <div class="seg small" id="markets" role="tablist" aria-label="Market">
+    <button data-m="s" role="tab">Spread</button><button data-m="t" role="tab">Total</button><button data-m="ml" role="tab">Moneyline</button>
+  </div>
+  <div class="seg small" id="sort" aria-label="Sort">
+    <button data-s="time">Start time</button><button data-s="edge">Best edge</button>
+  </div>
+  <label class="search"><input id="q" type="search" placeholder="Filter teams" autocomplete="off" spellcheck="false"></label>
+  <div class="feeds" id="feeds" aria-live="polite"></div>
+</section>
+
+<main>
+  <div class="legend">
+    <span><i class="dot fresh"></i>Current</span><span><i class="dot aging"></i>Aging</span><span><i class="dot unverified"></i>Unconfirmed</span>
+    <span><b class="chip best">-105</b>Best price</span><span><b class="chip pos">+2.1%</b>Edge vs fair</span>
+    <span class="muted">Fair = Pinnacle no-vig, else the median no-vig across books at the same number.</span>
+  </div>
+  <div class="wrap" id="wrap"><table id="grid" aria-describedby="status"></table></div>
+  <p class="status" id="status">Loading prices…</p>
+</main>
+<script src="/board/board.js" defer></script>
+</body>
+</html>
