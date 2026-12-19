@@ -1432,3 +1432,18 @@ html body .card.list .li{padding:12px 14px;border-bottom:1px solid var(--line);g
 html body .card.list .li:last-child{border-bottom:0}
 html body .card.list .li:hover{background:color-mix(in srgb,var(--surface) 92%,#fff 8%)}
 html body .sec-h h2{letter-spacing:-.01em}
+/* NHL-BOARD: same page shape as the NFL/NCAAF board: heading and stats, market tabs in a card, odds table first, goal replays after */
+html body #board-view{display:flex;flex-direction:column;gap:16px}
+html body #board-view .nh-headline{order:1;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:12px 0 4px}
+html body #board-view .nh-headline h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:2px 0 0}
+html body #board-view .nh-dayline{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3,var(--ink-2))}
+html body #board-view .nh-toolbar{order:2;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+html body #board-view #game-list{order:3}
+html body #board-view .goalie-matrix{order:4}
+html body #board-view .nh-hero-grid{order:5;margin-top:8px}
+html body #board-view .nh-hero-grid::before{content:"Latest goal and replays";display:block;grid-column:1/-1;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3,var(--ink-2));margin-bottom:-4px}
+html body #board-view .nh-toolbar .market-note{margin-left:auto}
+html body #board-view #slate-status{order:0}
+
+/* creator support card: not part of the odds board */
+.creator-card,.creator-card-copy{display:none!important}
