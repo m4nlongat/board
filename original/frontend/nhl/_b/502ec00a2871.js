@@ -1942,7 +1942,7 @@ function gameState(g){return g.final?'Final':g.state==='in'?(g.intermission?'Int
    so the puck line and the total show a dash, with the reason in the tooltip. Pregame only. Estimates, not picks. */
 const MODEL_TIP={ml:"The model's fair moneyline: its win chance for each side (team, goalie and lineup fundamentals) with no vig. An estimate, not a pick.",s:'No model number: the NHL model predicts who wins, not by how many goals, so it has no fair puck line.',t:'No model number: the NHL model has no totals stage.'};
 // Before puck drop and on finished games (the pregame number); hidden while a game is in play.
-function modelHome(g){const v=g.vas;return (g.state==='pre'&&!g.final||g.final)&&v&&v.status==='OK'&&v.pHome>0&&v.pHome<1?v.pHome:null;}
+function modelHome(g){const v=g.vas;return v&&v.status==='OK'&&v.pHome>0&&v.pHome<1?v.pHome:null;}
 function fairAm(p){if(!(p>0&&p<1))return null;if(window.BoardFair)return BoardFair.american(p);const v=p>=.5?-100*p/(1-p):100*(1-p)/p;return Math.abs(v)>2500?null:Math.round(v);}
 const signed=v=>v==null?'—':v>0?'+'+v:'−'+Math.abs(v);
 function modelFoot(g){const p=modelHome(g);if(p==null||NH.market!=='ml')return '';const fav=p>=.5?'home':'away',v=fairAm(fav==='home'?p:1-p);return v==null?'':'<span class="mdl-b" title="'+esc(MODEL_TIP.ml)+'"><i>Model</i><b>'+esc(g[fav].abbr+' '+signed(v))+'</b></span>';}
