@@ -58,3 +58,13 @@ test('model: prices each side at any number, takes out the push on whole numbers
   assert.ok(m.p.home > 50 && m.fair.home < 0);
   assert.equal(modelOf('nhl', { vas: { status: 'OK', pHome: 0.6 } }).pHome, 0.6);
 });
+
+test('tickets and money: the feed gives home and over, the other side is the rest; run line is the spread', async () => {
+  const { splitsOf } = await import('../lib/oddsboard.js');
+  const sp = splitsOf({ s: { tix: 62, money: 80 }, t: { tix: 55, money: null }, ml: null });
+  assert.deepEqual(sp.s, { home: { tix: 62, money: 80 }, away: { tix: 38, money: 20 } });
+  assert.deepEqual(sp.t, { over: { tix: 55, money: null }, under: { tix: 45, money: null } });
+  assert.equal(sp.ml, undefined);
+  assert.deepEqual(splitsOf({ rl: { tix: 40, money: 30 } }).s.away, { tix: 60, money: 70 });
+  assert.equal(splitsOf(null), null);
+});

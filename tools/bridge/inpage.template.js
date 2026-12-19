@@ -3,8 +3,7 @@
 (function () {
   'use strict';
   if (window.__TB_BRIDGE__) return; window.__TB_BRIDGE__ = true;
-  const INGEST_URLS = __INGEST_URLS__;   // one board or several (e.g. two Railway projects)
-  const INGEST_TOKEN = '__INGEST_TOKEN__';
+  const TARGETS = __INGEST_TARGETS__;   // [{ url, token }]: one board or several, each with its own INGEST_TOKEN
   const SPORTS = { 'football/NFL': 'nfl', 'football/NCAAF': 'ncaaf', 'baseball/MLB': 'mlb', 'hockey/NHL': 'nhl' };
   const POST_MS = 500, BOARD_MS = 2500;
   const BOOK_MAP = { SHARPBOOKC: 'circa', STN: 'stn', BOOMERS: 'boom', HARDROCK: 'hardrock', PINNACLE: 'pin', BETMGM: 'mgm', CAESARS: 'czr', DRAFTKINGS: 'dk', FANDUEL: 'fd', BET365: 'bet365', BETRIVERS: 'betrivers', UNIBET: 'unibet', BOVADA: 'bovada', BETONLINE: 'betonline', SHARPBOOKB: 'bookmaker', LOWVIG: 'lowvig', FANATICS: 'fanatics', NOVIG: 'novig', THESCORE: 'thescore' };
@@ -39,7 +38,19 @@
     for (const [sport, st] of Object.entries(state)) { if (!st.dirty) continue; st.dirty = false; const games = [];
       for (const [gid, books] of st.books) { const meta = st.roster.get(gid); if (!meta) continue; const clean = {}; for (const [k, v] of Object.entries(books)) if (k !== '__at') clean[k] = v; if (!Object.keys(clean).length) continue; games.push({ id: gid, home: meta.home, away: meta.away, start: meta.start, at: books.__at || Date.now(), books: clean }); }
       if (!games.length) continue;
-      const body = JSON.stringify({ sport, at: Date.now(), games }); await Promise.all(INGEST_URLS.map((u) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body }).catch(() => {}))); }
+      const body = JSON.stringify({ sport, at: Date.now(), games });
+      await Promise.all(TARGETS.map((t) => fetch(t.url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': t.token }, body })
+        .then((r) => { sent[t.url] = r.ok ? { ok: true, at: Date.now(), n: (sent[t.url]?.n || 0) + games.length } : { ok: false, at: Date.now(), why: 'refused (' + r.status + ')' }; })
+        .catch(() => { sent[t.url] = { ok: false, at: Date.now(), why: 'unreachable' }; }))); }
+    badge();
+  }
+  // A small status pill on the 4codds page, so it is clear the relay runs and whether each board accepts it.
+  const sent = {};
+  function badge() {
+    let el = document.getElementById('tb-bridge'); if (!el) { el = document.createElement('div'); el.id = 'tb-bridge'; el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:2147483647;font:600 12px/1.35 system-ui,sans-serif;background:#0B0D12;color:#F2F5FA;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:320px'; document.body.appendChild(el); }
+    const rows = TARGETS.map((t) => { const s = sent[t.url], host = t.url.replace(/^https?:\/\//, '').split('/')[0].split('.')[0];
+      return '<div>' + (s ? (s.ok ? '<span style="color:#30D17B">●</span> ' + host + ': sending · ' + new Date(s.at).toLocaleTimeString() : '<span style="color:#FF453A">●</span> ' + host + ': ' + s.why) : '<span style="color:#F5B83D">●</span> ' + host + ': waiting for prices') + '</div>'; }).join('');
+    el.innerHTML = '<div style="opacity:.7;margin-bottom:2px">THE.BOARD bridge</div>' + rows;
   }
   // --- history enrichment: fills each book's own column (both sides), which best-per-cell can't ---
   const ENRICH_MS = 1200;
@@ -70,5 +81,6 @@
   setInterval(() => { const v = views[i++ % views.length]; pollBoard(v, SPORTS[v]); }, Math.round(BOARD_MS / views.length));
   setInterval(() => { enrichOne().catch(() => {}); }, ENRICH_MS);
   setInterval(flush, POST_MS);
-  console.log('[THE.BOARD bridge] in-page relay running ->', INGEST_URLS.join(', '));
+  badge();
+  console.log('[THE.BOARD bridge] in-page relay running ->', TARGETS.map((t) => t.url).join(', '));
 })();
