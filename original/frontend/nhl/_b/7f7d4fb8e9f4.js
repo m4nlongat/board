@@ -1945,6 +1945,15 @@ const MODEL_TIP={ml:"The model's fair moneyline: its win chance for each side (t
 function modelHome(g){const v=g.vas;return v&&v.status==='OK'&&v.pHome>0&&v.pHome<1?v.pHome:null;}
 function fairAm(p){if(!(p>0&&p<1))return null;if(window.BoardFair)return BoardFair.american(p);const v=p>=.5?-100*p/(1-p):100*(1-p)/p;return Math.abs(v)>2500?null:Math.round(v);}
 const signed=v=>v==null?'—':v>0?'+'+v:'−'+Math.abs(v);
+
+// Model vs best price (moneyline, pregame): the model's fair price for each side beside the best price you can take, and the
+// expected value of taking that best price if the model is right. Hidden in play and after the game: the model is pregame.
+function vsBest(g,s,b){const p=modelHome(g);if(p==null||NH.market!=='ml'||g.state!=='pre'||g.final)return null;const ps=s==='home'?p:1-p,fair=fairAm(ps);if(fair==null)return null;
+ const q=b&&b.q?Number(b.q.american_odds):null,ev=q==null?null:ps*dec(q)-1;return {fair,q,ev,ps};}
+function vsHTML(g,s1,s2,b1,b2){const one=(s,b)=>{const v=vsBest(g,s,b);if(!v)return '';const team=s==='home'?g.home.abbr:s==='away'?g.away.abbr:s;
+  const pos=v.ev!=null&&v.ev>0.005,tip='Model fair price for '+team+' '+signed(v.fair)+(v.q!=null?' · best '+signed(v.q)+(b?' at '+bookName(b.book):'')+' · expected value '+(v.ev>=0?'+':'−')+Math.abs(v.ev*100).toFixed(1)+'% per $1 if the model is right':' · no fresh price');
+  return '<span class="mdl-vs-i'+(pos?' pos':'')+'" title="'+esc(tip)+'"><b>'+esc(team)+'</b> model '+signed(v.fair)+(v.q!=null?' <i>vs</i> '+signed(v.q)+' <em>'+(v.ev>=0?'+':'−')+Math.abs(v.ev*100).toFixed(1)+'%</em>':'')+'</span>';};
+ const a=one(s1,b1),c=one(s2,b2);return a||c?'<div class="mdl-vs">'+a+c+'</div>':'';}
 function modelFoot(g){const p=modelHome(g);if(p==null||NH.market!=='ml')return '';const fav=p>=.5?'home':'away',v=fairAm(fav==='home'?p:1-p);return v==null?'':'<span class="mdl-b" title="'+esc(MODEL_TIP.ml)+'"><i>Model</i><b>'+esc(g[fav].abbr+' '+signed(v))+'</b></span>';}
 // My books (design/mybooks.js): the books this user starred; nothing is highlighted until they pick some.
 const isMyBook=k=>!!(window.MyBooks&&MyBooks.has(k)),myBkCls=k=>isMyBook(k)?' my-bk':'',myBkStar=k=>isMyBook(k)?'<span class="my-bk-star" aria-hidden="true">★</span>':'';
@@ -1998,11 +2007,11 @@ function statusHTML(g){return g.state==='in'?'<b class="nb-live"><i class="dot">
 function tableHTML(games,books){const m=NH.market,[s1,s2]=SIDES(m);
  const head='<thead><tr><th class="l stk">Matchup</th><th class="mdl-th" title="'+esc(MODEL_TIP[m])+'">Model</th><th title="The median fresh price across the books">Market</th><th>Best</th>'+books.map(b=>'<th data-bk="'+esc(b)+'" data-bk-move tabindex="0"'+(isMyBook(b)?' class="my-bk"':'')+' title="'+esc(bookName(b)+(isMyBook(b)?' · one of my books':'')+' · drag, or Alt+Arrow, to move this column')+'">'+myBkStar(b)+esc(bookName(b))+'</th>').join('')+'<th>Replays</th></tr></thead>';
  const rows=games.map(g=>{const b1=bestOf(g,m,s1),b2=bestOf(g,m,s2),clips=(g.goals||[]).filter(x=>x.clip).length,p=modelHome(g);
-  const tip=p==null?(g.state!=='pre'&&!g.final?'The model is hidden while a game is in play.':(g.vas&&g.vas.reason)||'No model read for this game yet.'):MODEL_TIP[m];
+  const tip=p==null?(g.state!=='pre'&&!g.final?'No model read for this game.':(g.vas&&g.vas.reason)||'No model read for this game yet.'):MODEL_TIP[m];
   return '<tr data-game-row="'+esc(g.id)+'"><td class="l stk"><button type="button" class="nb-mu" data-game="'+esc(g.id)+'" aria-label="'+esc(g.away.name+' at '+g.home.name+': game room')+'"><span class="nb-st">'+statusHTML(g)+(g.preseason?'<small>Preseason</small>':'')+'</span><span class="nb-tms">'+teamLine(g,'away')+teamLine(g,'home')+'</span></button></td>'
    +'<td class="mdl-td" title="'+esc(tip)+'"><div class="st2"><span class="px num mdl">'+modelSide(g,s1)+'</span><span class="px num mdl">'+modelSide(g,s2)+'</span></div></td>'
    +'<td><div class="st2">'+marketCell(g,m,s1)+marketCell(g,m,s2)+'</div></td>'
-   +'<td><div class="st2">'+(b1?cell(g,b1.book,m,s1,b1,bookName(b1.book)):'<span class="px na">—</span>')+(b2?cell(g,b2.book,m,s2,b2,bookName(b2.book)):'<span class="px na">—</span>')+'</div></td>'
+   +'<td><div class="st2">'+(b1?cell(g,b1.book,m,s1,b1,bookName(b1.book)):'<span class="px na">—</span>')+(b2?cell(g,b2.book,m,s2,b2,bookName(b2.book)):'<span class="px na">—</span>')+'</div>'+vsHTML(g,s1,s2,b1,b2)+'</td>'
    +books.map(b=>'<td'+(isMyBook(b)?' class="my-bk"':'')+'><div class="st2">'+cell(g,b,m,s1,b1)+cell(g,b,m,s2,b2)+'</div></td>').join('')
    +'<td>'+(clips?'<button type="button" class="goal-watch" data-goals="'+esc(g.id)+'"><span class="play-glyph">▶</span> '+clips+'</button>':'<span class="clip-pending">'+(g.state==='pre'?'After puck drop':'Pending')+'</span>')+'</td></tr>';}).join('');
  return '<div class="nb-wrap" tabindex="0" role="region" aria-label="Every sportsbook. Scroll sideways for all books."><table class="nb-table has-model">'+head+'<tbody>'+rows+'</tbody></table></div>';}
@@ -2010,7 +2019,7 @@ function phoneHTML(games){const m=NH.market,[s1,s2]=SIDES(m),pb=NH.phBook;
  const head='<div class="nb-hd" aria-hidden="true"><span>'+MKT_NAME[m]+'</span><span>'+(pb==='mkt'?'Market':myBkStar(pb)+esc(bookName(pb)))+'</span><span>Best</span></div>';
  return '<div class="nb-card">'+head+games.map(g=>{const row=(side,ps)=>{const b=bestOf(g,m,ps);return '<div class="nb-r">'+teamLine(g,side)+(pb==='mkt'?marketCell(g,m,ps):cell(g,pb,m,ps,null))+(b?cell(g,b.book,m,ps,b,(isMyBook(b.book)?'★':'')+bookName(b.book)):'<span class="px na">—</span>')+'</div>';};
   const clips=(g.goals||[]).filter(x=>x.clip).length;
-  return '<div class="nb-g" data-game-row="'+esc(g.id)+'">'+row('away',s1)+row('home',s2)+'<div class="nb-f">'+modelFoot(g)+statusHTML(g)+(g.preseason?'<span>Preseason</span>':'')+(clips?'<button type="button" class="goal-watch" data-goals="'+esc(g.id)+'"><span class="play-glyph">▶</span> Goals '+clips+'</button>':'')+'<button type="button" class="nb-room" data-game="'+esc(g.id)+'">Game room <span aria-hidden="true">›</span></button></div></div>';}).join('')+'</div>';}
+  return '<div class="nb-g" data-game-row="'+esc(g.id)+'">'+row('away',s1)+row('home',s2)+vsHTML(g,'away','home',bestOf(g,'ml','away'),bestOf(g,'ml','home'))+'<div class="nb-f">'+modelFoot(g)+statusHTML(g)+(g.preseason?'<span>Preseason</span>':'')+(clips?'<button type="button" class="goal-watch" data-goals="'+esc(g.id)+'"><span class="play-glyph">▶</span> Goals '+clips+'</button>':'')+'<button type="button" class="nb-room" data-game="'+esc(g.id)+'">Game room <span aria-hidden="true">›</span></button></div></div>';}).join('')+'</div>';}
 // My books (design/mybooks.js): "My books only" filters the columns; the order is yours, or your books first.
 const arrangeBooks=keys=>window.MyBooks&&MyBooks.arrange?MyBooks.arrange(keys.map(key=>({key}))).map(b=>b.key):keys;
 function boardHTML(shown){const books=arrangeBooks(boardBooks(shown));const live=shown.filter(g=>g.state==='in'),soon=shown.filter(g=>g.state==='pre'&&!g.final),done=shown.filter(g=>g.final||g.state==='post');
