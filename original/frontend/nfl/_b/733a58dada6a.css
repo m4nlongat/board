@@ -1,5 +1,5 @@
 /* app.css */
-/* Hook & Ladder — the Bing Bong Live system: one family (Geist), one live accent (red), team colors only as
+/* Pick Six — the Bing Bong Live system: one family (Geist), one live accent (red), team colors only as
    identifiers. One addition for a betting app: a calm green that means only "this ticket is winning". */
 :root{
   color-scheme:light;
@@ -154,6 +154,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .fieldv .fd{stroke:var(--accent);stroke-width:.7}
 .fieldv .drive{fill:var(--ink);opacity:.09}
 .fieldv .ball{fill:var(--ink)}
+.fieldv .swp{stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;opacity:.5;stroke-dasharray:1;animation:swp .45s ease-out}
+@keyframes swp{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fieldv .to{fill:var(--ink-2)}
+.fieldv .to.off{fill:var(--ink-3);opacity:.22}
 .fieldv text{font:600 3.2px var(--font);fill:var(--ink-3);text-anchor:middle;dominant-baseline:middle}
 .fieldv .ezl{font-size:3.4px;fill:var(--ink-2);letter-spacing:.2px}
 .fieldv.rz .turf{fill:var(--fill)}
@@ -871,20 +875,22 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 @media (min-width:1440px){
   .head,.view-h{max-width:1400px}
 }
-/* opener read (js/model.js) */
-.mv-list{list-style:none;margin:6px 0 8px;padding:0}.mv-list li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line,rgba(127,127,127,.2));font-size:13px}.mv-list li b{white-space:nowrap}
-.model-read .mr-read{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);margin-bottom:8px}
+/* model read + Injury Matrix (js/model.js) */
+.model-read .mr-read{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
 .model-read .mr-read p{margin:0;font-size:14px;line-height:1.4}.model-read .mr-read .tag{align-self:flex-start}
 .model-read .mr-why{font-size:12px !important;color:var(--ink-2)}.model-read .mr-quiet{font-size:13px;color:var(--ink-2);margin:0}
+.model-read .mr-injs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.model-read .mr-inj .k{font-size:12px;font-weight:600;margin-bottom:6px}
+.model-read table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.model-read th{text-align:left;color:var(--ink-2);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+.model-read td{padding:5px 6px;border-bottom:1px solid var(--line)}
+@media (max-width:700px){.model-read .mr-injs{grid-template-columns:1fr}}
 
-/* The model is the lane to find first (owner, 2026-09-23): Model column + chip on the board, accent on the model panels. */
+/* The model is the lane to find first (owner, 2026-09-23; same as NCAAF): Model column on the board, a "Model" label
+   leading each game's footer line on phones. */
 .bt td.mdl-td{white-space:nowrap;padding-left:10px;padding-right:10px}
 .bt .px.mdl{font-weight:650;color:var(--ink);background:none}
 .br-f .mdl-b{display:inline-flex;align-items:baseline;gap:5px}
 .br-f .mdl-b i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .br-f .mdl-b b{color:var(--ink);font-weight:650}
-.gs-sec.model-read{border-left:3px solid var(--accent);padding-left:12px}
-.gs-sec.model-read>.sub-h{box-shadow:inset 0 -2px 0 var(--accent);padding-bottom:4px}
 
 /* Injury report rows in the game sheet (sheets.js injuryReportPanel). */
 .inj-r { margin: 6px 0; font-size: 13px; line-height: 1.35; }
@@ -892,7 +898,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* account.css */
-/* Hook & Ladder — "Your bets" card (account.js). Same tool-card system. */
+/* Pick Six — "Your bets" card (account.js). Same tool-card system. */
 .acct .acct-link{margin-top:var(--s2)}
 .acct .acct-link .btn{margin-top:0}
 .acct-code-show{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--s2);border-radius:var(--r-md);background:var(--fill);text-align:center;font-size:13px;color:var(--ink-2)}
@@ -906,7 +912,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* kelly.css */
-/* Hook & Ladder — Kelly bet sizing (kelly.js). Same tool-card system as the other calculators. */
+/* Pick Six — Kelly bet sizing (kelly.js). Same tool-card system as the other calculators. */
 .kelly .k-fld{margin-top:var(--s3)}
 .kelly .k-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:500;color:var(--ink-2)}
 .kelly .k-h b{font-size:17px;font-weight:650;color:var(--ink)}
@@ -959,7 +965,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* clv.css */
-/* Hook & Ladder — Closing line value report card (clv.js). Ink only: this measures prices, not wins. */
+/* Pick Six — Closing line value report card (clv.js). Ink only: this measures prices, not wins. */
 .clv{padding:var(--s2);margin-bottom:var(--s3)}
 .clv h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em}
 .clv-lede{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2)}
@@ -987,7 +993,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* hitlist.css */
-/* Hook & Ladder — "Most likely to hit" (hitlist.js). One card: a header, three summary numbers, a ranked list.
+/* Pick Six — "Most likely to hit" (hitlist.js). One card: a header, three summary numbers, a ranked list.
    Green only where your ticket is winning right now; everything else is ink, so the ranking reads at a glance. */
 .hit{padding:var(--s2) 0 4px;margin-bottom:var(--s3)}
 .hit-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 var(--s2)}
@@ -1081,7 +1087,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* sweat.css */
-/* Hook & Ladder — Sweat mode. Tokens only. Three text sizes per card: the huge chance, 15px body, 12px labels.
+/* Pick Six — Sweat mode. Tokens only. Three text sizes per card: the huge chance, 15px body, 12px labels.
    Green means only "this bet is winning right now"; red only means live. */
 
 /* entry point in the Live tab's "Your sweat" label */
@@ -1213,7 +1219,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* tmachine.css */
-/* Hook & Ladder — Line Time Machine. Tokens only; dark mode comes through them. */
+/* Pick Six — Line Time Machine. Tokens only; dark mode comes through them. */
 
 /* ---------- entry row under the game sheet's chart ---------- */
 .tm-open{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;padding:0 16px;border-radius:var(--r-md);background:var(--surface);font-size:14px;font-weight:600;color:var(--ink);text-align:left}
@@ -1383,7 +1389,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* weather.css */
-/* Hook & Ladder — Weather watch (weather.js). A compact card on the Board: ink only, no accent, no green. */
+/* Pick Six — Weather watch (weather.js). A compact card on the Board: ink only, no accent, no green. */
 .wx{margin-top:var(--s2);padding:var(--s2) 0 4px}
 .wx-h{display:flex;flex-direction:column;gap:2px;padding:0 var(--s2)}
 .wx-h h3{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
@@ -1410,7 +1416,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* share.css */
-/* Hook & Ladder — share a bet as an image (share.js): the Share button on bet cards and the preview sheet. */
+/* Pick Six — share a bet as an image (share.js): the Share button on bet cards and the preview sheet. */
 .bet-f .share-btn{display:inline-flex;align-items:center;gap:6px}
 .share-btn svg{width:14px;height:14px;flex:none}
 .share-f{display:flex;align-items:center;gap:4px;margin-right:-12px}
@@ -1434,7 +1440,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* limits.css */
-/* Hook & Ladder — Play limits (limits.js): the Tools card, the note in the bet slip, and the line in My bets.
+/* Pick Six — Play limits (limits.js): the Tools card, the note in the bet slip, and the line in My bets.
    Plain and quiet: ink only, never red, never green. */
 .lim .lim-now{margin-top:12px;font-size:13px;line-height:1.45;color:var(--ink-2)}
 .lim .lim-now b{color:var(--ink);font-weight:600}
@@ -1618,7 +1624,7 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
 
 
 /* vas.css */
-/* Hook & Ladder — VAS (vas.js). NCAAF only.
+/* Pick Six — VAS + Live Trigger (vas.js). NFL only.
 
    THE QUIET STATE IS THE PRODUCT. On a normal Sunday nothing fires for hours, so ARMED is a recessed
    one-liner with no rule and no number, WATCHING says what it is waiting on, and a FIRED card is the
@@ -1779,11 +1785,6 @@ textarea.inp{height:72px;padding:12px 14px;font-size:15px;font-weight:500;resize
   .vas-cond{flex-basis:100%}
 }
 
-
-/* App rule 2: a measured gap always says how much to trust it. Solid is ink; Thin is recessed. */
-.vas-read{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--fill)}
-.vas-read.solid{color:var(--ink)}
-.vas-read.thin{color:var(--ink-3)}
 
 
 /* security.css */
@@ -3325,3 +3326,8 @@ canvas.xdad{position:fixed;left:-100px;bottom:max(2px,env(safe-area-inset-bottom
 #xsport .feed-updated{padding:12px 22px}
 #xsport .feed-note b{color:#dfe7f3;font-weight:600}
 #xsport .feed-msg{margin:8px 0 0;font-size:10px;line-height:1.5;color:#b2bfd1}
+
+/* BOARD-CLEAN: quiet price captions. A feed price needs no label; only aging/stale prices keep a small flag. */
+.px small.integrity-fresh[data-state=UNVERIFIED],.px small.integrity-fresh[data-state=FRESH],.px .integrity-fresh[data-state=UNVERIFIED]{display:none!important}
+.px small.integrity-fresh[data-state=AGING],.px small.integrity-fresh[data-state=STALE]{opacity:.7}
+.px.pre small{opacity:.55}
