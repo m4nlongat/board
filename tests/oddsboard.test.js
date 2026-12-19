@@ -21,3 +21,23 @@ test('without a sharp book the fair line is the median no-vig; wild prices are f
   assert.equal(m.quotes.c.home.suspect, true);
   assert.notEqual(m.best.home.book, 'c');
 });
+
+test('arbitrage: best prices on both sides that pay more than they cost', async () => {
+  const { arbOf } = await import('../lib/oddsboard.js');
+  const a = arbOf(['home', 'away'], { home: { book: 'x', odds: 110 }, away: { book: 'y', odds: 105 } });
+  assert.ok(a.pct > 3 && a.pct < 4);
+  assert.ok(Math.abs(a.stakes.home + a.stakes.away - 100) < 0.05);
+  assert.equal(arbOf(['home', 'away'], { home: { book: 'x', odds: -110 }, away: { book: 'y', odds: -110 } }), null);
+});
+
+test('line movement is measured from the first market seen, and live prices never become the opener', async () => {
+  const { applyOpens } = await import('../lib/oddsboard.js');
+  const opens = {};
+  const row = (line, fh, fa, state = 'pre') => ({ id: '1', start: new Date().toISOString(), state, markets: { s: { sides: ['home', 'away'], line, fair: { home: fh, away: fa } } } });
+  applyOpens('nfl', [row(-3, 100, 100)], opens);
+  const now = row(-4.5, -120, 120); applyOpens('nfl', [now], opens);
+  assert.equal(now.markets.s.move.line, -1.5);
+  assert.ok(now.markets.s.move.prob > 4);
+  const fresh = {}; applyOpens('nfl', [row(-7, -150, 150, 'in')], fresh);
+  assert.equal(fresh['nfl:1'].s, undefined);
+});
