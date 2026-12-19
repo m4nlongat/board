@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   if (window.__TB_BRIDGE__) return; window.__TB_BRIDGE__ = true;
-  const INGEST_URL = '__INGEST_URL__';
+  const INGEST_URLS = __INGEST_URLS__;   // one board or several (e.g. two Railway projects)
   const INGEST_TOKEN = '__INGEST_TOKEN__';
   const SPORTS = { 'football/NFL': 'nfl', 'football/NCAAF': 'ncaaf', 'baseball/MLB': 'mlb', 'hockey/NHL': 'nhl' };
   const POST_MS = 500, BOARD_MS = 2500;
@@ -39,7 +39,7 @@
     for (const [sport, st] of Object.entries(state)) { if (!st.dirty) continue; st.dirty = false; const games = [];
       for (const [gid, books] of st.books) { const meta = st.roster.get(gid); if (!meta) continue; const clean = {}; for (const [k, v] of Object.entries(books)) if (k !== '__at') clean[k] = v; if (!Object.keys(clean).length) continue; games.push({ id: gid, home: meta.home, away: meta.away, start: meta.start, at: books.__at || Date.now(), books: clean }); }
       if (!games.length) continue;
-      try { await fetch(INGEST_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body: JSON.stringify({ sport, at: Date.now(), games }) }); } catch (e) {} }
+      const body = JSON.stringify({ sport, at: Date.now(), games }); await Promise.all(INGEST_URLS.map((u) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body }).catch(() => {}))); }
   }
   // --- history enrichment: fills each book's own column (both sides), which best-per-cell can't ---
   const ENRICH_MS = 1200;
@@ -70,5 +70,5 @@
   setInterval(() => { const v = views[i++ % views.length]; pollBoard(v, SPORTS[v]); }, Math.round(BOARD_MS / views.length));
   setInterval(() => { enrichOne().catch(() => {}); }, ENRICH_MS);
   setInterval(flush, POST_MS);
-  console.log('[THE.BOARD bridge] in-page relay running ->', INGEST_URL);
+  console.log('[THE.BOARD bridge] in-page relay running ->', INGEST_URLS.join(', '));
 })();

@@ -21,3 +21,40 @@ test('without a sharp book the fair line is the median no-vig; wild prices are f
   assert.equal(m.quotes.c.home.suspect, true);
   assert.notEqual(m.best.home.book, 'c');
 });
+
+test('arbitrage: best prices on both sides that pay more than they cost', async () => {
+  const { arbOf } = await import('../lib/oddsboard.js');
+  const a = arbOf(['home', 'away'], { home: { book: 'x', odds: 110 }, away: { book: 'y', odds: 105 } });
+  assert.ok(a.pct > 3 && a.pct < 4);
+  assert.ok(Math.abs(a.stakes.home + a.stakes.away - 100) < 0.05);
+  assert.equal(arbOf(['home', 'away'], { home: { book: 'x', odds: -110 }, away: { book: 'y', odds: -110 } }), null);
+});
+
+test('line movement is measured from the first market seen, and live prices never become the opener', async () => {
+  const { applyOpens } = await import('../lib/oddsboard.js');
+  const opens = {};
+  const row = (line, fh, fa, state = 'pre') => ({ id: '1', start: new Date().toISOString(), state, markets: { s: { sides: ['home', 'away'], line, fair: { home: fh, away: fa } } } });
+  applyOpens('nfl', [row(-3, 100, 100)], opens);
+  const now = row(-4.5, -120, 120); applyOpens('nfl', [now], opens);
+  assert.equal(now.markets.s.move.line, -1.5);
+  assert.ok(now.markets.s.move.prob > 4);
+  const fresh = {}; applyOpens('nfl', [row(-7, -150, 150, 'in')], fresh);
+  assert.equal(fresh['nfl:1'].s, undefined);
+});
+
+test('model: prices each side at any number, takes out the push on whole numbers, and finds the best book against it', async () => {
+  const { sideChance, applyModel, modelOf } = await import('../lib/oddsboard.js');
+  const mdl = modelOf('nfl', { model: { status: 'OK', fairMargin: 3, fairTotal: 44, sd: 13.658, winHome: 0.587 } });
+  const h = sideChance(mdl, 's', 'home', -3), a = sideChance(mdl, 's', 'away', 3);
+  assert.ok(h.push > 0.02 && Math.abs(h.win - a.lose) < 1e-9);   // home -3 when the model says home by 3: a coin flip plus a push
+  assert.ok(Math.abs(h.win - h.lose) < 1e-9);
+  const o = sideChance(mdl, 't', 'over', 41.5); assert.ok(o.win > 0.5 && o.push === 0);
+  const markets = { s: { sides: ['home', 'away'], line: -2.5, quotes: { dk: { home: { odds: -110, line: -2.5 }, away: { odds: -110, line: 2.5 } }, fd: { home: { odds: -120, line: -1.5 }, away: { odds: 100, line: 1.5 } } } } };
+  applyModel(markets, mdl);
+  const m = markets.s.model;
+  assert.equal(m.line, -3);
+  assert.equal(m.best.home.book, 'fd');   // -1.5 at -120 beats -2.5 at -110 when the model has home by 3
+  assert.ok(markets.s.quotes.fd.home.mev > markets.s.quotes.dk.home.mev);
+  assert.ok(m.p.home > 50 && m.fair.home < 0);
+  assert.equal(modelOf('nhl', { vas: { status: 'OK', pHome: 0.6 } }).pHome, 0.6);
+});

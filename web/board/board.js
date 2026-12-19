@@ -1,71 +1,310 @@
-// Odds board client: one SSE stream per sport (/api/board/:sport/stream), rendered as a grid of book prices.
+// Odds board client: one SSE stream per sport (/api/board/:sport/stream), rendered as a table on wide screens and as
+// cards on phones. Best price, edge and arbitrage are recomputed here over the books the viewer picked, so "best"
+// means best among the books they can actually bet at. The fair line always comes from the server (Pinnacle no-vig).
 (() => {
   const SPORTS = [['nfl', 'NFL'], ['ncaaf', 'NCAAF'], ['nhl', 'NHL'], ['mlb', 'MLB']];
+  const PRESETS = [
+    ['all', 'All books', null],
+    ['us', 'US apps', ['dk', 'fd', 'mgm', 'czr', 'bet365', 'fanatics', 'espnbet', 'betrivers', 'hardrock', 'ballybet', 'betparx', 'thescore', 'betr', 'unibet', 'fliff']],
+    ['nv', 'Nevada', ['circa', 'stn', 'boom', 'wynn', 'sp', 'wg', 'czr', 'mgm', 'hardrock']],
+    ['ex', 'Exchanges', ['novig', 'prophetx', 'kalshi', 'polymarket', '4c']],
+    ['off', 'Offshore', ['pin', 'bovada', 'betonline', 'mybookie', 'betus', 'lowvig', 'bookmaker']],
+  ];
+  const SRC = { an: 'Action Network', '4codds': '4codds bridge' };
+  const MKT = { s: 'spread', t: 'total', ml: 'moneyline' };
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const am = (x) => (x == null ? '' : x > 0 ? `+${x}` : `${x}`);
   const ln = (x) => (x == null ? '' : x > 0 ? `+${x}` : x === 0 ? 'PK' : `${x}`);
-  const SRC = { an: 'Action Network', '4codds': '4codds bridge' };
+  const dec = (a) => (a > 0 ? 1 + a / 100 : 1 + 100 / -a);
+  const r2 = (x) => Math.round(x * 100) / 100;
   const ago = (ms) => (ms == null ? 'n/a' : ms < 1000 ? 'now' : ms < 60e3 ? `${Math.round(ms / 1000)}s` : ms < 3600e3 ? `${Math.round(ms / 60e3)}m` : `${Math.round(ms / 3600e3)}h`);
-  const st = { sport: 'nfl', market: localStorage.getItem('board.m') || 's', sort: localStorage.getItem('board.s') || 'time', q: '', data: null, es: null, gotAt: 0 };
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+  const st = { sport: 'nfl', market: load('board.m', 's'), sort: load('board.s', 'time'), books: null, arbOnly: false, q: '', data: null, es: null, gotAt: 0, open: null, focus: null, stake: load('board.stake', 100) };
+  const prev = new Map();   // last price shown per game|market|book|side, so a change can flash
+  const bname = (bk) => st.data?.names[bk] || bk;
+  const phone = matchMedia('(max-width: 760px)');
 
+  /* ---------- book filter ---------- */
+  // Shared with the classic boards (their "My books"): tb_myBooks is the starred list, tb_bookView.mineOnly the filter.
+  // Starring or filtering here shows up on NFL, NCAAF, MLB and NHL, and the other way round.
+  const MINE = 'tb_myBooks', VIEW = 'tb_bookView';
+  const mine = () => { const v = load(MINE, []); return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : []; };
+  function readBooks() {
+    if (localStorage.getItem(MINE) == null) { const old = load('board.books', null); if (Array.isArray(old) && old.length) { localStorage.setItem(MINE, JSON.stringify(old)); localStorage.setItem(VIEW, JSON.stringify({ ...load(VIEW, {}), mineOnly: true })); } }
+    const m = mine(); st.mine = m; st.books = load(VIEW, {})?.mineOnly && m.length ? m : null;
+  }
+  readBooks();
+  const allowed = (bk) => !st.books || st.books.includes(bk);
+  const presetOf = () => (!st.books ? 'all' : PRESETS.find(([, , keys]) => keys && keys.length === st.books.length && keys.every((k) => st.books.includes(k)))?.[0] || 'custom');
+  function setBooks(list) {
+    const view = load(VIEW, {}) || {};
+    if (list) localStorage.setItem(MINE, JSON.stringify(list));
+    localStorage.setItem(VIEW, JSON.stringify({ ...view, mineOnly: !!list }));
+    readBooks(); pickUI(); render();
+  }
+  addEventListener('storage', (e) => { if (e.key === MINE || e.key === VIEW) { readBooks(); pickUI(); render(); } });
+  function pickUI() {
+    const p = presetOf(); const avail = st.data?.books || [];
+    $('#picklabel').textContent = p === 'custom' ? `My books (${st.books.length})` : PRESETS.find(([k]) => k === p)[1];
+    $('#presets').innerHTML = PRESETS.map(([k, l]) => `<button data-p="${k}" class="${k === p ? 'on' : ''}">${l}</button>`).join('');
+    $('#booklist').innerHTML = avail.map((bk) => `<label><input type="checkbox" value="${esc(bk)}" ${allowed(bk) ? 'checked' : ''}>${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(st.data.names[bk] || bk)}</label>`).join('');
+  }
+  $('#pickbtn').addEventListener('click', (e) => { e.stopPropagation(); const pn = $('#pickpanel'); pn.hidden = !pn.hidden; $('#pickbtn').setAttribute('aria-expanded', !pn.hidden); });
+  document.addEventListener('click', (e) => { if (!$('#pick').contains(e.target)) { $('#pickpanel').hidden = true; $('#pickbtn').setAttribute('aria-expanded', 'false'); } });
+  $('#presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; setBooks(PRESETS.find(([k]) => k === b.dataset.p)[2]); });
+  $('#booklist').addEventListener('change', () => { const on = [...document.querySelectorAll('#booklist input:checked')].map((i) => i.value); setBooks(on.length === (st.data?.books || []).length ? null : on); });
+
+  /* ---------- per-viewer best price and arbitrage ---------- */
+  const atNumber = (m, q, sd) => m.line == null || q.line === (sd === 'away' ? -m.line : m.line);
+  function view(m) {
+    if (!m) return null;
+    const best = {};
+    for (const [bk, Q] of Object.entries(m.quotes)) {
+      if (!allowed(bk)) continue;
+      for (const sd of m.sides) { const q = Q[sd]; if (!q || q.suspect || !atNumber(m, q, sd)) continue; if (!best[sd] || dec(q.odds) > dec(best[sd].odds)) best[sd] = { book: bk, ...q }; }
+    }
+    let arb = null;
+    if (m.sides.every((s) => best[s])) {
+      const inv = m.sides.map((s) => 1 / dec(best[s].odds)), tot = inv[0] + inv[1];
+      if (tot < 1) arb = { pct: r2((1 / tot - 1) * 100), stakes: Object.fromEntries(m.sides.map((s, i) => [s, r2((inv[i] / tot) * 100)])), confirmed: m.sides.every((s) => best[s].fresh === 'FRESH') };
+    }
+    // Best value against my model, among the viewer's books, at whatever number each book hangs.
+    const mbest = {};
+    if (m.model && !m.model.far) for (const [bk, Q] of Object.entries(m.quotes)) {
+      if (!allowed(bk)) continue;
+      for (const sd of m.sides) { const q = Q[sd]; if (!q || q.suspect || q.mev == null || q.mev > 15) continue; if (!mbest[sd] || q.mev > mbest[sd].mev) mbest[sd] = { book: bk, ...q }; }
+    }
+    return { ...m, best, arb, mbest };
+  }
+  const sidesShown = () => (st.market === 't' ? ['over', 'under'] : ['away', 'home']);   // away on top, like the matchup
+  const sideName = (g, s) => (s === 'home' ? g.home : s === 'away' ? g.away : s === 'over' ? 'Over' : 'Under');
+  const sideLine = (m, s, mk = st.market) => (mk === 't' ? `${s === 'over' ? 'o' : 'u'}${m.line}` : mk === 's' ? ln(s === 'away' ? -m.line : m.line) : '');
+  function arbTip(g, v) {
+    const a = v.arb; if (!a) return '';
+    return `${a.confirmed ? 'Arbitrage' : 'Possible arbitrage (a price is not confirmed current)'}: +${a.pct}% guaranteed. ` + v.sides.map((s) => `Stake ${a.stakes[s]}% on ${sideName(g, s)} ${sideLine(v, s) || 'ML'} ${am(v.best[s].odds)} at ${st.data.names[v.best[s].book] || v.best[s].book}`).join('; ');
+  }
+  const arbBadge = (g, v) => (v?.arb ? `<span class="chip arb${v.arb.confirmed ? '' : ' unconf'}" title="${esc(arbTip(g, v))}">ARB +${v.arb.pct}%</span>` : '');
+
+  /* ---------- model ---------- */
+  const qLab = (mk, side, line) => (mk === 't' ? `${side === 'over' ? 'o' : 'u'}${line}` : mk === 's' ? ln(line) : '');
+  const modelLine = (v, s, mk = st.market) => (!v.model ? '' : mk === 'ml' ? `${v.model.p[s]}%` : mk === 't' ? `${s === 'over' ? 'o' : 'u'}${v.model.line}` : ln(s === 'away' ? -v.model.line : v.model.line));
+  function modelSay(g) {
+    const m = g.model; if (!m) return g.state === 'in' ? 'My model is pregame only, so it is off while the game is live.' : 'No projection from my model for this game.';
+    if (m.margin == null) return `My model: ${esc(m.pHome >= 50 ? g.home : g.away)} wins ${r2(Math.max(m.pHome, 100 - m.pHome))}%.`;
+    const fav = m.margin >= 0 ? g.home : g.away;
+    return `My model: ${esc(fav)} by ${Math.abs(m.margin).toFixed(1)}${m.total != null ? `, total ${m.total.toFixed(1)}` : ''}. ${esc(m.pHome >= 50 ? g.home : g.away)} wins ${r2(Math.max(m.pHome, 100 - m.pHome))}%.`;
+  }
+  function modelTip(g, v, s, mk = st.market) {
+    if (!v.model) return modelSay(g);
+    if (v.model.far) return `${modelSay(g)} My model is more than 15 points of win chance away from the sharp market, which usually means it is missing news (injuries, opt-outs, a bowl roster), so no price is called value.`;
+    const b = v.mbest[s];
+    return `${modelSay(g)} My model's number ${modelLine(v, s, mk)}; at the market number ${sideName(g, s)} ${sideLine(v, s, mk) || 'ML'} is fair at ${am(v.model.fair[s])} (${v.model.p[s]}%). ` +
+      (b ? (b.mev > 0 ? `Best against my model among your books: ${bname(b.book)} ${qLab(mk, s, b.line)} ${am(b.odds)}, +${b.mev}% expected return.` : `No book you picked beats my model on this side (best ${b.mev}%).`) : '');
+  }
+  const modelHtml = (g, v, s) => {
+    if (!v.model) return '<span class="muted">–</span>';
+    const b = v.mbest[s];
+    if (v.model.far) return `<span class="ln">${esc(modelLine(v, s))}</span><small class="muted">far from market</small>`;
+    return `<span class="ln">${esc(modelLine(v, s))}</span>${b && b.mev > 0 ? `<span class="ev mev">+${b.mev}%</span><small>${esc(bname(b.book))}${st.market !== 'ml' && b.line != null ? ` ${esc(qLab(st.market, s, b.line))}` : ''}</small>` : '<small class="muted">no value</small>'}`;
+  };
+
+  /* ---------- line movement ---------- */
+  function move(m, s) {
+    const mv = m.move, o = m.open; if (!mv || !o) return { html: '<span class="mv none">–</span>', tip: 'Not enough history yet' };
+    const i = m.sides.indexOf(s), pts = i === 0 ? mv.prob : -mv.prob;
+    const openLab = st.market === 'ml' ? am(o.fair[s]) : `${st.market === 't' ? (s === 'over' ? 'o' : 'u') + o.line : ln(s === 'away' ? -o.line : o.line)}`;
+    const dir = Math.abs(pts) < 0.3 && !mv.line ? 'flat' : pts > 0 ? 'up' : 'down';
+    const tip = `Opened ${new Date(o.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} at ${openLab}${st.market !== 'ml' ? ` ${am(o.fair[s])}` : ''} (fair). Fair chance ${pts >= 0 ? 'up' : 'down'} ${Math.abs(pts)} pts since.`;
+    return { html: `<span class="mv ${dir}">${dir === 'flat' ? '•' : dir === 'up' ? '▲' : '▼'} ${Math.abs(pts).toFixed(1)}</span><small>from ${esc(openLab)}</small>`, tip };
+  }
+
+  /* ---------- data ---------- */
   function readHash() { const h = location.hash.slice(1); if (SPORTS.some(([k]) => k === h)) st.sport = h; }
   function tabs() {
     $('#sports').innerHTML = SPORTS.map(([k, l]) => `<a href="#${k}" class="${k === st.sport ? 'on' : ''}" ${k === st.sport ? 'aria-current="page"' : ''}>${l}${k === st.sport && st.data ? ` <span class="n">${st.data.games.length}</span>` : ''}</a>`).join('');
     for (const b of document.querySelectorAll('#markets button')) b.classList.toggle('on', b.dataset.m === st.market), b.setAttribute('aria-selected', b.dataset.m === st.market);
     for (const b of document.querySelectorAll('#sort button')) b.classList.toggle('on', b.dataset.s === st.sort);
+    $('#arbonly').classList.toggle('on', st.arbOnly); $('#arbonly').setAttribute('aria-pressed', st.arbOnly);
     $('#classic').href = `/${st.sport}/`;
   }
   function connect() {
     st.es?.close(); st.data = null; render(); tabs();
     const es = st.es = new EventSource(`/api/board/${st.sport}/stream`);
-    es.addEventListener('board', (e) => { if (es !== st.es) return; st.data = JSON.parse(e.data); st.gotAt = Date.now(); tabs(); render(); });
+    es.addEventListener('board', (e) => { if (es !== st.es) return; const first = !st.data; st.data = JSON.parse(e.data); st.gotAt = Date.now(); tabs(); if (first || $('#pickpanel').hidden) pickUI(); render(); });
     es.onerror = () => { if (es === st.es) $('#status').textContent = 'Reconnecting…'; };
   }
   function feeds() {
     const src = (st.data?.sources || []).filter((s) => s.state !== 'off');
     $('#feeds').innerHTML = src.map((s) => `<span class="feed" title="${esc(s.error || s.note || `${s.name}: ${s.state}${s.delaySec ? `, delayed ${s.delaySec}s by the provider` : ''}`)}"><i class="dot ${esc(s.state)}"></i><b>${esc(s.name.replace(' REST', ''))}</b>${s.state === 'error' || s.state === 'paused' ? s.state : s.dataAgeMs != null ? ago(s.dataAgeMs) : s.state}</span>`).join('');
   }
-  const cellSides = (m) => (st.market === 't' ? ['over', 'under'] : ['away', 'home']);   // away on top, like the matchup
-  function quoteCell(m, q, side, isBest) {
+
+  /* ---------- render ---------- */
+  const isMB = (v, s, bk) => !!(v.mbest?.[s] && v.mbest[s].book === bk && v.mbest[s].mev > 0);
+  function quoteCell(m, q, side, isBest, isMBest = false, key = null) {
     if (!q) return `<div class="q none">–</div>`;
-    const off = st.market !== 'ml' && m.line != null && q.line !== (side === 'away' ? -m.line : m.line);
+    let flash = '';
+    if (key) { const p = prev.get(key); if (p != null && p !== q.odds) flash = dec(q.odds) > dec(p) ? ' fup' : ' fdn'; prev.set(key, q.odds); }
+    const off = !atNumber(m, q, side);
     const lab = st.market === 't' ? `${side === 'over' ? 'o' : 'u'}${q.line}` : st.market === 's' ? ln(q.line) : '';
     const fresh = (q.fresh || 'unverified').toLowerCase();
-    const tip = `${q.suspect ? 'Suspect: far off fair, likely stale or suspended · ' : ''}${SRC[q.src] || q.src || 'feed'} · ${fresh}${q.age != null ? ` · ${ago(q.age)} old` : ''}${q.ev != null ? ` · ${q.ev > 0 ? '+' : ''}${q.ev}% vs fair` : ''}${off ? ' · different number' : ''}`;
-    return `<div class="q${isBest ? ' best' : ''}${q.ev > 0 && !q.suspect ? ' pos' : ''}${q.suspect ? ' sus' : ''}${off ? ' off' : ''}" title="${esc(tip)}">${lab ? `<span class="ln">${esc(lab)}</span>` : ''}<span class="od">${am(q.odds)}</span>${q.suspect ? '<span class="ev sus">?</span>' : q.ev > 0 ? `<span class="ev">+${q.ev}%</span>` : ''}<i class="dot ${fresh}"></i></div>`;
+    const tip = `${q.suspect ? 'Suspect: far off fair, likely stale or suspended · ' : ''}${SRC[q.src] || q.src || 'feed'} · ${fresh}${q.age != null ? ` · ${ago(q.age)} old` : ''}${q.ev != null ? ` · ${q.ev > 0 ? '+' : ''}${q.ev}% vs fair` : ''}${q.mev != null ? ` · ${q.mev > 0 ? '+' : ''}${q.mev}% vs my model` : ''}${isMBest ? ' · best against my model' : ''}${off ? ' · different number' : ''}`;
+    return `<div class="q${isBest ? ' best' : ''}${isMBest ? ' mbest' : ''}${flash}${q.ev > 0 && !q.suspect ? ' pos' : ''}${q.suspect ? ' sus' : ''}${off ? ' off' : ''}" title="${esc(tip)}">${lab ? `<span class="ln">${esc(lab)}</span>` : ''}<span class="od">${am(q.odds)}</span>${q.suspect ? '<span class="ev sus">?</span>' : q.ev > 0 ? `<span class="ev">+${q.ev}%</span>` : ''}<i class="dot ${fresh}"></i></div>`;
   }
+  const when = (g) => (g.state === 'in' ? '<span class="live">LIVE</span>' : esc(new Date(g.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })));
+  const bestHtml = (v, s) => { const b = v.best[s]; return b ? `<span class="od bestod">${am(b.odds)}</span>${b.ev != null ? ` <span class="ev ${b.ev > 0 ? '' : 'neg'}">${b.ev > 0 ? '+' : ''}${b.ev}%</span>` : ''}<small>${esc(st.data.names[b.book] || b.book)}</small>` : '–'; };
+
   function render() {
-    const d = st.data; const grid = $('#grid'); feeds();
-    if (!d) { grid.innerHTML = ''; $('#status').textContent = 'Loading prices…'; return; }
+    const d = st.data; feeds();
+    if (!d) { $('#grid').innerHTML = ''; $('#cards').innerHTML = ''; $('#banner').hidden = true; $('#status').textContent = 'Loading prices…'; return; }
     const q = st.q.trim().toLowerCase();
-    let games = d.games.filter((g) => !q || `${g.home} ${g.away} ${g.homeAbbr || ''} ${g.awayAbbr || ''}`.toLowerCase().includes(q));
-    const mk = (g) => g.markets[st.market];
-    const topEv = (g) => { const m = mk(g); return m ? Math.max(-99, ...Object.values(m.best).map((b) => b.ev ?? -99)) : -99; };
-    if (st.sort === 'edge') games = [...games].sort((a, b) => topEv(b) - topEv(a));
-    const books = d.books.filter((bk) => games.some((g) => mk(g)?.quotes[bk]));
-    if (!games.length) { grid.innerHTML = `<tbody><tr><td class="empty">${d.games.length ? 'No games match the filter.' : `No ${esc(d.label)} games with prices right now.`}</td></tr></tbody>`; $('#status').textContent = ''; return; }
-    const sides = cellSides();
-    const head = `<thead><tr><th class="game">Matchup</th><th class="fair">Fair<span class="sub">no-vig</span></th><th class="bestc">Best<span class="sub">price · book</span></th>${books.map((bk) => `<th><span class="bk">${d.colors?.[bk] ? `<i class="sw" style="background:${esc(d.colors[bk])}"></i>` : ''}${esc(d.names[bk] || bk)}</span></th>`).join('')}</tr></thead>`;
-    const fmtWhen = (g) => g.state === 'in' ? '<span class="live">LIVE</span>' : esc(new Date(g.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
-    const body = games.map((g) => {
-      const m = mk(g);
+    const rows = d.games.filter((g) => !q || `${g.home} ${g.away} ${g.homeAbbr || ''} ${g.awayAbbr || ''}`.toLowerCase().includes(q)).map((g) => ({ g, v: view(g.markets[st.market]), all: Object.fromEntries(Object.entries(g.markets).map(([k, m]) => [k, view(m)])) }));
+    // Arbitrage across every market, for the banner and the toggle count.
+    const arbs = rows.flatMap(({ g, all }) => Object.entries(all).filter(([, v]) => v?.arb).map(([k, v]) => ({ g, k, v })));
+    $('#arbn').textContent = arbs.filter((a) => a.k === st.market).length || '';
+    const elsewhere = arbs.filter((a) => a.k !== st.market).length;
+    $('#banner').hidden = !arbs.length;
+    if (arbs.length) { const best = arbs.sort((a, b) => b.v.arb.pct - a.v.arb.pct)[0]; $('#banner').innerHTML = `<b>${arbs.length} arbitrage spot${arbs.length > 1 ? 's' : ''}</b> among your books${elsewhere ? ` (${elsewhere} in other markets)` : ''}. Best: ${esc(best.g.away)} at ${esc(best.g.home)} ${MKT[best.k]}, +${best.v.arb.pct}%${best.v.arb.confirmed ? '' : ' (a price is unconfirmed)'}. <u>${st.arbOnly ? 'Show all games' : 'Show only arbs'}</u>`; }
+    let list = st.arbOnly ? rows.filter((r) => r.v?.arb) : rows;
+    const topEv = (r) => (r.v ? Math.max(-99, ...Object.values(r.v.best).map((b) => b.ev ?? -99), r.v.arb ? 100 + r.v.arb.pct : -99) : -99);
+    const topM = (r) => (r.v?.mbest ? Math.max(-99, ...Object.values(r.v.mbest).map((b) => b.mev)) : -99);
+    if (st.sort === 'edge') list = [...list].sort((a, b) => topEv(b) - topEv(a));
+    if (st.sort === 'model') list = [...list].sort((a, b) => topM(b) - topM(a));
+    // Your starred books lead, as on the classic board; only books pricing this market get a column.
+    const star = new Map((st.mine || []).map((k, i) => [k, i]));
+    const books = d.books.filter((bk) => allowed(bk) && list.some((r) => r.v?.quotes[bk])).sort((a, b) => (star.has(a) ? star.get(a) : 1e6) - (star.has(b) ? star.get(b) : 1e6));
+    const empty = !list.length ? (d.games.length ? (st.arbOnly ? 'No arbitrage among your books in this market right now.' : 'No games match the filter.') : `No ${esc(d.label)} games with prices right now.`) : '';
+    $('#status').textContent = empty ? '' : `${list.length} games · ${books.length} books · updated ${new Date(d.at).toLocaleTimeString()}`;
+    if (phone.matches) { $('#grid').innerHTML = ''; $('#cards').innerHTML = empty ? `<p class="empty">${empty}</p>` : list.map((r) => card(r, books)).join(''); drawer(); return; }
+    $('#cards').innerHTML = '';
+    if (empty) { $('#grid').innerHTML = `<tbody><tr><td class="empty">${empty}</td></tr></tbody>`; return; }
+    const sides = sidesShown();
+    const head = `<thead><tr><th class="game">Matchup</th><th class="fair">Fair<span class="sub">no-vig</span></th><th class="bestc">Best<span class="sub">your books</span></th><th class="modelc">My model<span class="sub">number · best value</span></th><th class="movec">Move<span class="sub">since open</span></th>${books.map((bk) => `<th><span class="bk">${d.colors?.[bk] ? `<i class="sw" style="background:${esc(d.colors[bk])}"></i>` : ''}${star.has(bk) ? '<b class="star" title="One of my books">★</b>' : ''}${esc(d.names[bk] || bk)}</span></th>`).join('')}</tr></thead>`;
+    const blank = '<div class="c"><div class="q none">–</div><div class="q none">–</div></div>';
+    const body = list.map(({ g, v }) => {
       const names = [[g.away, g.awayAbbr], [g.home, g.homeAbbr]];
-      const gameCell = `<td class="game"><div class="g"><div class="when">${fmtWhen(g)}${m?.hold != null ? `<span title="Median book margin at this number">hold ${m.hold}%</span>` : ''}</div>${names.map(([n, a]) => `<span class="t" title="${esc(n)}">${esc(n)}</span><span class="ab">${esc(a || '')}</span>`).join('')}</div></td>`;
-      if (!m) return `<tr>${gameCell}<td class="fair"><div class="c"><div class="q none">–</div><div class="q none">–</div></div></td><td class="bestc"><div class="c"><div class="q none">–</div><div class="q none">–</div></div></td>${books.map(() => '<td><div class="c"><div class="q none">–</div><div class="q none">–</div></div></td>').join('')}</tr>`;
-      const fairLab = (s) => st.market === 't' ? `${s === 'over' ? 'o' : 'u'}${m.line}` : st.market === 's' ? ln(s === 'away' ? -m.line : m.line) : '';
-      const fair = `<td class="fair" title="${esc(m.fairFrom ? `Fair from ${m.fairFrom === 'pin' ? 'Pinnacle' : m.fairFrom === 'circa' ? 'Circa' : m.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => m.fair ? `<div class="q fairq">${fairLab(s) ? `<span class="ln">${esc(fairLab(s))}</span>` : ''}<span class="od">${am(m.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`;
-      const best = `<td class="bestc" title="${m.bestHold != null ? `Best prices together: ${m.bestHold}% hold` : ''}"><div class="c">${sides.map((s) => { const b = m.best[s]; return b ? `<div class="q bestq${b.ev > 0 ? ' pos' : ''}"><span><span class="od" style="color:var(--best);font-weight:700">${am(b.odds)}</span>${b.ev != null ? ` <span class="ev" style="color:${b.ev > 0 ? 'var(--good)' : 'var(--muted)'}">${b.ev > 0 ? '+' : ''}${b.ev}%</span>` : ''}</span><small>${esc(d.names[b.book] || b.book)}</small></div>` : '<div class="q none">–</div>'; }).join('')}</div></td>`;
-      const cells = books.map((bk) => { const Q = m.quotes[bk] || {}; return `<td><div class="c">${sides.map((s) => quoteCell(m, Q[s], s, m.best[s]?.book === bk || (m.best[s] && Q[s] && Q[s].odds === m.best[s].odds && Q[s].line === m.best[s].line))).join('')}</div></td>`; }).join('');
-      return `<tr>${gameCell}${fair}${best}${cells}</tr>`;
+      const gameCell = `<td class="game"><div class="g"><div class="when">${when(g)}${v?.hold != null ? `<span title="Median book margin at this number">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</div>${names.map(([n, a]) => `<span class="t" title="${esc(n)}">${esc(n)}</span><span class="ab">${esc(a || '')}</span>`).join('')}</div></td>`;
+      const rowAttr = `data-gid="${esc(g.id)}" tabindex="-1"`;
+      if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="bestc">${blank}</td><td class="modelc">${blank}</td><td class="movec">${blank}</td>${books.map(() => `<td>${blank}</td>`).join('')}</tr>`;
+      const fair = `<td class="fair" title="${esc(v.fairFrom ? `Fair from ${v.fairFrom === 'pin' ? 'Pinnacle' : v.fairFrom === 'circa' ? 'Circa' : v.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => v.fair ? `<div class="q fairq">${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span>` : ''}<span class="od">${am(v.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`;
+      const best = `<td class="bestc${v.arb ? ' arbcell' : ''}" title="${esc(v.arb ? arbTip(g, v) : '')}"><div class="c">${sides.map((s) => `<div class="q bestq${v.best[s]?.ev > 0 ? ' pos' : ''}"><span>${bestHtml(v, s)}</span></div>`).join('')}</div></td>`;
+      const mv = `<td class="movec"><div class="c">${sides.map((s) => { const x = move(v, s); return `<div class="q mvq" title="${esc(x.tip)}">${x.html}</div>`; }).join('')}</div></td>`;
+      const mdl = `<td class="modelc"><div class="c">${sides.map((s) => `<div class="q modq${v.mbest?.[s]?.mev > 0 ? ' pos' : ''}" title="${esc(modelTip(g, v, s))}">${modelHtml(g, v, s)}</div>`).join('')}</div></td>`;
+      const cells = books.map((bk) => { const Q = v.quotes[bk] || {}; return `<td><div class="c">${sides.map((s) => quoteCell(v, Q[s], s, v.best[s] && Q[s] && Q[s].odds === v.best[s].odds && atNumber(v, Q[s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div></td>`; }).join('');
+      return `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${fair}${best}${mdl}${mv}${cells}</tr>`;
     }).join('');
-    grid.innerHTML = head + `<tbody>${body}</tbody>`;
-    $('#status').textContent = `${games.length} games · ${books.length} books · updated ${new Date(d.at).toLocaleTimeString()}`;
+    $('#grid').innerHTML = head + `<tbody>${body}</tbody>`;
+    drawer();
   }
-  $('#markets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.market = b.dataset.m; localStorage.setItem('board.m', st.market); tabs(); render(); });
-  $('#sort').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sort = b.dataset.s; localStorage.setItem('board.s', st.sort); tabs(); render(); });
+
+  // Phone: one card per game. Each side gets its fair price, your best price and the move; then your books, best first.
+  function card({ g, v }, books) {
+    const sides = sidesShown();
+    const head = `<header><span class="when">${when(g)}</span>${v?.hold != null ? `<span class="muted">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</header>`;
+    const attr = `data-gid="${esc(g.id)}" tabindex="-1"`;
+    if (!v) return `<article class="card" ${attr}>${head}<p class="muted">${esc(g.away)} at ${esc(g.home)}: no ${MKT[st.market]} yet.</p></article>`;
+    const line = (s) => { const x = move(v, s); return `<div class="crow"><div class="team"><b>${esc(st.market === 't' ? sideName(g, s) : sideName(g, s))}</b>${st.market === 't' && s === 'over' ? `<small>${esc(g.away)} at ${esc(g.home)}</small>` : ''}</div><div class="cfair">${v.fair ? `${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span> ` : ''}${am(v.fair[s])}` : '–'}<small>fair</small></div><div class="cbest">${bestHtml(v, s)}</div><div class="cmv" title="${esc(x.tip)}">${x.html}</div></div>`; };
+    const ranked = books.filter((bk) => v.quotes[bk]).sort((a, b) => { const qa = v.quotes[a][sides[0]], qb = v.quotes[b][sides[0]]; return (qb && atNumber(v, qb, sides[0]) ? dec(qb.odds) : 0) - (qa && atNumber(v, qa, sides[0]) ? dec(qa.odds) : 0); });
+    const chips = ranked.map((bk) => `<div class="bchip"><span class="bn">${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(st.data.names[bk] || bk)}</span>${sides.map((s) => quoteCell(v, v.quotes[bk][s], s, v.best[s] && v.quotes[bk][s] && v.quotes[bk][s].odds === v.best[s].odds && atNumber(v, v.quotes[bk][s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div>`).join('');
+    const mrow = v.model ? `<div class="cmodel" title="${esc(sides.map((s) => modelTip(g, v, s)).join(' '))}"><b>My model</b>${sides.map((s) => `<span>${esc(sideName(g, s))} ${esc(modelLine(v, s))}${v.mbest[s]?.mev > 0 ? ` <span class="ev mev">+${v.mbest[s].mev}%</span> ${esc(bname(v.mbest[s].book))}` : ''}</span>`).join('')}</div>` : '';
+    return `<article class="card${v.arb ? ' arbcard' : ''}" ${attr}>${head}${sides.map(line).join('')}${mrow}<div class="bchips">${chips}</div><div class="cmore">Every book, my model and a stake calculator ›</div></article>`;
+  }
+
+  /* ---------- game drawer: every book for one game, the model, movement and a stake calculator ---------- */
+  const money = (x) => `$${(Math.round(x * 100) / 100).toFixed(2)}`;
+  function openGame(gid, mk = null) {
+    const g = st.data?.games.find((x) => String(x.id) === String(gid)); if (!g) return;
+    st.open = { gid: String(gid), mk: mk || (g.markets[st.market] ? st.market : Object.keys(g.markets)[0] || st.market) };
+    st.focus = String(gid);
+    const dr = $('#drawer');
+    if (dr.hidden) {
+      dr.innerHTML = `<header class="dhead"></header><div class="dbar"><div class="seg small dtabs" role="tablist"></div><label class="stake">Stake $<input id="stake" type="number" min="1" step="1" inputmode="decimal"></label></div><div class="dbody" id="dbody"></div>`;
+      $('#stake').value = st.stake; dr.hidden = false; $('#scrim').hidden = !phone.matches; document.body.classList.add('drawer-open');
+    }
+    render();
+  }
+  function closeGame() { if (!st.open) return; st.open = null; $('#drawer').hidden = true; $('#scrim').hidden = true; document.body.classList.remove('drawer-open'); render(); }
+  function drawer() {
+    if (!st.open) return;
+    const g = st.data?.games.find((x) => String(x.id) === st.open.gid);
+    if (!g) { $('#dbody').innerHTML = '<p class="muted">This game is no longer on the board.</p>'; return; }
+    const mk = st.open.mk, v = view(g.markets[mk]);
+    $('.dhead').innerHTML = `<div><div class="when">${when(g)}${arbBadge(g, v)}</div><h2 id="dtitle">${esc(g.away)} <span class="muted">at</span> ${esc(g.home)}</h2></div>
+      <a class="full" href="/${st.sport}/#game/${encodeURIComponent(g.id)}">Full analysis ›</a><button class="x" id="dclose" aria-label="Close">×</button>`;
+    $('.dtabs').innerHTML = Object.keys(MKT).filter((k) => g.markets[k]).map((k) => `<button data-dm="${k}" class="${k === mk ? 'on' : ''}" role="tab" aria-selected="${k === mk}">${MKT[k][0].toUpperCase() + MKT[k].slice(1)}</button>`).join('');
+    if (!v) { $('#dbody').innerHTML = `<p class="dmodel">${modelSay(g)}</p><p class="muted">No ${MKT[mk]} prices yet.</p>`; return; }
+    const stake = Math.max(0, +st.stake || 0), sides = mk === 't' ? ['over', 'under'] : ['away', 'home'];
+    const sideBlock = (s) => {
+      const rows = Object.entries(v.quotes).filter(([bk, Q]) => allowed(bk) && Q[s]).map(([bk, Q]) => ({ bk, q: Q[s], at: atNumber(v, Q[s], s) }))
+        .sort((a, b) => (v.model ? (b.q.mev ?? -99) - (a.q.mev ?? -99) : (b.at - a.at) || dec(b.q.odds) - dec(a.q.odds)));
+      const b = v.best[s], mb = v.mbest?.[s], x = move(v, s);
+      const sum = [v.fair ? `fair ${am(v.fair[s])}` : null, v.model ? `model ${esc(modelLine(v, s, mk))}, fair here ${am(v.model.fair[s])}` : null, `<span title="${esc(x.tip)}">move ${x.html.replace(/<\/?small>/g, ' ')}</span>`].filter(Boolean).join(' · ');
+      const say = !v.model ? '' : v.model.far ? `<p class="verdict">My model is far from the sharp market here (more than 15 points of win chance), which usually means missing news, so no price is called value.</p>` : mb && mb.mev > 0
+        ? `<p class="verdict good"><b>${esc(bname(mb.book))} ${esc(qLab(mk, s, mb.line))} ${am(mb.odds)}</b> is the best price against my model: +${mb.mev}% expected return${b && b.book !== mb.book ? `, ahead of the best raw price (${esc(bname(b.book))} ${am(b.odds)})` : ''}.</p>`
+        : `<p class="verdict">None of your books beats my model on ${esc(sideName(g, s))}${mb ? ` (closest: ${esc(bname(mb.book))} ${mb.mev}%)` : ''}.</p>`;
+      const win = b ? `<p class="towin">${money(stake)} on ${esc(bname(b.book))} ${am(b.odds)} wins ${money(stake * (dec(b.odds) - 1))}.</p>` : '';
+      return `<section class="dside"><h3>${esc(sideName(g, s))} ${esc(sideLine(v, s, mk))}<small>${sum}</small></h3>${say}${win}
+        <table class="dtab"><thead><tr><th>Book</th><th>Line</th><th>Price</th><th>vs fair</th>${v.model ? '<th>vs my model</th>' : ''}<th>Updated</th></tr></thead><tbody>${rows.map(({ bk, q, at }) => {
+          const fresh = (q.fresh || 'unverified').toLowerCase(), isB = b && b.book === bk && at, isM = mb && mb.book === bk && mb.mev > 0;
+          return `<tr class="${isB ? 'best' : ''}${isM ? ' mbest' : ''}${q.suspect ? ' sus' : ''}${at ? '' : ' off'}"><td>${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(bname(bk))}${isM ? ' <span class="tag mtag">best vs my model</span>' : isB ? ' <span class="tag">best price</span>' : ''}</td><td>${esc(qLab(mk, s, q.line)) || 'ML'}</td><td class="od">${am(q.odds)}</td><td class="${q.ev > 0 ? 'pos' : 'neg'}">${q.ev == null || !at ? '–' : `${q.ev > 0 ? '+' : ''}${q.ev}%`}</td>${v.model ? `<td class="${q.mev > 0 ? 'pos' : 'neg'}">${q.mev == null ? '–' : `${q.mev > 0 ? '+' : ''}${q.mev}%`}</td>` : ''}<td><i class="dot ${fresh}"></i>${q.age != null ? ago(q.age) : fresh}</td></tr>`;
+        }).join('')}</tbody></table></section>`;
+    };
+    let arb = '';
+    if (v.arb) {
+      const a = v.arb, inv = sides.map((s) => 1 / dec(v.best[s].odds)), tot = inv[0] + inv[1];
+      arb = `<section class="darb"><h3>Arbitrage +${a.pct}%${a.confirmed ? '' : ' <small>(a price is unconfirmed)</small>'}</h3><p>Split ${money(stake)} so either result pays ${money(stake / tot)}, a ${money(stake / tot - stake)} profit:</p><ul>${sides.map((s, i) => `<li><b>${money((stake * inv[i]) / tot)}</b> on ${esc(sideName(g, s))} ${esc(sideLine(v, s, mk)) || 'ML'} ${am(v.best[s].odds)} at ${esc(bname(v.best[s].book))}</li>`).join('')}</ul></section>`;
+    }
+    $('#dbody').innerHTML = `<p class="dmodel">${modelSay(g)}${g.model?.version ? ` <span class="muted small">${esc(g.model.version)}</span>` : ''}</p>${arb}${sides.map(sideBlock).join('')}<p class="muted small">Only the books you picked. vs fair = expected return against the Pinnacle no-vig line at the same number; vs model = expected return if my model is right, at each book's own number.</p>`;
+  }
+  $('#drawer').addEventListener('click', (e) => {
+    if (e.target.closest('#dclose')) return closeGame();
+    const t = e.target.closest('[data-dm]'); if (t) { st.open.mk = t.dataset.dm; drawer(); }
+  });
+  $('#drawer').addEventListener('input', (e) => { if (e.target.id === 'stake') { st.stake = e.target.value; localStorage.setItem('board.stake', JSON.stringify(+e.target.value || 100)); drawer(); } });
+  $('#scrim').addEventListener('click', closeGame);
+  const pickRow = (e) => { if (e.target.closest('a,button,input,label')) return; const r = e.target.closest('[data-gid]'); if (r) openGame(r.dataset.gid); };
+  $('#grid').addEventListener('click', pickRow);
+  $('#cards').addEventListener('click', pickRow);
+  // Keyboard: arrows move through games (and follow with the drawer when it is open), Enter opens, Esc closes, / searches.
+  document.addEventListener('keydown', (e) => {
+    const typing = e.target.matches?.('input, textarea, select');
+    if (e.key === 'Escape') { if (typing) e.target.blur(); if (st.open) closeGame(); else if (!$('#pickpanel').hidden) $('#pickpanel').hidden = true; return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === '/') { e.preventDefault(); $('#q').focus(); return; }
+    const rows = [...document.querySelectorAll('#grid tbody tr[data-gid], #cards [data-gid]')];
+    if (!rows.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'j' || e.key === 'k') {
+      e.preventDefault();
+      const i = rows.findIndex((r) => r.dataset.gid === st.focus), n = e.key === 'ArrowDown' || e.key === 'j' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
+      st.focus = rows[n].dataset.gid; for (const r of rows) r.classList.toggle('focus', r === rows[n]);
+      rows[n].scrollIntoView({ block: 'nearest' });
+      if (st.open) openGame(st.focus);
+    } else if (e.key === 'Enter' && st.focus) { e.preventDefault(); openGame(st.focus); }
+  });
+  phone.addEventListener('change', () => { if (st.open) $('#scrim').hidden = !phone.matches; });
+
+  $('#markets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.market = b.dataset.m; localStorage.setItem('board.m', JSON.stringify(st.market)); tabs(); render(); });
+  const THEME_ICON = {
+    auto: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>',
+    dark: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.4 10.2A5.8 5.8 0 0 1 5.8 2.6a5.8 5.8 0 1 0 7.6 7.6z"/></svg>',
+  };
+  const themeBtn = () => {
+    const t = window.tbTheme?.get() || 'auto', b = $('#themeBtn'); if (!b) return;
+    b.innerHTML = THEME_ICON[t]; b.dataset.theme = t;
+    b.title = `Theme: ${t === 'auto' ? 'automatic (follows your device)' : t}. Click to change; the classic boards follow.`;
+    b.setAttribute('aria-label', `Theme: ${t === 'auto' ? 'automatic' : t}`);
+  };
+  $('#themeBtn')?.addEventListener('click', () => { const t = window.tbTheme.get(); window.tbTheme.set(t === 'auto' ? 'dark' : t === 'dark' ? 'light' : 'auto'); themeBtn(); });
+  addEventListener('storage', (e) => { if (e.key === 'tb.theme' && window.tbTheme) { window.tbTheme.apply(window.tbTheme.get()); themeBtn(); } });
+  themeBtn();
+  $('#sort').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sort = b.dataset.s; localStorage.setItem('board.s', JSON.stringify(st.sort)); tabs(); render(); });
+  const toggleArbs = () => { st.arbOnly = !st.arbOnly; tabs(); render(); };
+  $('#arbonly').addEventListener('click', toggleArbs);
+  $('#banner').addEventListener('click', toggleArbs);
   $('#q').addEventListener('input', (e) => { st.q = e.target.value; render(); });
-  addEventListener('hashchange', () => { const before = st.sport; readHash(); if (st.sport !== before) connect(); });
+  phone.addEventListener('change', render);
+  addEventListener('hashchange', () => { const before = st.sport; readHash(); if (st.sport !== before) { closeGame(); connect(); } });
   setInterval(() => { if (st.data && Date.now() - st.gotAt > 40e3) $('#status').textContent = `No update for ${ago(Date.now() - st.gotAt)}; reconnecting…`; }, 5000);
   readHash(); tabs(); connect();
 })();

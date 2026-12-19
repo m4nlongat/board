@@ -7,6 +7,18 @@
 <meta name="description" content="Every book's price side by side, with the fair no-vig line, the best price and its edge.">
 <meta name="theme-color" content="#0B0D12">
 <link rel="stylesheet" href="/board/board.css">
+<script>
+/* One theme for every page: tb.theme (auto | dark | light), mirrored into the classic boards' own keys. */
+(function () {
+  var KEYS = ['tb.theme', 'ps.theme', 'hl.theme', 'bbl.theme'];
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function get() { for (var i = 0; i < KEYS.length; i++) { var v = read(KEYS[i]); if (v === 'auto' || v === 'dark' || v === 'light') return v; } return 'auto'; }
+  function apply(t) { if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; }
+  function set(t) { try { KEYS.forEach(function (k) { localStorage.setItem(k, JSON.stringify(t)); }); } catch (e) {} apply(t); }
+  window.tbTheme = { get: get, set: set, apply: apply };
+  apply(get());
+})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -16,6 +28,7 @@
   </a>
   <nav class="seg" id="sports" aria-label="Sport"></nav>
   <nav class="links"><a href="/edges">Edges</a><a id="classic" href="/nfl/">Classic board</a></nav>
+  <button class="ibtn" id="themeBtn" type="button" aria-label="Theme: automatic"></button>
 </header>
 
 <section class="bar">
@@ -23,8 +36,17 @@
     <button data-m="s" role="tab">Spread</button><button data-m="t" role="tab">Total</button><button data-m="ml" role="tab">Moneyline</button>
   </div>
   <div class="seg small" id="sort" aria-label="Sort">
-    <button data-s="time">Start time</button><button data-s="edge">Best edge</button>
+    <button data-s="time">Start time</button><button data-s="edge">Best edge</button><button data-s="model">My model edge</button>
   </div>
+  <div class="pick" id="pick">
+    <button class="pickbtn" id="pickbtn" aria-expanded="false" aria-controls="pickpanel">My books: <b id="picklabel">All</b></button>
+    <div class="pickpanel" id="pickpanel" hidden>
+      <div class="presets" id="presets"></div>
+      <div class="booklist" id="booklist"></div>
+      <p class="muted small">Best price, edge, my model's value and arbitrage only count the books you pick. This is the same "My books" list as the classic boards, so a change here shows there too. The fair line always comes from Pinnacle.</p>
+    </div>
+  </div>
+  <button class="toggle" id="arbonly" aria-pressed="false">Arbs only <span id="arbn"></span></button>
   <label class="search"><input id="q" type="search" placeholder="Filter teams" autocomplete="off" spellcheck="false"></label>
   <div class="feeds" id="feeds" aria-live="polite"></div>
 </section>
@@ -33,11 +55,17 @@
   <div class="legend">
     <span><i class="dot fresh"></i>Current</span><span><i class="dot aging"></i>Aging</span><span><i class="dot unverified"></i>Unconfirmed</span>
     <span><b class="chip best">-105</b>Best price</span><span><b class="chip pos">+2.1%</b>Edge vs fair</span>
+    <span><b class="chip arb">ARB</b>Guaranteed return</span><span><b class="chip model">+6.5%</b>Value vs my model</span><span><b class="mv up">▲</b>Moved toward since open</span>
     <span class="muted">Fair = Pinnacle no-vig, else the median no-vig across books at the same number.</span>
   </div>
+  <button class="banner" id="banner" hidden></button>
+  <div class="cards" id="cards"></div>
   <div class="wrap" id="wrap"><table id="grid" aria-describedby="status"></table></div>
   <p class="status" id="status">Loading prices…</p>
+  <p class="muted small keys">Click a game for every book, my model and a stake calculator. Keys: ↑ ↓ move, Enter opens, Esc closes, / searches.</p>
 </main>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="false" aria-labelledby="dtitle"></aside>
 <script src="/board/board.js" defer></script>
 </body>
 </html>
