@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="_b/7f0cba7dd6e0.css">
+<link rel="stylesheet" href="_b/99f83a313fec.css">
 <script>try{localStorage.removeItem("ps.ok");localStorage.removeItem("hl.ok");sessionStorage.removeItem("ps.heal");sessionStorage.removeItem("hl.heal")}catch(e){}</script></head><body><div id="xsport"><span class="brand"><span class="wm">THE<b>.</b>BOARD</span></span><nav class="xseg" aria-label="Sport"><a href="/nfl/">NFL</a><a href="/ncaaf/">NCAAF</a><a href="/mlb/">MLB</a><a href="/nhl/" class="on" aria-current="page">NHL</a></nav><a class="xedge" href="/edges">Edges</a><style>#xsport .xedge{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:9px;font-size:13px;font-weight:650;color:inherit;text-decoration:none;flex:none;border:1px solid color-mix(in srgb,currentColor 24%,transparent)}#xsport .xedge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent,#EE3A2E)}#xsport .xedge:hover{background:color-mix(in srgb,currentColor 8%,transparent)}@media (max-width:560px){#xsport .xedge{padding:0 9px;font-size:12px;gap:5px;min-height:40px}}@media (max-width:420px){#xsport .xedge:before{display:none}#xsport .xedge{padding:0 7px}#xsport:has(.xadm) .brand{display:none}#xsport .xadm{padding:0 8px}#xsport .xadm:before{display:none}#xsport:has(.xadm) .xedge{padding:0 6px}}</style></div><style></style>
 <main id="app" class="wrap">
 <header class="nh-top">
@@ -12,11 +12,6 @@
 </header>
 <div id="feed-note" role="status" class="feed-note"></div>
 <section id="board-view">
-  <!-- Latest goal: the newest official NHL clip on the slate, muted autoplay; the recent goals beside it (app.js hero) -->
-  <section class="nh-hero-grid" aria-label="Latest goal">
-    <div class="nh-hero" id="nh-hero"></div>
-    <aside class="nh-recent" id="nh-recent" aria-label="Recent goals"></aside>
-  </section>
   <section class="nh-headline">
     <div><p class="nh-dayline" id="nh-dayline"><span class="league-mark">NHL</span></p><h1 id="nh-title">Hockey board</h1></div>
     <div class="slate-overview" id="slate-overview" aria-label="Slate overview"></div>
@@ -30,6 +25,11 @@
   </div>
   <div id="game-list" class="nb"><div class="empty">Loading NHL schedule…</div></div>
   <section id="goalie-matrix" class="goalie-matrix" aria-label="Goalie Matrix"></section>
+  <!-- Latest goal (moved below the odds board): the newest official NHL clip on the slate, muted autoplay; the recent goals beside it (app.js hero) -->
+  <section class="nh-hero-grid" aria-label="Latest goal">
+    <div class="nh-hero" id="nh-hero"></div>
+    <aside class="nh-recent" id="nh-recent" aria-label="Recent goals"></aside>
+  </section>
 </section>
 <section id="bets-view" hidden><div id="portfolio"></div></section><p class="nh-foot">WebSocket API + Additional Coverage · NHL scores and official replays · Automatic updates</p></main>
 <dialog id="game-dialog" aria-label="NHL game details"><div class="dialog-bar"><button data-close aria-label="Close game details">×</button></div><div id="game-detail"></div></dialog>
