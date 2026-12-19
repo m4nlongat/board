@@ -11,4 +11,7 @@ if (!args.length || args.length % 2) { console.error('Usage: node tools/bridge/b
 const targets = []; for (let i = 0; i < args.length; i += 2) targets.push({ url: args[i], token: args[i + 1] });
 const here = path.dirname(fileURLToPath(import.meta.url));
 const code = fs.readFileSync(path.join(here, 'inpage.template.js'), 'utf8').replace('__INGEST_TARGETS__', JSON.stringify(targets));
-process.stdout.write('javascript:' + encodeURIComponent(code) + '\n');
+// Compact: drop comment lines and trailing // comments (none sit inside strings or regexes here), squeeze whitespace,
+// and percent-encode only what a URL can't carry (%, #, quotes stay readable), so it pastes into a bookmark cleanly.
+const compact = code.split('\n').map((l) => l.replace(/\s+\/\/ [^'"`]*$/, '')).filter((l) => !/^\s*\/\//.test(l)).map((l) => l.trim()).join(' ');
+process.stdout.write('javascript:' + compact.replace(/%/g, '%25').replace(/#/g, '%23') + '\n');
