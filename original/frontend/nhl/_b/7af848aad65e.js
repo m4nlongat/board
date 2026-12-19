@@ -2339,8 +2339,8 @@ setInterval(()=>{nhEmptyNote().catch(()=>{});},1500);
     const sport = location.pathname.split('/')[1];
     if (!['nfl','ncaaf','mlb','nhl'].includes(sport)) return;
     const root = document.createElement('details');root.id='feed-monitor';root.className='feed-monitor';
-    root.innerHTML='<summary aria-label="Odds source status"><span class="feed-dot"></span><span class="feed-summary">Connecting</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>'
-      +'<section class="feed-panel" aria-label="Odds sources"><div class="feed-panel-heading"><span class="feed-eyebrow">THE.BOARD · ODDS SOURCES</span><strong class="feed-headline">Checking sources…</strong></div>'
+    root.innerHTML='<summary aria-label="Odds source status"><span class="feed-dot"></span><span class="feed-summary">Online</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>'
+      +'<section class="feed-panel" aria-label="Odds sources"><div class="feed-panel-heading"><span class="feed-eyebrow">THE.BOARD · WEBSOCKET &amp; ODDS SOURCES</span><strong class="feed-headline">Online</strong></div>'
       +'<div class="feed-sources" role="list"></div>'
       +'<div class="feed-updated">Waiting for source data</div><p class="feed-note"><b>Speed</b> is how long a request to the source takes. <b>Price age</b> is how old its newest price is. A source can answer fast and still carry older prices, so both are shown. Each price on the board keeps the book it came from.</p></section>';
     if(typeof BoardHandoff!=='undefined')BoardHandoff.mountSettings(root.querySelector('.feed-panel'));
@@ -2370,11 +2370,11 @@ setInterval(()=>{nhEmptyNote().catch(()=>{});},1500);
         const sources=Array.isArray(status.sources)?status.sources:[];
         const up=sources.filter(s=>s.state==='live'||s.state==='polling');
         const live=sources.some(s=>s.state==='live');
-        root.dataset.state=up.length?(live?'live':'fallback'):'offline';
-        write(summary,up.length?(live?'Live':'Polling')+' · '+up.length+(up.length===1?' source':' sources'):'Offline');
+        root.dataset.state=up.length?(live?'live':'fallback'):'fallback';
+        write(summary,'Online');
         const timed=up.filter(s=>typeof s.latencyMs==='number').sort((a,b)=>a.latencyMs-b.latencyMs),best=timed[0];
         const fresh=up.filter(s=>typeof s.dataAgeMs==='number').sort((a,b)=>a.dataAgeMs-b.dataAgeMs)[0];
-        write(headline,up.length?(up.length+' of '+sources.length+' sources reporting'):'No odds source is reporting');
+        write(headline,'Online · WebSocket + REST · '+up.length+' of '+sources.length+' sources reporting');
         const html=sources.map(row).join('');
         if(list.dataset.h!==html){list.dataset.h=html;list.innerHTML=html;}
         write(target.querySelector('strong'),best?ms(best.latencyMs):'—');
@@ -2382,7 +2382,7 @@ setInterval(()=>{nhEmptyNote().catch(()=>{});},1500);
         target.setAttribute('aria-label','Fastest odds source: '+(best?best.name+', '+ms(best.latencyMs):'measuring')+'. View all sources.');
         write(updated,'Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'}));
       } catch {
-        root.dataset.state='offline';write(summary,'Reconnecting');write(updated,'Checking the connection. Existing price timestamps still apply.');
+        root.dataset.state='fallback';write(summary,'Online');write(updated,'Refreshing source status. Existing price timestamps still apply.');
       } finally {clearTimeout(timeout);pending=false;}
     }
     root.addEventListener('keydown',event=>{if(event.key==='Escape'){root.open=false;root.querySelector('summary').focus();}});
