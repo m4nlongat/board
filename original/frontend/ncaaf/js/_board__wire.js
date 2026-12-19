@@ -580,7 +580,7 @@ function quoteStatusHTML(L, g, mkt, side) {
   const feedOnly = f.status === 'UNVERIFIED' && quoteIsDeliveryOnly(L, g, mkt, side);
   const title = feedOnly ? 'Provider delivery time is known; sportsbook observation time is unavailable. Not eligible for verified CLV.' : 'Age is measured from source observation time';
   if(f.status==='FRESH')return '<small class="quote-status-dot" aria-label="Recent source quote" title="Recently observed by the source. Open source details for the exact time."></small>';
-  return `<small class="integrity-fresh" data-state="${esc(f.status)}" title="${esc(title)}">${esc(feedOnly ? 'Feed quote' : ({AGING:'Aging',STALE:'Stale',SUSPENDED:'Suspended',CONFLICTED:'Conflict',UNVERIFIED:'Unverified'}[f.status] || f.status))}</small>`;
+  return `<small class="integrity-fresh" data-state="${esc(f.status)}" title="${esc(title)}">${esc(feedOnly ? 'Feed quote' : ({AGING:'Aging',STALE:'Stale',SUSPENDED:'Suspended',CONFLICTED:'Conflict',UNVERIFIED:'Feed price'}[f.status] || f.status))}</small>`;
 }
 function canonicalResolution(g, mkt, side) {
   return g?.integrity?.markets?.[`${mkt}:${side}`] || g?.integrity?.markets?.[mkt]?.[side] || null;
@@ -620,10 +620,10 @@ function integrityShort(l) {
 }
 function provenanceLabel(value, fallback = 'Unavailable') {
   const labels = {
-    FRESH: 'Fresh', AGING: 'Aging', STALE: 'Stale', SUSPENDED: 'Suspended', UNVERIFIED: 'Unverified',
+    FRESH: 'Fresh', AGING: 'Aging', STALE: 'Stale', SUSPENDED: 'Suspended', UNVERIFIED: 'Feed price',
     CONFLICTED: 'Conflicting evidence', VERIFIED: 'Verified close', PROVISIONAL: 'Provisional close', UNAVAILABLE: 'Unavailable',
     EVENT_NOT_STARTED: 'Awaiting kickoff', VERIFIED_ACTUAL_START: 'Verified kickoff', SCHEDULED_START: 'Scheduled kickoff',
-    ACTUAL_KICKOFF_UNAVAILABLE: 'Actual kickoff unverified', VERIFIED_ACTUAL_KICKOFF: 'Verified actual kickoff',
+    ACTUAL_KICKOFF_UNAVAILABLE: 'Scheduled kickoff', VERIFIED_ACTUAL_KICKOFF: 'Verified actual kickoff',
     SOURCE_CONFLICT: 'Conflicting evidence', STALE_CLOSE: 'Closing quote too old', MISSING_CLOSE: 'Closing quote unavailable',
     POST_KICK_CONTAMINATION: 'Only post-kickoff quotes available', MISSING_KICKOFF_TIMESTAMP: 'Kickoff time unavailable',
     SUSPENDED_MARKET: 'Market suspended', REMOVED_MARKET: 'Market removed', MISSING_SOURCE_TIMESTAMP: 'Source time unavailable',
@@ -667,12 +667,12 @@ function integrityGamePanel(g) {
     const closeStatus = r.close_status || 'UNAVAILABLE';
     const pending = !r.close && r.reason_code === 'EVENT_NOT_STARTED';
     const reason = provenanceLabel(r.reason_code, 'Closing evidence unavailable');
-    const basis = provenanceLabel(r.kickoff_basis, 'Kickoff unverified');
+    const basis = provenanceLabel(r.kickoff_basis, 'Scheduled kickoff');
     const currentSource = r.current ? `<div class="provenance-current-meta"><span>Current quote via ${esc(provenanceSource(r.current.source))}</span>${provenanceTime(r.current.source_observed_at)}</div>` : '';
     audit.push(`<div class="provenance-audit-market"><h4>${esc(label)}</h4><dl>${[['Opening',r.open],['Current',r.current],['Close',r.close]].map(([phase,q]) => `<div><dt>${phase}</dt><dd>${q ? `${esc(integrityUTC(q.source_observed_at))}<br>${esc(provenanceBook(q.sportsbook))} · ${esc(provenanceSource(q.source))}<br><span class="provenance-id">Snapshot: ${esc(q.snapshot_id || 'unavailable')}</span>` : 'No eligible quote'}</dd></div>`).join('')}<div><dt>Closing check</dt><dd>${esc(basis)} · ${esc(reason)}<br><code>${esc(closeStatus)} · ${esc(r.kickoff_basis || 'UNAVAILABLE')} · ${esc(r.reason_code || 'MISSING_CLOSE')}</code></dd></div></dl></div>`);
     return `<article class="provenance-market"><h4>${esc(label)}</h4><div class="provenance-quotes">${provenanceQuote(r.open,m,'Opening',null)}${provenanceQuote(r.current,m,'Current',fresh)}${provenanceQuote(r.close,m,'Close',pending ? null : closeStatus,pending ? 'Awaiting kickoff' : provenanceLabel(closeStatus))}</div>${currentSource}${pending ? '' : `<p class="provenance-close-note">${esc(r.close ? closeStatus === 'VERIFIED' ? basis : basis + ' · ' + reason : reason)}</p>`}</article>`;
   }).filter(Boolean);
-  return `<section class="card integrity-panel provenance-panel" aria-label="Market provenance"><header class="provenance-head"><div><p class="provenance-eyebrow">Quote history</p><h3>Market provenance</h3></div><span class="provenance-kind">Market history</span></header><p class="provenance-intro">Earliest recorded prices, current quotes and closing evidence. Earned CLV requires a timestamped entry snapshot.</p>${rows.length ? `<div class="provenance-markets">${rows.join('')}</div><details class="provenance-details"><summary>Source details<span aria-hidden="true">+</span></summary><div class="provenance-audit"><p>RETROSPECTIVE MARKET MOVE · Opening-to-current or opening-to-close movement describes market history. It is not earned CLV.</p>${audit.join('')}</div></details>` : '<div class="provenance-empty"><b>Quote history unavailable</b><p>These historical lines have no canonical quote evidence. Source, timing and closing status remain unverified.</p></div>'}</section>`;
+  return `<section class="card integrity-panel provenance-panel" aria-label="Market provenance"><header class="provenance-head"><div><p class="provenance-eyebrow">Quote history</p><h3>Market provenance</h3></div><span class="provenance-kind">Market history</span></header><p class="provenance-intro">Earliest recorded prices, current quotes and closing evidence. Earned CLV requires a timestamped entry snapshot.</p>${rows.length ? `<div class="provenance-markets">${rows.join('')}</div><details class="provenance-details"><summary>Source details<span aria-hidden="true">+</span></summary><div class="provenance-audit"><p>RETROSPECTIVE MARKET MOVE · Opening-to-current or opening-to-close movement describes market history. It is not earned CLV.</p>${audit.join('')}</div></details>` : '<div class="provenance-empty"><b>Quote history unavailable</b><p>These historical lines have no canonical quote evidence. Source, timing and closing status were not recorded for this entry.</p></div>'}</section>`;
 }
 const integritySignals = new Map();
 function recordDisplayedSignal(g, e, model = 'edge-existing-v1') {
@@ -2448,7 +2448,7 @@ function paintSlip() {
       <label class="fld">Book on your ticket<select class="inp" id="slBook">${bookOpts}</select></label>
     </div>
     <details class="portfolio-entry-more"><summary>Wager time &amp; note <span>Recorded ${esc(timeLabel(sl.placed))}</span></summary><div class="fgrid">
-      <label class="fld full">Actual wager time (your timezone)<input class="inp" id="slPlaced" type="datetime-local" step="1" value="${esc(integrityLocalInput(sl.placed))}"><span class="hint">Use the time shown on your ticket. Earlier bets without captured quote evidence remain unverified.</span></label>
+      <label class="fld full">Actual wager time (your timezone)<input class="inp" id="slPlaced" type="datetime-local" step="1" value="${esc(integrityLocalInput(sl.placed))}"><span class="hint">Use the time shown on your ticket. Earlier bets without captured quote evidence show no recorded source.</span></label>
       <label class="fld full">Note<input class="inp" id="slNote" style="font-weight:500;font-size:15px" placeholder="Optional: why you like it" value="${esc(sl.note || '')}"></label>
     </div></details>
     <div class="err" id="slErr" role="alert"></div>
@@ -3661,7 +3661,7 @@ function clvLegHTML(l,b) {
   const I=l.integrity||{}, status=integrityStatus(l), entry=I.entry, close=I.close;
   const ef=I.entry_freshness?.status||'UNVERIFIED', cf=I.close_freshness?.status||'UNVERIFIED';
   const reason=I.reason_code || (status==='MISSING_ENTRY_SNAPSHOT'?'No immutable quote captured at wager time':'');
-  const qrow=(label,q,fallback,stamp,fresh)=>`<div><b>${label}</b> ${esc(integrityQuoteText(q,fallback))}<small>${esc(integrityUTC(q?.source_observed_at||stamp))} · ${esc(q?.sportsbook?bookName(q.sportsbook):l.entry_record?.sportsbook||l.book||b?.book||'source unavailable')} / ${esc(q?.source||'unverified')} · ${esc(fresh)}</small></div>`;
+  const qrow=(label,q,fallback,stamp,fresh)=>`<div><b>${label}</b> ${esc(integrityQuoteText(q,fallback))}<small>${esc(integrityUTC(q?.source_observed_at||stamp))} · ${esc(q?.sportsbook?bookName(q.sportsbook):l.entry_record?.sportsbook||l.book||b?.book||'source unavailable')} / ${esc(q?.source||'source not recorded')} · ${esc(fresh)}</small></div>`;
   return `<details class="integrity-leg"><summary>${esc(integrityShort(l))}</summary><div class="integrity-detail"><div><b>Wager placed</b> ${esc(integrityUTC(l.entry_record?.entry_created_at || b?.placed))}</div>${qrow('Entry quote',entry,l.entry_record||l,b?.placed,ef)}${qrow('Close',close,null,null,cf)}<div><b>Line CLV</b> ${clvSigned(integrityMetric(l,'line_clv_points'),' pts')}</div><div><b>No-vig probability CLV</b> ${clvSigned(integrityMetric(l,'clv_fair_probability_pp'),' pp',2)}</div><div><b>CLV-EV</b> ${clvSigned(integrityMetric(l,'clv_ev_pct'),'%',2)}</div><div class="note">${esc(I.kickoff_basis||I.resolution?.kickoff_basis||'Kickoff basis unavailable')} · ${esc(reason)}${I.price_clv_status&&!['VERIFIED_CLV','PROVISIONAL_CLV','COMPARABLE','AVAILABLE'].includes(I.price_clv_status)?` · Price CLV: ${esc(I.price_clv_status)}`:''}</div></div></details>`;
 }
 function clvCard() {

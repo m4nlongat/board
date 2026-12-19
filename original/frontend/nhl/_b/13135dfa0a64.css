@@ -1388,3 +1388,20 @@ aside.creator-card{border:1px dashed var(--edge);background:none;box-shadow:none
 canvas.xdad{position:fixed;left:-100px;bottom:max(2px,env(safe-area-inset-bottom));width:50px;height:32px;display:none;z-index:45;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 @media (max-width:899px){canvas.xdad{bottom:calc(64px + max(12px,calc(env(safe-area-inset-bottom) + 2px)))}}
 
+
+#xsport .feed-panel{width:min(380px,calc(100vw - 24px))}
+#xsport .feed-sources{display:flex;flex-direction:column}
+#xsport .feed-src{padding:14px 22px 12px;border-bottom:1px solid #ffffff12}
+#xsport .feed-src-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#xsport .feed-src-head b{font-size:13px;font-weight:650;color:#fff}
+#xsport .feed-src[data-state=live] .feed-state,#xsport .feed-src[data-state=polling] .feed-state{border-color:#6bd6ae30;color:#83e1bd;background:#6bd6ae08}
+#xsport .feed-src[data-state=error] .feed-state{border-color:#ff8a8a40;color:#ffa3a3;background:#ff8a8a0a}
+#xsport .feed-src[data-state=off] .feed-state,#xsport .feed-src[data-state=idle] .feed-state{border-color:#ffffff20;color:#b2bfd1;background:transparent}
+#xsport .feed-src[data-state=off]{opacity:.6}
+#xsport .feed-src-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px;margin-top:10px}
+#xsport .feed-src-metrics span{display:block;font-size:10px;color:#b2bfd1}
+#xsport .feed-src-metrics strong{display:block;font-size:16px;font-weight:550;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+#xsport .feed-err{margin:8px 0 0;font-size:10px;color:#ffa3a3;word-break:break-word}
+#xsport .feed-updated{padding:12px 22px}
+#xsport .feed-note b{color:#dfe7f3;font-weight:600}
+#xsport .feed-msg{margin:8px 0 0;font-size:10px;line-height:1.5;color:#b2bfd1}
