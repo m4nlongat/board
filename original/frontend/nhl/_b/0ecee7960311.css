@@ -1410,3 +1410,25 @@ canvas.xdad{position:fixed;left:-100px;bottom:max(2px,env(safe-area-inset-bottom
 .px small.integrity-fresh[data-state=UNVERIFIED],.px small.integrity-fresh[data-state=FRESH],.px .integrity-fresh[data-state=UNVERIFIED]{display:none!important}
 .px small.integrity-fresh[data-state=AGING],.px small.integrity-fresh[data-state=STALE]{opacity:.7}
 .px.pre small{opacity:.55}
+
+/* BOARD-LAYOUT: compact, aligned odds tables on every sport (NFL/NCAAF .bt, MLB .odds-bt, NHL .nb-table) */
+html body table.bt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+html body table.bt .stk{width:304px;min-width:304px;max-width:304px}
+html body :is(table.bt,table.odds-bt,table.nb-table) thead th{font-size:10.5px;letter-spacing:.06em;padding:9px 6px;white-space:nowrap}
+html body :is(table.bt,table.odds-bt,table.nb-table) tbody td{padding:7px 6px;vertical-align:middle}
+html body :is(table.bt,table.odds-bt,table.nb-table) tbody td:not(.stk):not(.l){text-align:center}
+html body :is(table.bt,table.odds-bt,table.nb-table) .px{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-width:52px}
+html body :is(table.bt,table.odds-bt,table.nb-table) .px small{font-size:10px;font-weight:500}
+html body :is(table.bt,table.odds-bt,table.nb-table) tbody tr:hover td{background:color-mix(in srgb,var(--surface) 92%,#fff 8%)}
+html body :is(.bt-wrap,.odds-bt-wrap,.nb-wrap){scrollbar-width:thin;border-radius:12px}
+/* LIVE-PAGE: calmer hero cards and side lists */
+html body .hcard{padding:18px 20px;border-radius:16px;transition:border-color .15s,transform .15s}
+html body .hcard:hover{transform:translateY(-1px)}
+html body .hcard .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
+html body .hcard .big3 .v{font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+html body .hcard .big3 .l{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3,var(--ink-2));margin-top:4px}
+html body .hcard .say{font-size:13.5px;line-height:1.5;margin:0}
+html body .card.list .li{padding:12px 14px;border-bottom:1px solid var(--line);gap:10px}
+html body .card.list .li:last-child{border-bottom:0}
+html body .card.list .li:hover{background:color-mix(in srgb,var(--surface) 92%,#fff 8%)}
+html body .sec-h h2{letter-spacing:-.01em}
