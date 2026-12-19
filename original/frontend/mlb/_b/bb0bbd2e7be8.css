@@ -3391,3 +3391,8 @@ canvas.xdad{position:fixed;left:-100px;bottom:max(2px,env(safe-area-inset-bottom
 #xsport .feed-updated{padding:12px 22px}
 #xsport .feed-note b{color:#dfe7f3;font-weight:600}
 #xsport .feed-msg{margin:8px 0 0;font-size:10px;line-height:1.5;color:#b2bfd1}
+
+/* BOARD-CLEAN: quiet price captions. A feed price needs no label; only aging/stale prices keep a small flag. */
+.px small.integrity-fresh[data-state=UNVERIFIED],.px small.integrity-fresh[data-state=FRESH],.px .integrity-fresh[data-state=UNVERIFIED]{display:none!important}
+.px small.integrity-fresh[data-state=AGING],.px small.integrity-fresh[data-state=STALE]{opacity:.7}
+.px.pre small{opacity:.55}
