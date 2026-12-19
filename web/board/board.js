@@ -284,6 +284,20 @@
   phone.addEventListener('change', () => { if (st.open) $('#scrim').hidden = !phone.matches; });
 
   $('#markets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.market = b.dataset.m; localStorage.setItem('board.m', JSON.stringify(st.market)); tabs(); render(); });
+  const THEME_ICON = {
+    auto: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>',
+    dark: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.4 10.2A5.8 5.8 0 0 1 5.8 2.6a5.8 5.8 0 1 0 7.6 7.6z"/></svg>',
+  };
+  const themeBtn = () => {
+    const t = window.tbTheme?.get() || 'auto', b = $('#themeBtn'); if (!b) return;
+    b.innerHTML = THEME_ICON[t]; b.dataset.theme = t;
+    b.title = `Theme: ${t === 'auto' ? 'automatic (follows your device)' : t}. Click to change; the classic boards follow.`;
+    b.setAttribute('aria-label', `Theme: ${t === 'auto' ? 'automatic' : t}`);
+  };
+  $('#themeBtn')?.addEventListener('click', () => { const t = window.tbTheme.get(); window.tbTheme.set(t === 'auto' ? 'dark' : t === 'dark' ? 'light' : 'auto'); themeBtn(); });
+  addEventListener('storage', (e) => { if (e.key === 'tb.theme' && window.tbTheme) { window.tbTheme.apply(window.tbTheme.get()); themeBtn(); } });
+  themeBtn();
   $('#sort').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sort = b.dataset.s; localStorage.setItem('board.s', JSON.stringify(st.sort)); tabs(); render(); });
   const toggleArbs = () => { st.arbOnly = !st.arbOnly; tabs(); render(); };
   $('#arbonly').addEventListener('click', toggleArbs);

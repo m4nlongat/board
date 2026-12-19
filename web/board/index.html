@@ -7,6 +7,18 @@
 <meta name="description" content="Every book's price side by side, with the fair no-vig line, the best price and its edge.">
 <meta name="theme-color" content="#0B0D12">
 <link rel="stylesheet" href="/board/board.css">
+<script>
+/* One theme for every page: tb.theme (auto | dark | light), mirrored into the classic boards' own keys. */
+(function () {
+  var KEYS = ['tb.theme', 'ps.theme', 'hl.theme', 'bbl.theme'];
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function get() { for (var i = 0; i < KEYS.length; i++) { var v = read(KEYS[i]); if (v === 'auto' || v === 'dark' || v === 'light') return v; } return 'auto'; }
+  function apply(t) { if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; }
+  function set(t) { try { KEYS.forEach(function (k) { localStorage.setItem(k, JSON.stringify(t)); }); } catch (e) {} apply(t); }
+  window.tbTheme = { get: get, set: set, apply: apply };
+  apply(get());
+})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -16,6 +28,7 @@
   </a>
   <nav class="seg" id="sports" aria-label="Sport"></nav>
   <nav class="links"><a href="/edges">Edges</a><a id="classic" href="/nfl/">Classic board</a></nav>
+  <button class="ibtn" id="themeBtn" type="button" aria-label="Theme: automatic"></button>
 </header>
 
 <section class="bar">
