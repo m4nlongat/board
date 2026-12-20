@@ -13,6 +13,6 @@ To stop: close the Terminal window (or the Brave window).
 ## Notes
 - It uses its own Brave profile under `~/.the-board-bridge/`, separate from your normal browsing.
 - `config.json` holds your board URL and ingest token (kept out of git). Copy `config.example.json` to recreate it.
-  `ingestUrl` can be one URL or a list; the bridge feeds every board in the list with the same token, so each
-  board's `INGEST_TOKEN` variable must hold that token.
+  `ingestUrl` can be one URL (with `ingestToken`) or a list of `{ "url": ..., "token": ... }` entries, one per board,
+  each with that board's `INGEST_TOKEN` variable. The bridge feeds every board in the list.
 - To start automatically at login: System Settings → General → Login Items → add `start-board-bridge.command`.

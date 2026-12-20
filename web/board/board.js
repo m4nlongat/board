@@ -179,22 +179,34 @@
     $('#cards').innerHTML = '';
     if (empty) { $('#grid').innerHTML = `<tbody><tr><td class="empty">${empty}</td></tr></tbody>`; return; }
     const sides = sidesShown();
-    const head = `<thead><tr><th class="game">Matchup</th><th class="fair">Fair<span class="sub">no-vig</span></th><th class="bestc">Best<span class="sub">your books</span></th><th class="modelc">My model<span class="sub">number · best value</span></th><th class="movec">Move<span class="sub">since open</span></th>${books.map((bk) => `<th><span class="bk">${d.colors?.[bk] ? `<i class="sw" style="background:${esc(d.colors[bk])}"></i>` : ''}${star.has(bk) ? '<b class="star" title="One of my books">★</b>' : ''}${esc(d.names[bk] || bk)}</span></th>`).join('')}</tr></thead>`;
+    const head = `<thead><tr><th class="game">Matchup</th><th class="fair">Fair<span class="sub">no-vig</span></th><th class="bestc">Best<span class="sub">your books</span></th><th class="modelc">My model<span class="sub">number · best value</span></th><th class="movec">Move<span class="sub">since open</span></th><th class="splc">Tickets · money<span class="sub">public bets</span></th>${books.map((bk) => `<th><span class="bk">${d.colors?.[bk] ? `<i class="sw" style="background:${esc(d.colors[bk])}"></i>` : ''}${star.has(bk) ? '<b class="star" title="One of my books">★</b>' : ''}${esc(d.names[bk] || bk)}</span></th>`).join('')}</tr></thead>`;
     const blank = '<div class="c"><div class="q none">–</div><div class="q none">–</div></div>';
+    const splCell = (g) => `<div class="c">${sides.map((s) => `<div class="q splq" title="${esc(splitTip(g, s))}">${splitHtml(g, s)}</div>`).join('')}</div>`;
     const body = list.map(({ g, v }) => {
       const names = [[g.away, g.awayAbbr], [g.home, g.homeAbbr]];
       const gameCell = `<td class="game"><div class="g"><div class="when">${when(g)}${v?.hold != null ? `<span title="Median book margin at this number">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</div>${names.map(([n, a]) => `<span class="t" title="${esc(n)}">${esc(n)}</span><span class="ab">${esc(a || '')}</span>`).join('')}</div></td>`;
       const rowAttr = `data-gid="${esc(g.id)}" tabindex="-1"`;
-      if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="bestc">${blank}</td><td class="modelc">${blank}</td><td class="movec">${blank}</td>${books.map(() => `<td>${blank}</td>`).join('')}</tr>`;
+      if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="bestc">${blank}</td><td class="modelc">${blank}</td><td class="movec">${blank}</td><td class="splc">${splCell(g)}</td>${books.map(() => `<td>${blank}</td>`).join('')}</tr>`;
       const fair = `<td class="fair" title="${esc(v.fairFrom ? `Fair from ${v.fairFrom === 'pin' ? 'Pinnacle' : v.fairFrom === 'circa' ? 'Circa' : v.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => v.fair ? `<div class="q fairq">${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span>` : ''}<span class="od">${am(v.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`;
       const best = `<td class="bestc${v.arb ? ' arbcell' : ''}" title="${esc(v.arb ? arbTip(g, v) : '')}"><div class="c">${sides.map((s) => `<div class="q bestq${v.best[s]?.ev > 0 ? ' pos' : ''}"><span>${bestHtml(v, s)}</span></div>`).join('')}</div></td>`;
       const mv = `<td class="movec"><div class="c">${sides.map((s) => { const x = move(v, s); return `<div class="q mvq" title="${esc(x.tip)}">${x.html}</div>`; }).join('')}</div></td>`;
       const mdl = `<td class="modelc"><div class="c">${sides.map((s) => `<div class="q modq${v.mbest?.[s]?.mev > 0 ? ' pos' : ''}" title="${esc(modelTip(g, v, s))}">${modelHtml(g, v, s)}</div>`).join('')}</div></td>`;
       const cells = books.map((bk) => { const Q = v.quotes[bk] || {}; return `<td><div class="c">${sides.map((s) => quoteCell(v, Q[s], s, v.best[s] && Q[s] && Q[s].odds === v.best[s].odds && atNumber(v, Q[s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div></td>`; }).join('');
-      return `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${fair}${best}${mdl}${mv}${cells}</tr>`;
+      return `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${fair}${best}${mdl}${mv}<td class="splc">${splCell(g)}</td>${cells}</tr>`;
     }).join('');
     $('#grid').innerHTML = head + `<tbody>${body}</tbody>`;
     drawer();
+  }
+
+  // Public betting splits (Action Network): share of tickets and of money on each side. Money well ahead of tickets means
+  // fewer, bigger bets on that side, which is flagged.
+  const SPLIT_GAP = 10;
+  function split(g, s, mk = st.market) { const x = g.splits?.[mk]?.[s]; return x && (x.tix != null || x.money != null) ? x : null; }
+  function splitTip(g, s, mk = st.market) { const x = split(g, s, mk); if (!x) return 'No public betting splits for this market'; const nm = mk === 't' ? (s === 'over' ? 'Over' : 'Under') : sideName(g, s); return `${nm}: ${x.tix ?? '–'}% of tickets, ${x.money ?? '–'}% of money (Action Network)${x.money - x.tix >= SPLIT_GAP ? '. Money is well ahead of tickets: fewer, bigger bets on this side.' : ''}`; }
+  function splitHtml(g, s, mk = st.market) {
+    const x = split(g, s, mk); if (!x) return '<span class="none">–</span>';
+    const big = x.tix != null && x.money != null && x.money - x.tix >= SPLIT_GAP;
+    return `<span class="spt" title="Tickets">${x.tix ?? '–'}%</span><span class="spm${big ? ' big' : ''}" title="Money">${x.money ?? '–'}%</span>`;
   }
 
   // Phone: one card per game. Each side gets its fair price, your best price and the move; then your books, best first.
@@ -203,7 +215,7 @@
     const head = `<header><span class="when">${when(g)}</span>${v?.hold != null ? `<span class="muted">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</header>`;
     const attr = `data-gid="${esc(g.id)}" tabindex="-1"`;
     if (!v) return `<article class="card" ${attr}>${head}<p class="muted">${esc(g.away)} at ${esc(g.home)}: no ${MKT[st.market]} yet.</p></article>`;
-    const line = (s) => { const x = move(v, s); return `<div class="crow"><div class="team"><b>${esc(st.market === 't' ? sideName(g, s) : sideName(g, s))}</b>${st.market === 't' && s === 'over' ? `<small>${esc(g.away)} at ${esc(g.home)}</small>` : ''}</div><div class="cfair">${v.fair ? `${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span> ` : ''}${am(v.fair[s])}` : '–'}<small>fair</small></div><div class="cbest">${bestHtml(v, s)}</div><div class="cmv" title="${esc(x.tip)}">${x.html}</div></div>`; };
+    const line = (s) => { const x = move(v, s); return `<div class="crow"><div class="team"><b>${esc(st.market === 't' ? sideName(g, s) : sideName(g, s))}</b>${st.market === 't' && s === 'over' ? `<small>${esc(g.away)} at ${esc(g.home)}</small>` : ''}</div><div class="cfair">${v.fair ? `${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span> ` : ''}${am(v.fair[s])}` : '–'}<small>fair</small></div><div class="cbest">${bestHtml(v, s)}</div><div class="cmv" title="${esc(x.tip)}">${x.html}</div>${split(g, s) ? `<div class="cspl" title="${esc(splitTip(g, s))}"><small>tickets · money</small>${splitHtml(g, s)}</div>` : ''}</div>`; };
     const ranked = books.filter((bk) => v.quotes[bk]).sort((a, b) => { const qa = v.quotes[a][sides[0]], qb = v.quotes[b][sides[0]]; return (qb && atNumber(v, qb, sides[0]) ? dec(qb.odds) : 0) - (qa && atNumber(v, qa, sides[0]) ? dec(qa.odds) : 0); });
     const chips = ranked.map((bk) => `<div class="bchip"><span class="bn">${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(st.data.names[bk] || bk)}</span>${sides.map((s) => quoteCell(v, v.quotes[bk][s], s, v.best[s] && v.quotes[bk][s] && v.quotes[bk][s].odds === v.best[s].odds && atNumber(v, v.quotes[bk][s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div>`).join('');
     const mrow = v.model ? `<div class="cmodel" title="${esc(sides.map((s) => modelTip(g, v, s)).join(' '))}"><b>My model</b>${sides.map((s) => `<span>${esc(sideName(g, s))} ${esc(modelLine(v, s))}${v.mbest[s]?.mev > 0 ? ` <span class="ev mev">+${v.mbest[s].mev}%</span> ${esc(bname(v.mbest[s].book))}` : ''}</span>`).join('')}</div>` : '';
@@ -238,7 +250,7 @@
       const rows = Object.entries(v.quotes).filter(([bk, Q]) => allowed(bk) && Q[s]).map(([bk, Q]) => ({ bk, q: Q[s], at: atNumber(v, Q[s], s) }))
         .sort((a, b) => (v.model ? (b.q.mev ?? -99) - (a.q.mev ?? -99) : (b.at - a.at) || dec(b.q.odds) - dec(a.q.odds)));
       const b = v.best[s], mb = v.mbest?.[s], x = move(v, s);
-      const sum = [v.fair ? `fair ${am(v.fair[s])}` : null, v.model ? `model ${esc(modelLine(v, s, mk))}, fair here ${am(v.model.fair[s])}` : null, `<span title="${esc(x.tip)}">move ${x.html.replace(/<\/?small>/g, ' ')}</span>`].filter(Boolean).join(' · ');
+      const sum = [v.fair ? `fair ${am(v.fair[s])}` : null, v.model ? `model ${esc(modelLine(v, s, mk))}, fair here ${am(v.model.fair[s])}` : null, `<span title="${esc(x.tip)}">move ${x.html.replace(/<\/?small>/g, ' ')}</span>`, split(g, s, mk) ? `<span title="${esc(splitTip(g, s, mk))}">tickets ${split(g, s, mk).tix ?? '–'}% · money ${split(g, s, mk).money ?? '–'}%</span>` : null].filter(Boolean).join(' · ');
       const say = !v.model ? '' : v.model.far ? `<p class="verdict">My model is far from the sharp market here (more than 15 points of win chance), which usually means missing news, so no price is called value.</p>` : mb && mb.mev > 0
         ? `<p class="verdict good"><b>${esc(bname(mb.book))} ${esc(qLab(mk, s, mb.line))} ${am(mb.odds)}</b> is the best price against my model: +${mb.mev}% expected return${b && b.book !== mb.book ? `, ahead of the best raw price (${esc(bname(b.book))} ${am(b.odds)})` : ''}.</p>`
         : `<p class="verdict">None of your books beats my model on ${esc(sideName(g, s))}${mb ? ` (closest: ${esc(bname(mb.book))} ${mb.mev}%)` : ''}.</p>`;

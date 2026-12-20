@@ -9,9 +9,11 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  // ---- CONFIG: set these two, then save. INGEST_TOKEN must equal the board's INGEST_TOKEN env var. ----
-  const INGEST_URLS = ['https://the-board-production-c37f.up.railway.app/api/ingest/4codds', 'https://board-production-967419ce.up.railway.app/api/ingest/4codds'];
-  const INGEST_TOKEN = 'REPLACE_WITH_INGEST_TOKEN';
+  // ---- CONFIG: each board to feed, with that board's INGEST_TOKEN variable. Remove a line to stop feeding it. ----
+  const TARGETS = [
+    { url: 'https://board-production-967419ce.up.railway.app/api/ingest/4codds', token: 'REPLACE_WITH_BOARD_INGEST_TOKEN' },
+    { url: 'https://the-board-production-c37f.up.railway.app/api/ingest/4codds', token: 'REPLACE_WITH_THE_BOARD_INGEST_TOKEN' },
+  ].filter((t) => !/^REPLACE_/.test(t.token));
   const SPORTS = { 'football/NFL': 'nfl', 'football/NCAAF': 'ncaaf', 'baseball/MLB': 'mlb', 'hockey/NHL': 'nhl' };
   const POST_MS = 500;      // how often to flush changes to the board
   const BOARD_MS = 2500;    // REST board poll per sport (roster + sports you aren't viewing)
@@ -93,7 +95,7 @@
         games.push({ id: gid, home: meta.home, away: meta.away, start: meta.start, at, books: clean });
       }
       if (!games.length) continue;
-      try { const body = JSON.stringify({ sport, at: Date.now(), games }); await Promise.all(INGEST_URLS.map((u) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': INGEST_TOKEN }, body }).catch(() => {}))); }
+      try { const body = JSON.stringify({ sport, at: Date.now(), games }); await Promise.all(TARGETS.map((t) => fetch(t.url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': t.token }, body }).catch(() => {}))); }
       catch (e) { /* retry next cycle */ }
     }
   }
@@ -101,5 +103,5 @@
   let i = 0;
   setInterval(() => { const views = Object.keys(SPORTS); const v = views[i++ % views.length]; pollBoard(v, SPORTS[v]); }, BOARD_MS / Object.keys(SPORTS).length);
   setInterval(flush, POST_MS);
-  console.log('[THE.BOARD bridge] running. Relaying 4codds ->', INGEST_URLS.join(', '));
+  console.log('[THE.BOARD bridge] running. Relaying 4codds ->', TARGETS.map((t) => t.url).join(', '));
 })();

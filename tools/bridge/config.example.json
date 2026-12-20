@@ -1,9 +1,8 @@
 {
   "ingestUrl": [
-    "https://the-board-production-c37f.up.railway.app/api/ingest/4codds",
-    "https://board-production-967419ce.up.railway.app/api/ingest/4codds"
+    { "url": "https://board-production-967419ce.up.railway.app/api/ingest/4codds", "token": "PASTE_BOARD_INGEST_TOKEN_HERE" },
+    { "url": "https://the-board-production-c37f.up.railway.app/api/ingest/4codds", "token": "PASTE_THE_BOARD_INGEST_TOKEN_HERE" }
   ],
-  "ingestToken": "PASTE_INGEST_TOKEN_HERE",
   "bravePath": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
   "port": 9222
 }

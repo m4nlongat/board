@@ -255,3 +255,12 @@ tbody tr:hover td.modelc{background:color-mix(in srgb,var(--ink) 4%,var(--raise)
   .keys{display:none}
 }
 .bk .star{color:var(--gold);margin-right:3px;font-size:11px}
+/* Tickets and money (public betting splits): tickets in the ink colour, money beside it; money far ahead of tickets glows. */
+th.splc,td.splc{border-right:1px solid var(--line)}
+.q.splq{gap:8px;font:500 12px var(--mono);justify-content:center}
+.spt{color:var(--ink)}
+.spm{color:var(--muted)}
+.spm::before,.cspl .spm::before{content:"$";opacity:.6;margin-right:1px}
+.spm.big{color:var(--warn);font-weight:700}
+.cspl{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;font:500 12px var(--mono);margin-top:-2px}
+.cspl small{font:500 10px var(--font);color:var(--muted)}

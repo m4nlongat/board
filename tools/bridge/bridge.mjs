@@ -13,9 +13,10 @@ const BRAVE = cfg.bravePath || '/Applications/Brave Browser.app/Contents/MacOS/B
 const PORT = cfg.port || 9222;
 const PROFILE = cfg.profileDir || path.join(os.homedir(), '.the-board-bridge', 'brave-profile');
 const START_URL = 'https://4codds.com/football/nfl';
-const INGEST_URLS = [].concat(cfg.ingestUrl || []).filter(Boolean);
+// ingestUrl: one URL, or a list of URLs and/or { url, token } entries (a board with its own INGEST_TOKEN).
+const TARGETS = [].concat(cfg.ingestUrl || []).filter(Boolean).map((x) => (typeof x === 'string' ? { url: x, token: cfg.ingestToken } : { url: x.url, token: x.token || cfg.ingestToken })).filter((t) => t.url && t.token);
 const inpage = fs.readFileSync(path.join(here, 'inpage.template.js'), 'utf8')
-  .replace('__INGEST_URLS__', JSON.stringify(INGEST_URLS)).replace('__INGEST_TOKEN__', cfg.ingestToken);
+  .replace('__INGEST_TARGETS__', JSON.stringify(TARGETS));
 
 if (!fs.existsSync(BRAVE)) { console.error('Brave not found at', BRAVE, '\nSet "bravePath" in tools/bridge/config.json.'); process.exit(1); }
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -39,7 +40,7 @@ async function connect() {
     if (m.method === 'Target.attachedToTarget') attachPage(ws, m.params.sessionId, m.params.targetInfo); };
   await rpc(ws, 'Target.setDiscoverTargets', { discover: true });
   await rpc(ws, 'Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
-  console.log('Bridge connected. Relaying 4codds ->', INGEST_URLS.join(', '), '\nKeep this window and the Brave window open. Minimise them; the board updates live.');
+  console.log('Bridge connected. Relaying 4codds ->', TARGETS.map((t) => t.url).join(', '), '\nKeep this window and the Brave window open. Minimise them; the board updates live.');
   return ws;
 }
 async function attachPage(ws, sessionId, info) {
