@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Books · THE.BOARD</title>
+<meta name="description" content="Every spread number priced at your books: win, push and lose chances, EV, and the break-even price where a number stops being worth it.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="stylesheet" href="/board/board.css">
+<link rel="stylesheet" href="/mybooks/mybooks.css">
+<script>
+(function () {
+  var KEYS = ['tb.theme', 'ps.theme', 'hl.theme', 'bbl.theme'];
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function get() { for (var i = 0; i < KEYS.length; i++) { var v = read(KEYS[i]); if (v === 'auto' || v === 'dark' || v === 'light') return v; } return 'auto'; }
+  var t = get(); if (t !== 'auto') document.documentElement.dataset.theme = t;
+})();
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/nfl/" aria-label="THE.BOARD home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="currentColor"/><path d="M21 21 L33 32 L21 43" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 43 H46" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round"/></svg>
+    <span>THE<b>.</b>BOARD</span>
+  </a>
+  <nav class="links"><a href="/board">Odds</a><a href="/edges">Edges</a><a href="/mybooks" class="here" aria-current="page">My Books</a></nav>
+</header>
+
+<main class="mb">
+  <section class="hero">
+    <h1>Your books, <em>number by number</em></h1>
+    <p>Books post different spreads on the same game. Each number is priced against one model of the favorite's margin that knows 3 and 7 matter, so a -7 at one book and a -6.5 at another can be compared on EV, and each number shows the price where it stops being worth taking.</p>
+  </section>
+
+  <section class="controls" aria-label="Controls">
+    <div class="seg small" id="sports" role="tablist" aria-label="Sport"><button data-s="nfl">NFL</button><button data-s="ncaaf">NCAAF</button></div>
+    <div class="seg small" id="basis" role="tablist" aria-label="Fair price from"><button data-b="market" title="The sharp book's fair price at its own number">Market</button><button data-b="model" title="My model's projected margin (unproven)">My model</button></div>
+    <div class="pick" id="pick">
+      <button class="pickbtn" id="pickbtn" aria-expanded="false" aria-controls="pickpanel">Books: <b id="picklabel">Nevada</b></button>
+      <div class="pickpanel" id="pickpanel" hidden><div class="presets" id="presets"></div><div class="booklist" id="booklist"></div></div>
+    </div>
+    <label class="edge" title="A price must beat fair by at least this much to rank. Break-even odds move with it.">Min edge <input id="edge" type="number" inputmode="decimal" step="0.5" min="0" max="20" value="0"><span>%</span></label>
+    <span class="stamp" id="stamp" aria-live="polite"></span>
+  </section>
+
+  <p class="silent" id="silent"></p>
+
+  <section id="games" aria-live="polite"><p class="empty">Loading prices…</p></section>
+
+  <footer class="note" id="note"></footer>
+</main>
+<script src="/mybooks/mybooks.js"></script>
+</body>
+</html>
