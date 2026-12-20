@@ -80,8 +80,9 @@ for g in d['games']:
     bases = {'market': tilt_to(base, spread, g['fairFav'])}
     if g['model']:
         dm = g['model']['projectedHomeMargin'] if fav == 'home' else -g['model']['projectedHomeMargin']
-        sh = cache.setdefault(max(0.5, abs(dm)), pmf(max(0.5, abs(dm))))
-        bases['model'] = tilt_mean(sh if dm >= 0 else mirror(sh), dm)
+        # market distribution, mean moved toward the projection by the backtested weight
+        mp = bases['market']; mu = sum(x * (k + LO) for k, x in enumerate(mp))
+        bases['model'] = tilt_mean(mp, mu + g['model']['weight'] * (dm - spread))
     def side_L(team, line): return ('fav', -line) if team == fav else ('dog', line)
     for q in g['quotes']:
         sd, L = side_L(q['team'], q['line'])

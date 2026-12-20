@@ -62,3 +62,21 @@ test('a price worse than break-even has negative EV, a better one positive', () 
   const c = { win: 0.55, push: 0, lose: 0.45 }; const be = breakEven(c, 0);
   assert.equal(be, -122); assert.ok(evOf(c, -110) > 0); assert.ok(evOf(c, -135) < 0);
 });
+
+test('nudging the market distribution: weight 0 is the market, weight 1 reaches the projected mean', async () => {
+  const { meanOf, tiltTo, tiltMean, createMarginModel: mk } = await import('../lib/margin.js');
+  const { loadSnapshot } = await import('../lib/marginsamples.js');
+  const m = mk(loadSnapshot('nfl').samples), base = m.pmf(3).p, market = tiltTo(base, 3, 0.5).p;
+  const same = tiltMean(market, meanOf(market) + 0 * 5).p;
+  assert.ok(same.every((x, i) => Math.abs(x - market[i]) < 1e-9));
+  const full = tiltMean(market, meanOf(market) + 1).p;
+  assert.ok(Math.abs(meanOf(full) - (meanOf(market) + 1)) < 1e-6);
+});
+
+test('the committed model backtests carry a weight inside [0, 1] and a CI that contains it or is stated', async () => {
+  const fs = await import('node:fs');
+  for (const s of ['nfl', 'ncaaf']) {
+    const j = JSON.parse(fs.readFileSync(new URL(`../lib/catalog/model-proof-${s}.json`, import.meta.url), 'utf8'));
+    assert.ok(j.weight >= 0 && j.weight <= 1 && j.n > 1000 && j.bCI.length === 2 && j.bCI[0] <= j.b && j.b <= j.bCI[1]);
+  }
+});

@@ -113,12 +113,12 @@
     }
     const mdl = g.model;
     const projTeam = mdl ? (mdl.projectedHomeMargin >= 0 ? 'home' : 'away') : null;
-    const modelTxt = mdl ? `${esc(short(g, g.fav))} covers ${pct(mdl.favCover)} at ${ln(-g.spread)} · projects ${esc(short(g, projTeam))} by ${Math.abs(mdl.projectedHomeMargin).toFixed(1)}${mdl.gapToMarket >= 5 ? '<span class="chip warn">' + mdl.gapToMarket.toFixed(1) + ' pts from market</span>' : ''}` : 'no projection yet';
+    const modelTxt = mdl ? `projects ${esc(short(g, projTeam))} by ${Math.abs(mdl.projectedHomeMargin).toFixed(1)} · used at ${Math.round(mdl.weight * 100)}% weight, so ${esc(short(g, g.fav))} covers ${pct(mdl.favCover)} at ${ln(-g.spread)}${mdl.gapToMarket >= 5 ? '<span class="chip warn">' + mdl.gapToMarket.toFixed(1) + ' pts from market</span>' : ''}` : 'no projection yet';
     return `<article class="game" data-id="${esc(g.id)}">
       <div class="gh"><h2>${esc(g.away)} @ ${esc(g.home)}</h2><span class="when">${esc(when(g.start))}</span></div>
       <div class="ref">
         <div><b>Market</b><span>${refTxt}</span><br><span>fair ${am(g.fairFavOdds)} · <span class="num">${esc(short(g, g.fav))} covers ${pct(g.fairFav)}</span>${g.ref?.derived ? '<span class="chip">median of books</span>' : ''}</span></div>
-        <div><b>My model <span class="chip">unproven</span></b><span>${modelTxt}</span></div>
+        <div><b>My model <span class="chip warn" title="Walk-forward backtest against closing lines: docs/margin.md">backtest: no edge</span></b><span>${modelTxt}</span></div>
       </div>
       ${verdict}${tables}
     </article>`;
@@ -132,7 +132,7 @@
     $('#games').innerHTML = d.games.length ? d.games.map((g) => gameHTML(g, mine, names)).join('') : '<p class="empty">No pregame spreads are posted yet for this sport.</p>';
     $('#note').innerHTML = `Basis: <b>${st.basis === 'model' ? 'my model' : 'market'}</b>. ` + (st.basis === 'market'
       ? 'Fair price is the sharp book\'s (Pinnacle, else Circa) two-way price at its own number with the margin removed, then spread across the other numbers with the favorite\'s margin history.'
-      : 'My model\'s projected margin sets the center; the shape comes from games priced near it. The model is unproven, so treat a big gap to the market as a warning, not a signal.')
+      : `My model starts from the market's distribution and moves it toward the projection by the weight the backtest earned${d.proof ? ` (${Math.round(d.proof.weight * 100)}% for ${d.sport.toUpperCase()}: slope ${d.proof.b} [${d.proof.bCI.join(', ')}] over ${d.proof.n.toLocaleString()} games, ${d.proof.seasons.join('-')}; used raw it was ${(d.proof.logLossModel - d.proof.logLossMarket).toFixed(3)} worse than the market in log loss)` : ''}. A weight near zero means the model has not shown it knows more than the closing line, so this basis stays close to Market.`)
       + ` Margin history: ${d.history ? `${d.history.n.toLocaleString()} ${d.sport.toUpperCase()} games, ${d.history.seasons.join('-')}` : 'unavailable'}. Validation notes: docs/margin.md in the repo.`;
     $('#stamp').textContent = `Updated ${new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(new Date(d.at))} PT`;
   }
