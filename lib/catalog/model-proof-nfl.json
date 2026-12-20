@@ -1,0 +1,21 @@
+{
+ "sport": "nfl",
+ "built": "2026-12-20",
+ "seasons": [
+  2019,
+  2026
+ ],
+ "n": 1824,
+ "weight": 0.010172613688156527,
+ "b": 0.01,
+ "bCI": [
+  -0.163,
+  0.182
+ ],
+ "rmseModel": 13.007,
+ "rmseLine": 12.576,
+ "logLossModel": 0.7119,
+ "logLossMarket": 0.6931,
+ "logLossNudged": 0.6932,
+ "gapSd": 3.35
+}

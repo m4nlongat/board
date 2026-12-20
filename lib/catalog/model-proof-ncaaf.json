@@ -1,0 +1,21 @@
+{
+ "sport": "ncaaf",
+ "built": "2026-12-20",
+ "seasons": [
+  2024,
+  2026
+ ],
+ "n": 2360,
+ "weight": 0.059201101749178864,
+ "b": 0.059,
+ "bCI": [
+  -0.058,
+  0.182
+ ],
+ "rmseModel": 15.773,
+ "rmseLine": 15.065,
+ "logLossModel": 0.732,
+ "logLossMarket": 0.6931,
+ "logLossNudged": 0.6932,
+ "gapSd": 5.02
+}
