@@ -29,7 +29,17 @@
 <main class="mb">
   <section class="hero">
     <h1>Your books, <em>number by number</em></h1>
-    <p>Books post different spreads on the same game. Each number is priced against one model of the favorite's margin that knows 3 and 7 matter, so a -7 at one book and a -6.5 at another can be compared on EV, and each number shows the price where it stops being worth taking.</p>
+    <p>Books offer the same game at slightly different spreads. For each one, this shows the best price at the books you picked, whether it is worth taking, and the worst price you should still accept.</p>
+    <details class="how"><summary>How to read this</summary>
+      <dl>
+        <dt>Line</dt><dd>The spread. -7 means that team must win by more than 7; +7 means the other team can lose by up to 7 and still cover. MKT marks the number the sharp book itself uses.</dd>
+        <dt>Odds</dt><dd>The price. -110 means betting 110 wins 100; +120 means betting 100 wins 120.</dd>
+        <dt>EV</dt><dd>Expected value: the average profit or loss per 100 bet if the fair odds are right. Plus means the price is better than fair.</dd>
+        <dt>Break-even</dt><dd>The worst price still worth taking at that number. If the book offers worse, skip it.</dd>
+        <dt>Rank</dt><dd>1 is the best price among your books. Skip means it is not worth taking at that price.</dd>
+        <dt>Market and My model</dt><dd>Fair odds come from Pinnacle, the sharpest book, with its fee removed. My model is the same, nudged toward my own projection only as far as testing has justified, which so far is barely at all.</dd>
+      </dl>
+    </details>
   </section>
 
   <section class="controls" aria-label="Controls">
@@ -39,7 +49,8 @@
       <button class="pickbtn" id="pickbtn" aria-expanded="false" aria-controls="pickpanel">Books: <b id="picklabel">Nevada</b></button>
       <div class="pickpanel" id="pickpanel" hidden><div class="presets" id="presets"></div><div class="booklist" id="booklist"></div></div>
     </div>
-    <label class="edge" title="A price must beat fair by at least this much to rank. Break-even odds move with it.">Min edge <input id="edge" type="number" inputmode="decimal" step="0.5" min="0" max="20" value="0"><span>%</span></label>
+    <label class="allrows" title="Also list numbers that none of your books post, with the price each would need"><input type="checkbox" id="all"> Show every number</label>
+    <label class="edge" title="Only count a price if it beats fair by at least this much. Break-even moves with it.">Min edge <input id="edge" type="number" inputmode="decimal" step="0.5" min="0" max="20" value="0"><span>%</span></label>
     <span class="stamp" id="stamp" aria-live="polite"></span>
   </section>
 

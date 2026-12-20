@@ -17,7 +17,7 @@
   const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
   const evStr = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)}%`;
   const MINE = 'tb_myBooks', VIEW = 'tb_bookView';
-  const st = { sport: load('my.sport', 'nfl'), basis: load('my.basis', 'market'), edge: Number(load('my.edge', 0)) || 0, data: null, mine: null };
+  const st = { sport: load('my.sport', 'nfl'), basis: load('my.basis', 'market'), edge: Number(load('my.edge', 0)) || 0, all: !!load('my.all', false), data: null, mine: null };
   const NV = PRESETS[0][2];
   // Same list as the odds board and the classic boards: starring a book there shows up here. Unset means Nevada.
   const readMine = () => { const v = load(MINE, null); const on = load(VIEW, {})?.mineOnly; st.mine = Array.isArray(v) && v.length && on ? v.filter((k) => typeof k === 'string') : (Array.isArray(v) && v.length && v) || NV; };
@@ -51,6 +51,8 @@
   document.addEventListener('click', (e) => { if (!e.target.closest('#pick')) { $('#pickpanel').hidden = true; $('#pickbtn').setAttribute('aria-expanded', 'false'); } });
   $('#sports').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sport = b.dataset.s; save('my.sport', st.sport); st.data = null; seg('sports', 's', st.sport); $('#games').innerHTML = '<p class="empty">Loading prices…</p>'; poll(); });
   $('#basis').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.basis = b.dataset.b; save('my.basis', st.basis); seg('basis', 'b', st.basis); render(); });
+  $('#all').checked = st.all;
+  $('#all').addEventListener('change', (e) => { st.all = e.target.checked; save('my.all', st.all); render(); });
   $('#edge').value = st.edge;
   $('#edge').addEventListener('input', (e) => { st.edge = Math.max(0, Math.min(20, Number(e.target.value) || 0)); save('my.edge', st.edge); render(); });
   addEventListener('storage', (e) => { if (e.key === MINE || e.key === VIEW) { readMine(); pickUI(); render(); } });
@@ -76,7 +78,8 @@
     const keep = rows.filter((r) => Math.abs(r.line - own(r.team)) <= 1 || rows.some((o) => o.team === r.team && o.best && Math.abs(o.line - r.line) <= 0.5));
     const ranked = keep.filter((r) => r.best && r.best.ev > st.edge && r.best.ev > 0).sort((a, b) => b.best.ev - a.best.ev);
     ranked.forEach((r, i) => { r.rank = i + 1; });
-    return { rows: keep, ranked };
+    const hidden = st.all ? 0 : keep.filter((r) => !r.best && r.line !== own(r.team)).length;
+    return { rows: st.all ? keep : keep.filter((r) => r.best || r.line === own(r.team)), ranked, hidden, all: keep };
   }
 
   function rowHTML(g, r, names) {
@@ -90,7 +93,7 @@
         <td class="n">${am(b.q.odds)}</td><td class="n ${b.ev > 0 ? 'pos' : 'neg'}">${evStr(b.ev)}</td>`;
     } else cells = '<td class="bk">no price at my books</td><td class="n">—</td><td class="n">—</td>';
     const be = r.be == null ? '—' : am(r.be);
-    const rank = r.rank ? `<span class="${r.rank === 1 ? 'r1' : 'rk'}">${r.rank}</span>` : b ? 'Pass' : '';
+    const rank = r.rank ? `<span class="${r.rank === 1 ? 'r1' : 'rk'}">${r.rank}</span>` : b ? 'Skip' : '';
     return `<tr class="${mkt ? 'mkt ' : ''}${b ? (r.rank ? 'take' : 'pass') : 'none'}"><td class="line">${ln(r.line)}${mkt ? '<small>MKT</small>' : ''}</td>${cells}<td class="n" title="At ${esc(String(st.edge))}% edge, the worst price still worth taking on this number">${be}</td><td class="rank">${rank}</td></tr>`;
   }
 
@@ -101,15 +104,22 @@
     let verdict = '', tables = '';
     if (!hasBasis) verdict = '<div class="verdict">My model has no projection for this game yet, so there is nothing to price against. Switch to Market.</div>';
     else {
-      const { rows, ranked } = ladderRows(g, mine, names);
-      const top = ranked[0];
-      verdict = top
-        ? `<div class="verdict go"><b>Best at my books:</b> ${esc(names[top.best.q.book] || top.best.q.book)}, ${esc(team(g, top.team))} ${ln(top.line)} at ${am(top.best.q.odds)} <span class="pos">${evStr(top.best.ev)}</span>. It stays worth taking down to ${am(top.be)}.${ranked.length > 1 ? ` ${ranked.length - 1} more number${ranked.length > 2 ? 's' : ''} clear${ranked.length > 2 ? '' : 's'} ${st.edge}%.` : ''}</div>`
-        : `<div class="verdict">Nothing at my books clears ${st.edge}% on this ${st.basis === 'model' ? 'model' : 'market'} basis${rows.some((r) => r.best) ? '. The break-even column shows what each number would need.' : '. None of the selected books post a spread on this game.'}</div>`;
+      const { rows, ranked, hidden, all } = ladderRows(g, mine, names);
+      const top = ranked[0], per100 = (ev) => `$${Math.abs(ev).toFixed(2)}`;
+      const priced = all.filter((r) => r.best);
+      const near = priced.slice().sort((a, b) => b.best.ev - a.best.ev)[0];
+      const bookOf = (r) => esc(names[r.best.q.book] || r.best.q.book);
+      if (top) {
+        verdict = `<div class="verdict go"><b>Take ${esc(team(g, top.team))} ${ln(top.line)} at ${bookOf(top)}</b>, ${am(top.best.q.odds)}. On average that wins about ${per100(top.best.ev)} per $100 bet. It stays worth taking at ${am(top.be)} or better; at a worse price, skip it.${ranked.length > 1 ? ` ${ranked.length - 1} other number${ranked.length > 2 ? 's' : ''} at your books also clear${ranked.length > 2 ? '' : 's'} ${st.edge}%.` : ''}</div>`;
+      } else if (near) {
+        verdict = `<div class="verdict">Nothing at your books is worth taking on this game right now. The closest is ${esc(team(g, near.team))} ${ln(near.line)} at ${bookOf(near)}, ${am(near.best.q.odds)}: it loses about ${per100(near.best.ev)} per $100 on average, and would need ${near.be == null ? 'a better line' : `${am(near.be)} or better`}.</div>`;
+      } else {
+        verdict = '<div class="verdict">None of the books you picked post a spread on this game yet.</div>';
+      }
       tables = `<div class="tables">${['home', 'away'].map((t) => {
         const rs = rows.filter((r) => r.team === t).sort((a, b) => a.line - b.line);
-        return `<div class="tbl"><h3>${esc(team(g, t))}</h3><table><thead><tr><th>Line</th><th>Best of my books</th><th class="n">Odds</th><th class="n">EV</th><th class="n" title="Worst price still worth taking at this number">Break-even</th><th class="rank">Rank</th></tr></thead><tbody>${rs.map((r) => rowHTML(g, r, names)).join('')}</tbody></table></div>`;
-      }).join('')}</div>`;
+        return `<div class="tbl"><h3>${esc(team(g, t))}</h3><table><thead><tr><th>Line</th><th title="The best price among the books you picked">Best book</th><th class="n" title="The price: -110 means bet 110 to win 100">Odds</th><th class="n" title="Average profit or loss per 100 bet if the fair odds are right">EV</th><th class="n" title="The worst price still worth taking at this number">Break-even</th><th class="rank" title="1 is the best price at your books; Skip means not worth taking">Rank</th></tr></thead><tbody>${rs.map((r) => rowHTML(g, r, names)).join('')}</tbody></table></div>`;
+      }).join('')}</div>${hidden ? `<p class="hid">${hidden} number${hidden === 1 ? '' : 's'} nobody at your books posts ${hidden === 1 ? 'is' : 'are'} hidden. Tick "Show every number" to see what price each would need.</p>` : ''}`;
     }
     const mdl = g.model;
     const projTeam = mdl ? (mdl.projectedHomeMargin >= 0 ? 'home' : 'away') : null;
