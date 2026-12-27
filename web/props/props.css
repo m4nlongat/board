@@ -147,3 +147,7 @@ button.so:hover{background:var(--raise)}button.so:focus-visible{outline:2px soli
   body.sheet-open .dock{display:none}body.sheet-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* my model as a book on team and game points: one pinned row in the lamp colour, left out of every average */
+.bt tr.minerow td{background:var(--gold-bg);color:var(--gold)}
+.bt tr.minerow td.nb{color:var(--muted);font-family:var(--font);font-size:11px}

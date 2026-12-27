@@ -102,3 +102,37 @@ test('strong needs the tested rule itself: a predicted move that fired, with the
   // markets with no tested rule running can never be strong, and do not claim a tested record
   for (const [s, m] of [['nfl', 's'], ['ncaaf', 's'], ['ncaaf', 't'], ['mlb', 'ml'], ['nhl', 't']]) { assert.equal(ruleOf(s, m, {}), null); assert.equal(recordOf(s, m).tested, false); }
 });
+
+test('my model is a book of its own: its number and a price with no margin, shown but never part of best, fair, hold or arbitrage', async () => {
+  const { buildBoard, modelBook, modelQuote, modelWhy } = await import('../lib/oddsboard.js');
+  const mdl = { margin: 4.2, total: 44.8, sdM: 13.5, sdT: 13.5, pHome: 0.62 };
+  // Its own number is the projection to the nearest half point; at that number both sides are close to even and add up.
+  const s = modelBook(mdl, 's', ['home', 'away']), t = modelBook(mdl, 't', ['over', 'under']), ml = modelBook(mdl, 'ml', ['home', 'away']);
+  assert.equal(s.home.line, -4); assert.equal(s.away.line, 4); assert.equal(t.over.line, 45); assert.equal(ml.home.line, null);
+  for (const b of [s, t, ml]) { const [a, c] = Object.values(b); assert.ok(Math.abs(a.p + c.p - 100) < 0.02, 'no margin: the two chances add to 100'); }
+  assert.ok(Math.abs(s.home.p - 50) < 3 && Math.abs(t.over.p - 50) < 3);
+  assert.equal(ml.home.odds, -163); assert.equal(ml.away.odds, 163);
+  assert.equal(modelBook({ pHome: 0.55 }, 's', ['home', 'away']), null, 'a win chance alone posts no spread');
+  // On the board it rides beside the books: every number the books produce is the same with or without it.
+  const books = { pin: book(-110, -110, -3), dk: book(-105, -115, -3), fd: book(-112, 100, -3) };
+  const game = (extra) => ({ id: 1, state: 'pre', start: '2030-01-01T00:00:00Z', home: 'H', away: 'A', books, ...extra });
+  const withM = buildBoard('nfl', [game({ model: { status: 'OK', fairMargin: 4.2, fairTotal: 44.8, sd: 13.5 } })]).games[0];
+  const without = buildBoard('nfl', [game({ model: { status: 'WAIT', note: 'Reads start once both teams have played their previous game, the way the model was tested.' } })]).games[0];
+  for (const k of ['fair', 'best', 'bestHold', 'hold', 'arb', 'line']) assert.deepEqual(withM.markets.s[k], without.markets.s[k], k);
+  assert.ok(!('mine' in withM.markets.s.quotes) && Object.values(withM.markets.s.best).every((b) => b.book !== 'mine'));
+  assert.deepEqual(withM.model.post.s.home, s.home); assert.equal(withM.model.frozen, false);
+  assert.deepEqual(withM.markets.s.model.post, s);
+  assert.deepEqual(withM.markets.s.model.gap, { unit: 'pts', home: 1.2, away: -1.2 }, 'market -3, my model -4.2: home is 1.2 points better by my model');
+  // No number: the reason is the engine's own.
+  assert.equal(without.model, null); assert.match(without.modelWhy, /previous game/); assert.match(without.modelWhy, /my model/);
+  assert.match(modelWhy('mlb', {}), /MLB/); assert.match(modelWhy('nfl', { model: { status: 'LOADING' } }), /loading/);
+  // Live: the last pregame number stays on show, frozen, and no live price is measured against it.
+  const live = buildBoard('nfl', [{ ...game({ model: { status: 'OK', fairMargin: 4.2, fairTotal: 44.8, sd: 13.5 } }), state: 'in', live: books }]).games[0];
+  assert.equal(live.model.frozen, true); assert.deepEqual(live.model.post.s, s); assert.equal(live.markets.s.model, undefined);
+  assert.ok(Object.values(live.markets.s.quotes).every((Q) => Object.values(Q).every((x) => x.mev === undefined)));
+  // One real bet priced by my model: what it would need, what the offer returns, and whether it is too far off to count.
+  const mq = modelQuote(mdl, 's', 'home', -3, -105, 0.5);
+  assert.ok(mq.p > 0.5 && mq.ev > 0 && mq.fair < -100 && !mq.far); assert.deepEqual(mq.own, { line: -4, odds: s.home.odds });
+  assert.equal(modelQuote(mdl, 's', 'home', -3, -105, 0.3).far, true);
+  assert.equal(modelQuote(null, 's', 'home', -3, -105, 0.5), null);
+});
