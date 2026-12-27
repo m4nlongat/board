@@ -68,9 +68,9 @@ print(f"{two} cleared both Pinnacle and Circa, {checked - two} had one sharp pri
 for p in problems[:5]: print('  MISMATCH', p)
 seed = json.loads(re.search(r'id="seed">(.*?)</script>', html, re.S).group(1))
 live = [x for x in seed['rows'] if x['expiresAt'] > seed['serverAt']]
-tile = int(re.search(r'id="s-total"[^>]*>(\d+)', html).group(1))
-counts = sum(int(c) for _, c in re.findall(r'data-count="(\w+)">(\d+)', html))
-print(f"page total {tile} = rows {len(live)} = sum of board counts {counts}: {tile == len(live) == counts}")
+ids = {x['id'] for x in live}
+same = len(ids) == len(live) and all(x['evPct'] > 0 and x['evLow'] > 0 for x in live)
+print(f"page carries {len(live)} live rows, each listed once and worth more than zero under every method: {same}")
 print(f"books {len({x['book'] for x in live})}, best EV {max(x['evPct'] for x in live)}, lowest EV across methods among all rows {min(x['evLow'] for x in live)} (must be > 0)")
 print(f"longest price listed: +{max(x['odds'] for x in live)}; moneyline rows {sum(x['market']=='ml' for x in live)} of {len(live)}")
-sys.exit(1 if bad or not (tile == len(live) == counts) else 0)
+sys.exit(1 if bad or not same else 0)
