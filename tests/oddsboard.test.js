@@ -80,3 +80,25 @@ test('model record: only markets with a research row that cleared its bar count 
   applyModel(markets, modelOf('nhl', { vas: { status: 'OK', pHome: 0.6 } }), 'nhl');
   assert.equal(markets.ml.model.record.tested, true);
 });
+
+test('strong needs the tested rule itself: a predicted move that fired, with the number still no worse than the opener', async () => {
+  const { ruleOf, recordOf } = await import('../lib/oddsboard.js');
+  const nfl = (t, at = '2026-12-21T04:00:00Z') => ({ start: '2026-12-27T18:00Z', model: { status: 'OK', total: { ...t, anchoredAt: at } } });
+  const fired = { tier: 'PROVEN', move: 1.2, openTotal: 44.5, expected: 45.7, currentTotal: 44.5 };
+  assert.equal(ruleOf('nfl', 't', nfl(fired)).realOpen, true);
+  assert.equal(ruleOf('nfl', 't', nfl(fired, '2026-12-27T05:00:00Z')).realOpen, false);   // first seen on game day: not an opener
+  assert.equal(ruleOf('nfl', 't', nfl(fired, null)).realOpen, false);
+  const over = ruleOf('nfl', 't', nfl({ tier: 'PROVEN', move: 1.2, openTotal: 44.5, expected: 45.7, currentTotal: 44.5 }));
+  assert.deepEqual([over.met, over.side, over.atOpen], [true, 'over', true]);
+  assert.equal(ruleOf('nfl', 't', nfl({ tier: 'PROVEN', move: 1.2, openTotal: 44.5, expected: 45.7, currentTotal: 45.5 })).atOpen, false);
+  assert.equal(ruleOf('nfl', 't', nfl({ tier: 'PROVEN', move: -1.2, openTotal: 44.5, expected: 43.3, currentTotal: 45 })).atOpen, true);
+  assert.equal(ruleOf('nfl', 't', nfl({ tier: 'PROVEN', move: -1.2, openTotal: 44.5, expected: 43.3, currentTotal: null })).atOpen, false);
+  assert.equal(ruleOf('nfl', 't', nfl({ tier: 'LEAN', move: 0.8, openTotal: 44.5, expected: 45.3, currentTotal: 44.5 })).met, false);
+  const nhl = (side, tier, now) => ruleOf('nhl', 'ml', { vas: { read: { status: 'OK', tier, side, move: { openHomeProb: 0.5, expectedHomeProb: side === 'home' ? 0.53 : 0.47, currentHomeProb: now } } } });
+  assert.deepEqual([nhl('home', 'DIAMOND', 0.5).met, nhl('home', 'DIAMOND', 0.5).atOpen], [true, true]);
+  assert.equal(nhl('home', 'DIAMOND', 0.52).atOpen, false);
+  assert.equal(nhl('away', 'DIAMOND', 0.52).atOpen, true);
+  assert.equal(nhl('home', 'GOLD', 0.5).met, false);
+  // markets with no tested rule running can never be strong, and do not claim a tested record
+  for (const [s, m] of [['nfl', 's'], ['ncaaf', 's'], ['ncaaf', 't'], ['mlb', 'ml'], ['nhl', 't']]) { assert.equal(ruleOf(s, m, {}), null); assert.equal(recordOf(s, m).tested, false); }
+});
