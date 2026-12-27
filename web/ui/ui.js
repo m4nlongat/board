@@ -51,10 +51,30 @@
 
   /* ---------- effects switch, and the bar lifting off the page once you scroll ---------- */
   const sw = bar && $('#uiFx', bar);
-  if (sw) {
-    const show = () => { const on = !root.classList.contains('ux-still'); sw.setAttribute('aria-pressed', on); sw.title = `Light effects: ${on ? 'on' : 'off'}. Click to turn them ${on ? 'off' : 'on'}.`; };
-    sw.addEventListener('click', () => { const on = root.classList.toggle('ux-still'); store('ui.fx', on ? 'off' : 'on'); show(); }); show();
-  }
+  const show = (why = '') => { if (!sw) return; const on = !root.classList.contains('ux-still'); sw.setAttribute('aria-pressed', on); sw.title = why || `Light effects: ${on ? 'on' : 'off'}. Click to turn them ${on ? 'off' : 'on'}.`; };
+  if (sw) { sw.addEventListener('click', () => { const on = root.classList.toggle('ux-still'); store('ui.fx', on ? 'off' : 'on'); show(); }); show(); }
+  /* A device that cannot draw the effects smoothly turns them off itself. Once the page has settled, frames are counted for a second and a half
+     while the tab is in view; fewer than 20 a second means the lights cost more than they give. It holds for this visit (other tabs start calm),
+     and turning the switch on afterwards is the user's word: it is not measured again. */
+  (() => {
+    if (store('ui.fx') === 'on' || still()) return;
+    let run = 0;
+    const measure = () => {
+      const me = ++run; let n = 0, t0 = 0;
+      const f = (t) => {
+        if (me !== run || document.hidden || still()) return;
+        if (!t0) t0 = t; n++;
+        if (t - t0 < 1500) return requestAnimationFrame(f);
+        if (n * 1000 / (t - t0) >= 20) return;
+        root.classList.add('ux-still'); try { sessionStorage.setItem('ui.fx.slow', '1'); } catch { /* private mode */ }
+        show('Light effects turned themselves off: this device was drawing them slowly. Click to turn them on.');
+      };
+      requestAnimationFrame(f);
+    };
+    const start = () => setTimeout(() => { if (!document.hidden && store('ui.fx') !== 'on' && !still()) measure(); }, 900);
+    document.addEventListener('visibilitychange', () => { run++; if (!document.hidden) start(); });   // a hidden tab draws no frames: start over when it is back
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  })();
   if (bar && !$('#xsport')) { const lift = () => bar.classList.toggle('up', scrollY > 6); addEventListener('scroll', lift, { passive: true }); lift(); }
   addEventListener('pagereveal', (e) => { if (still()) e.viewTransition?.skipTransition(); });
 

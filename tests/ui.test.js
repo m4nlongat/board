@@ -38,6 +38,9 @@ test('effects can be switched off, and the choice is applied before first paint'
   const css = fs.readFileSync(path.join(root, 'web/ui/ui.css'), 'utf8'), js = fs.readFileSync(path.join(root, 'web/ui/ui.js'), 'utf8');
   assert.match(css, /prefers-reduced-motion:reduce/); assert.match(css, /html\.ux-still/);
   assert.match(js, /still = \(\) => calm\.matches \|\| root\.classList\.contains\('ux-still'\)/);
+  // a device that draws them slowly turns them off itself, and the next page starts calm unless the user switched them on
+  assert.match(js, /n \* 1000 \/ \(t - t0\) >= 20/); assert.match(js, /sessionStorage\.setItem\('ui\.fx\.slow'/);
+  assert.match(ui.head(), /ui\.fx\.slow.*fx!=="on".*ux-still/);
   assert.ok(!/setInterval|Math\.random/.test(js), 'nothing fires on a timer or at random: effects answer real changes and the pointer');
 });
 
