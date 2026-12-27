@@ -31,9 +31,11 @@ html body{background-image:
 html{background-color:var(--bg)}html body{background-color:transparent!important}
 /* the lamps of the board, and the beams of four floodlights swaying slowly over the top of the page (ui.js adds both) */
 #ux-led,#ux-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#ux-led{z-index:-1}#ux-fx{z-index:2147483000}
-#ux-sky{position:absolute;inset:0 0 auto;height:760px;overflow:hidden;z-index:-1;pointer-events:none;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
-#ux-sky i{position:absolute;top:-60px;width:900px;height:1000px;margin:0 -450px;transform-origin:50% 0;opacity:calc(var(--lamp)*var(--lamp-k)*1.5);
-  background:conic-gradient(from 180deg at 50% 0,transparent -9deg,rgb(var(--lamp-a)/.9) 0deg,transparent 9deg);-webkit-mask:linear-gradient(#000,transparent 86%);mask:linear-gradient(#000,transparent 86%);animation:ux-sway 17s ease-in-out infinite alternate;will-change:transform}
+#ux-sky{position:absolute;inset:0 0 auto;height:620px;overflow:hidden;z-index:-1;pointer-events:none}
+#ux-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,var(--bg) 92%)}
+/* small layers and no masks: a rotating layer this size costs nothing to composite, a masked one drops frames without a GPU */
+#ux-sky i{position:absolute;top:-60px;width:320px;height:700px;margin:0 -160px;transform-origin:50% 0;opacity:calc(var(--lamp)*var(--lamp-k)*1.5);
+  background:conic-gradient(from 180deg at 50% 0,transparent -9deg,rgb(var(--lamp-a)/.9) 0deg,transparent 9deg);animation:ux-sway 17s ease-in-out infinite alternate;will-change:transform}
 #ux-sky i:nth-child(1){left:2%;--r0:-36deg;--r1:-20deg}#ux-sky i:nth-child(2){left:11%;--r0:-10deg;--r1:-24deg;animation-duration:23s;opacity:calc(var(--lamp)*var(--lamp-k)*.9)}
 #ux-sky i:nth-child(3),#ux-sky i:nth-child(4){background:conic-gradient(from 180deg at 50% 0,transparent -9deg,rgb(var(--lamp-b)/.9) 0deg,transparent 9deg)}
 #ux-sky i:nth-child(3){left:98%;--r0:37deg;--r1:20deg;animation-duration:20s}#ux-sky i:nth-child(4){left:89%;--r0:9deg;--r1:25deg;animation-duration:26s;opacity:calc(var(--lamp)*var(--lamp-k)*.9)}
