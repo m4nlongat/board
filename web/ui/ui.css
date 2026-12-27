@@ -192,3 +192,12 @@ html.ui .board-notifications{--panel:var(--surface);--text:var(--ink);--bg:var(-
 html.ux-still.ux-warm body,html.ux-still #tbn *,html.ux-still .ux-f::after,html.ux-still .ux-dg>span,html.ux-still .chip.arb:not(.unconf),html.ux-still #ux-sky i,html.ux-still body h1,html.ux-still #banner::after,html.ux-still #livePill .dot::after{animation:none!important;transition:none!important}
 html.ux-still .ux-f::after,html.ux-still .ux-dg>.o,html.ux-still #banner::after{display:none}html.ux-still .ux-f::before{animation:none;opacity:.5}html.ux-still .ux-tl{transform:none}
 html.ux-still .live.on i{animation:none}
+
+/* The signature: one gold lamp mark, the same on every page. A diamond leads every "My model" label, a short gold tick
+   sits under every page title, and selection and scrollbars take the lamp colour. Nothing here moves. */
+html.ui h1{background:linear-gradient(90deg,var(--ux-gold),color-mix(in srgb,var(--ux-gold) 0%,transparent)) 0 100%/44px 3px no-repeat;padding-bottom:9px}
+html.ui ::selection{background:color-mix(in srgb,var(--ux-gold) 38%,transparent);color:inherit}
+:where(html.ui) *{scrollbar-color:color-mix(in srgb,var(--ux-gold) 42%,transparent) transparent}
+html.ui :is(thead th.minec,.mine h3,tr.minerow .bk,.bt tr.minerow td:first-child,.panel tr.mine th)::before{content:"◆";display:inline-block;margin-right:6px;font-size:.62em;vertical-align:.18em;color:var(--ux-gold);text-shadow:0 0 9px color-mix(in srgb,var(--ux-gold) 70%,transparent)}
+html.ui :is(td.minec,tr.minerow td,.dtab tr.mine td,.panel tr.mine :is(th,td)){background-image:linear-gradient(90deg,color-mix(in srgb,var(--ux-gold) 9%,transparent),transparent 85%)}
+html.ui .bchip.mine{box-shadow:0 0 0 1px color-mix(in srgb,var(--ux-gold) 30%,transparent),0 6px 18px -10px var(--ux-gold)}
