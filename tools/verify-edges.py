@@ -33,7 +33,9 @@ def devig(a, b, method):
 METHODS = ['multiplicative', 'power', 'shin', 'odds-ratio']
 ev = lambda p, odds: (p * dec(odds) - 1) * 100
 
-checked = bad = skipped = 0; problems = []
+# NHL totals these books settle on 60 minutes must never be listed (lib/bookrules.js).
+REG = {'1xbet', 'tabtouch', 'unibet', 'virginbet', 'livescorebet', 'grosvenor', 'coolbet', 'casumo'}
+checked = bad = skipped = two = 0; problems = []
 for r in rows:
     g = next((x for x in boards[r['sport']]['games'] if str(x['id']) == r['gameId']), None)
     m = g and g['markets'].get('s' if r['market'] == 'rl' else r['market'])
@@ -50,9 +52,19 @@ for r in rows:
     E = {k: ev(P[k], r['odds']) for k in METHODS}
     ok = (abs(P['shin'] - r['probability']) < 6e-5 and abs(E['shin'] - r['evPct']) < 0.011
           and abs(min(E.values()) - r['evLow']) < 0.011 and abs(max(E.values()) - r['evHigh']) < 0.011 and min(E.values()) > 0)
+    # Reference is Pinnacle whenever it prices the market; Circa is a second check when it has the same number.
+    for ref in ('pin', 'circa'):
+        c = m['quotes'].get(ref)
+        if ref == r['book'] or not c or any(c.get(s, {}).get('fresh') not in ('FRESH', 'AGING') for s in m['sides']) or c[side]['line'] != q[side]['line']: continue
+        lows = min(ev(devig(c[side]['odds'], c[other]['odds'], k)[0], r['odds']) for k in METHODS)
+        x = next((y for y in r['references'] if y['book'] == ref), None)
+        if x is None or lows <= 0 or (x['odds'] == c[side]['odds'] and abs(x['evLow'] - lows) > 0.011): ok = False
+    two += len(r['references']) == 2
+    if r['sport'] == 'nhl' and r['market'] == 't' and r['book'] in REG: ok = False
     checked += 1
     if not ok: bad += 1; problems.append((r['id'], {k: round(v, 2) for k, v in E.items()}, r['evPct'], r['evLow'], r['evHigh']))
 print(f"{len(rows)} rows: {checked} recomputed independently, {bad} mismatches, {skipped} skipped (price moved between fetches or live)")
+print(f"{two} cleared both Pinnacle and Circa, {checked - two} had one sharp price at the number, {opp.get('heldBack')} held back because the two disagree")
 for p in problems[:5]: print('  MISMATCH', p)
 seed = json.loads(re.search(r'id="seed">(.*?)</script>', html, re.S).group(1))
 live = [x for x in seed['rows'] if x['expiresAt'] > seed['serverAt']]
