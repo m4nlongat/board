@@ -173,7 +173,7 @@
     return `<span class="v ${t}"><b>${money(r.evPct)}</b><i style="width:${Math.max(6, Math.round((r.evPct / max) * 100))}%"></i></span>`
       + `<span class="b"><b>${esc(r.label)}${tags}</b><small><u>${SPORTS[r.sport]}</u>${esc(r.away)} at ${esc(r.home)}</small></span>`
       + `<span class="k"><b>${esc(r.bookName || r.book)}</b><small><s class="${both ? 'two' : ''}" title="${both ? 'Beats Pinnacle and Circa' : `Beats ${SHARP[r.references[0]?.book] || 'the sharp book'}`}"></s>${more ? `+${more} more book${more === 1 ? '' : 's'}` : 'Only here'}</small></span>`
-      + `<span class="p">${am(r.odds)}</span><span class="w">${esc(starts(r))}</span>`;
+      + `<span class="p"><span data-px="e|${esc(g.key)}" data-v="${esc(r.book)}|${r.odds}">${am(r.odds)}</span></span><span class="w">${esc(starts(r))}</span>`;
   }
   function paint() {
     const c = ctx(), all = current(), t = c.now;
@@ -189,8 +189,7 @@
     for (const g of list) {
       let li = have.get(g.key); have.delete(g.key);
       if (!li) { li = document.createElement('li'); li.dataset.key = g.key; li.innerHTML = '<button type="button" class="row"></button>'; }
-      const b = li.firstChild, old = li._odds, wasBook = li._book; html(b, rowHtml(g, c, max)); li._odds = g.lead.odds; li._book = g.lead.book;
-      if (old !== undefined && (old !== g.lead.odds || wasBook !== g.lead.book)) { li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit'); }
+      const b = li.firstChild; html(b, rowHtml(g, c, max));
       if (g.key === sel) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       const next = prev ? prev.nextSibling : ul.firstChild; if (next !== li) ul.insertBefore(li, next); prev = li;
     }
@@ -346,11 +345,7 @@
   tabs.forEach((t, i) => { t.addEventListener('click', () => { tab(t.dataset.tab); history.replaceState(history.state, '', location.pathname + location.search + (t.dataset.tab === 'prices' ? '' : '#' + t.dataset.tab)); }); t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.click(); n.focus(); } }); });
   addEventListener('hashchange', () => tab(location.hash.slice(1)));
 
-  // ---------- theme ----------
-  const tb = $('themeBtn'), TL = { auto: '◐ Auto', dark: '☾ Dark', light: '☀ Light' };
-  const paintTheme = () => { const t = root.tbTheme.get(); tb.innerHTML = `<span aria-hidden="true">${TL[t][0]}</span><span class="tl">${TL[t].slice(1)}</span>`; tb.setAttribute('aria-label', `Colour theme: ${t}. Press to change.`); };
-  tb.addEventListener('click', () => { const t = root.tbTheme.get(); root.tbTheme.set(t === 'auto' ? 'dark' : t === 'dark' ? 'light' : 'auto'); paintTheme(); }); paintTheme();
-  addEventListener('storage', (e) => { if (e.key === 'tb.theme') { root.tbTheme.apply(root.tbTheme.get()); paintTheme(); } if (e.key === 'tb_savedEdges') saved = load(e.key) || {}; if (e.key === 'tb_hiddenEdges') hidden = load(e.key) || {}; if (e.key === 'tb_bookView') { const on = !!(load(e.key) || {}).mineOnly; f.quick = f.quick.filter((k) => k !== 'mine'); if (on) f.quick.unshift('mine'); } if (/^tb_(saved|hidden|my|bookView)/.test(e.key || '')) paint(); });
+  addEventListener('storage', (e) => { if (e.key === 'tb_savedEdges') saved = load(e.key) || {}; if (e.key === 'tb_hiddenEdges') hidden = load(e.key) || {}; if (e.key === 'tb_bookView') { const on = !!(load(e.key) || {}).mineOnly; f.quick = f.quick.filter((k) => k !== 'mine'); if (on) f.quick.unshift('mine'); } if (/^tb_(saved|hidden|my|bookView)/.test(e.key || '')) paint(); });
 
   // ---------- live ----------
   const state = (t, on) => { $('conn').textContent = t; $('live').classList.toggle('on', on); };

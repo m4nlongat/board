@@ -2,6 +2,7 @@
 // server (lib/margin.js); the browser only turns a number's win/push/lose chances and a book's price into EV and
 // break-even odds, picks the best of the viewer's books per number, and ranks.
 (() => {
+  const NV_NAME = { circa: 'Circa', stn: 'STN', boom: 'Boomers', wynn: 'Wynn', sp: 'South Point', wg: 'Westgate', czr: 'Caesars', mgm: 'BetMGM', hardrock: 'Hard Rock' };   // for books with no prices yet, which the server cannot name
   const PRESETS = [
     ['nv', 'Nevada', ['circa', 'stn', 'boom', 'wynn', 'sp', 'wg', 'czr', 'mgm', 'hardrock']],
     ['us', 'US apps', ['dk', 'fd', 'mgm', 'czr', 'bet365', 'fanatics', 'espnbet', 'betrivers', 'hardrock', 'ballybet', 'betparx', 'thescore', 'betr', 'unibet', 'fliff']],
@@ -90,7 +91,7 @@
       const also = r.quotes.slice(1, 3).map((x) => `${esc(names[x.q.book] || x.q.book)} ${am(x.q.odds)} (${evStr(x.ev)})`).join(' · ');
       const aging = b.q.fresh && b.q.fresh !== 'FRESH';
       cells = `<td class="bk">${esc(names[b.q.book] || b.q.book)}${aging ? ' <span class="chip warn">aging</span>' : ''}${also ? `<span class="sub">also ${also}</span>` : ''}</td>
-        <td class="n">${am(b.q.odds)}</td><td class="n ${b.ev > 0 ? 'pos' : 'neg'}">${evStr(b.ev)}</td>`;
+        <td class="n"><span data-px="mb|${esc(g.id)}|${r.team}|${esc(b.q.book)}|${r.line}" data-v="${r.line}|${b.q.odds}">${am(b.q.odds)}</span></td><td class="n ${b.ev > 0 ? 'pos' : 'neg'}">${evStr(b.ev)}</td>`;
     } else cells = '<td class="bk">no price at my books</td><td class="n">—</td><td class="n">—</td>';
     const be = r.be == null ? '—' : am(r.be);
     const rank = r.rank ? `<span class="${r.rank === 1 ? 'r1' : 'rk'}">${r.rank}</span>` : b ? 'Skip' : '';
@@ -138,7 +139,7 @@
     const d = st.data; if (!d) return;
     const mine = mineSet(), names = d.names || {};
     const have = new Set(d.books), missing = [...mine].filter((b) => !have.has(b));
-    $('#silent').innerHTML = missing.length ? `No prices from ${missing.map((b) => esc(names[b] || b)).join(', ')} for ${d.sport.toUpperCase()} right now. ${missing.some((b) => ['stn', 'boom', 'wynn', 'sp', 'wg', 'circa'].includes(b)) ? 'Nevada-only books arrive through the 4codds bridge; when it is not connected they are missing here.' : ''}` : '';
+    $('#silent').innerHTML = missing.length ? `No prices from ${missing.map((b) => esc(names[b] || NV_NAME[b] || b)).join(', ')} for ${d.sport.toUpperCase()} right now. ${missing.some((b) => ['stn', 'boom', 'wynn', 'sp', 'wg', 'circa'].includes(b)) ? 'Nevada-only books arrive through the 4codds bridge; when it is not connected they are missing here.' : ''}` : '';
     $('#games').innerHTML = d.games.length ? d.games.map((g) => gameHTML(g, mine, names)).join('') : '<p class="empty">No pregame spreads are posted yet for this sport.</p>';
     $('#note').innerHTML = `Basis: <b>${st.basis === 'model' ? 'my model' : 'market'}</b>. ` + (st.basis === 'market'
       ? 'Fair price is the sharp book\'s (Pinnacle, else Circa) two-way price at its own number with the margin removed, then spread across the other numbers with the favorite\'s margin history.'

@@ -1,9 +1,7 @@
-.links a.here{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 .pp{max-width:1360px;margin:0 auto;padding:18px 20px 120px;--curve:var(--best)}
 .pp [hidden]{display:none}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:6px 0 16px}
-.hero h1{margin:0 0 6px;font-size:clamp(26px,3.6vw,38px);letter-spacing:-.025em;line-height:1.06}
-.hero h1 em{font-style:normal;color:var(--accent)}
+.hero h1{margin:0 0 6px}
 .hero p{margin:0;max-width:74ch;color:var(--muted);font-size:14.5px}
 .num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
@@ -38,7 +36,7 @@
 .key i{width:9px;height:9px;border-radius:50%}.key .p{background:var(--good)}.key .m{background:var(--best)}.key .y{background:var(--accent)}
 .adds .passing{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}.passing b{color:var(--ink);font-family:var(--mono);font-weight:650}
 
-.tools{position:sticky;top:59px;z-index:9;display:flex;gap:8px;align-items:center;padding:8px 0;background:var(--bg)}
+.tools{position:sticky;top:56px;z-index:9;display:flex;gap:8px;align-items:center;padding:8px 0;background:var(--bg)}
 .tools input{flex:none;width:170px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;outline:none}
 .tools input:focus{border-color:var(--best)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
@@ -131,8 +129,6 @@ button.so:hover{background:var(--raise)}button.so:focus-visible{outline:2px soli
 .dock .out .t b{color:var(--best)}
 .dock .clear{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline}
 
-.tbtn{flex:none;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-.tbtn:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 
 @media (max-width:1080px){.work{grid-template-columns:minmax(0,1fr) 400px}.rgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:860px){
@@ -140,7 +136,7 @@ button.so:hover{background:var(--raise)}button.so:focus-visible{outline:2px soli
   .work{grid-template-columns:minmax(0,1fr)}
   .detail{display:none;position:fixed;inset:0;z-index:40;max-height:none;border:0;border-radius:0;padding-bottom:24px}
   .detail.open{display:block}.dh{position:sticky;top:0;z-index:2;background:var(--surface);padding-bottom:10px}.dh .close{display:grid;width:44px;height:44px;margin:-6px -8px 0 auto}
-  .tools{top:0}.tools input{width:116px;height:40px}.chips button{height:40px}.detail .chips button{height:40px}
+  .tools{top:52px}.tools input{width:136px;height:40px}.chips button{height:40px}.detail .chips button{height:40px}
   .sh,.pr{grid-template-columns:104px minmax(0,1fr) 56px 42px;gap:8px;padding-left:12px;padding-right:12px}.pr{min-height:48px}
   .arow{grid-template-columns:72px minmax(0,1fr);gap:10px}.adds{padding:14px 12px}
   .bt th,.bt td{padding-left:3px;padding-right:3px;font-size:11.5px}.bt th{font-size:9px;letter-spacing:0}.bt th:first-child,.bt td:first-child{padding-left:14px;max-width:86px}.bt th:last-child,.bt td:last-child{padding-right:14px}
