@@ -163,7 +163,8 @@ tbody tr:hover td.movec{background:color-mix(in srgb,var(--ink) 4%,var(--raise))
   .cards{display:block}
   .pickpanel{position:fixed;top:auto;left:12px;right:12px;width:auto}
   .top{gap:10px;padding:10px 12px;flex-wrap:wrap}
-  .links{display:none}
+  .links{order:9;width:100%;margin:0;gap:5px;overflow-x:auto;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
+  .links a{flex:1 0 auto;justify-content:center;min-height:36px;padding:0 9px;font-size:12.5px;white-space:nowrap}
   #themeBtn{margin-left:auto}
   .bar{padding:10px 12px 4px}
   .search input{width:150px}
