@@ -7,30 +7,17 @@
 <meta name="description" content="Every book's price side by side, with the fair no-vig line, the best price and its edge.">
 <meta name="theme-color" content="#0B0D12">
 <link rel="stylesheet" href="/board/board.css">
-<script>
-/* One theme for every page: tb.theme (auto | dark | light), mirrored into the classic boards' own keys. */
-(function () {
-  var KEYS = ['tb.theme', 'ps.theme', 'hl.theme', 'bbl.theme'];
-  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-  function get() { for (var i = 0; i < KEYS.length; i++) { var v = read(KEYS[i]); if (v === 'auto' || v === 'dark' || v === 'light') return v; } return 'auto'; }
-  function apply(t) { if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; }
-  function set(t) { try { KEYS.forEach(function (k) { localStorage.setItem(k, JSON.stringify(t)); }); } catch (e) {} apply(t); }
-  window.tbTheme = { get: get, set: set, apply: apply };
-  apply(get());
-})();
-</script>
+<!--ui:head-->
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/nfl/" aria-label="THE.BOARD home">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="currentColor"/><path d="M21 21 L33 32 L21 43" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="38.5" width="15" height="5" rx="2.5" fill="var(--bg)"/></svg>
-    <span>THE<b>.</b>BOARD</span>
-  </a>
-  <nav class="seg" id="sports" aria-label="Sport"></nav>
-  <nav class="links"><a href="/edges">Edges</a><a href="/mybooks">My Books</a><a id="classic" href="/nfl/">Classic board</a></nav>
-  <button class="ibtn" id="themeBtn" type="button" aria-label="Theme: automatic"></button>
-</header>
+<!--ui:nav-->
 
+<section class="phead">
+  <h1 id="ptitle">Odds</h1>
+  <nav class="seg" id="sports" aria-label="Sport"></nav>
+  <div class="feeds" id="feeds" aria-live="polite"></div>
+</section>
+<div class="tape" id="tape" hidden aria-label="Biggest moves since open"></div>
 <section class="bar">
   <div class="seg small" id="markets" role="tablist" aria-label="Market">
     <button data-m="s" role="tab">Spread</button><button data-m="t" role="tab">Total</button><button data-m="ml" role="tab">Moneyline</button>
@@ -48,7 +35,6 @@
   </div>
   <button class="toggle" id="arbonly" aria-pressed="false">Arbs only <span id="arbn"></span></button>
   <label class="search"><input id="q" type="search" placeholder="Filter teams" autocomplete="off" spellcheck="false"></label>
-  <div class="feeds" id="feeds" aria-live="polite"></div>
 </section>
 
 <main>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Player Props · THE.BOARD</title>
+<meta name="description" content="Every book's player props on one scale: the full curve for each player, every price against the other books, and several results in one game priced together.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="stylesheet" href="/board/board.css">
+<link rel="stylesheet" href="/props/props.css">
+<!--ui:head-->
+</head>
+<body>
+<!--ui:nav-->
+
+<main class="pp" data-v="__V__">
+  <section class="hero">
+    <div><h1>Player props, <em>on one scale</em></h1>
+    <p>Books post different lines at different prices. This turns each one into the amount that book expects, draws the full range of results around it, and shows where the books agree.</p></div>
+    <div class="seg" id="sports" role="tablist" aria-label="Sport"><button role="tab" data-s="nfl">NFL</button><button role="tab" data-s="ncaaf">NCAAF</button><button role="tab" data-s="nhl">NHL</button><button role="tab" data-s="mlb">MLB</button></div>
+  </section>
+  <nav class="games" id="games" aria-label="Games"></nav>
+  <section class="work" id="work">
+    <div class="sheet" id="sheet" aria-live="polite"><p class="empty">Reading the books…</p></div>
+    <aside class="detail" id="detail" aria-label="Player detail"></aside>
+  </section>
+  <section class="record" id="record"></section>
+</main>
+<div class="dock" id="dock" hidden aria-live="polite"></div>
+<script type="module" src="/props/props.js"></script>
+</body>
+</html>
