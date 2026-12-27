@@ -15,6 +15,11 @@
   // The value left under the least favourable way of removing the fee, at the stricter of the two sharp books.
   const worst = (r) => Math.min(...(r.references || []).map((x) => x.evLow).concat(Number.isFinite(r.evLow) ? r.evLow : []));
   const floorPrice = (r) => breakEven((1 + worst(r) / 100) / decimal(r.odds));
+  // My model as one more opinion on the bet: it agrees when the price on offer also pays if my model is right, and my
+  // model is close enough to the sharp books to mean something.
+  // Past 15% against my model it is far more often missing news than right (the Odds board draws the same line).
+  const WILD = 15, wild = (m) => !!m && (m.far || m.ev > WILD);
+  const agrees = (r) => !!r.model && !wild(r.model) && r.model.ev > 0;
   const betKey = (r) => [r.sport, r.gameId, r.market, r.label, r.live ? 'live' : ''].join('|');
 
   // ---------- search ----------
@@ -60,6 +65,7 @@
     soon: ['Next 3 hours', (r, c) => !r.live && !!r.start && Date.parse(r.start) - c.now <= SOON_MS && Date.parse(r.start) > c.now - 60e3],
     live: ['Live now', (r) => r.live],
     late: ['Book is late', (r) => !!r.refMovedAt],
+    model: ['My model agrees', (r) => agrees(r)],
     saved: ['Saved', (r, c) => c.saved.has(betKey(r))],
   };
   const MINS = [[0, 'Any value'], [1, '$1 or more'], [2, '$2 or more'], [5, '$5 or more']];
@@ -86,7 +92,7 @@
   const SORT = { value: (a, b) => b.evPct - a.evPct, safe: (a, b) => worst(b) - worst(a), soon: (a, b) => startMs(a) - startMs(b) || b.evPct - a.evPct, fresh: (a, b) => checkedAt(b) - checkedAt(a) };
   const sortGroups = (list, by) => [...list].sort((a, b) => (SORT[by] || SORT.value)(a.lead, b.lead) || a.key.localeCompare(b.key));
 
-  const pure = { parseQuery, matches, passes, group, sortGroups, breakEven, fairPrice, floorPrice, worst, betKey, decimal, QUICK };
+  const pure = { parseQuery, matches, passes, group, sortGroups, breakEven, fairPrice, floorPrice, worst, betKey, decimal, agrees, QUICK };
   root.tbEdges = pure;
   if (typeof document === 'undefined') return;   // tests load only the part above
 
@@ -168,7 +174,7 @@
   // ---------- list ----------
   function rowHtml(g, c, max) {
     const r = g.lead, more = g.rows.length - 1, t = tier(r.evPct), was = seen.get(g.key);
-    const tags = [r.live ? '<em class="lv">Live</em>' : '', was?.fresh > now() ? '<em class="nw">New</em>' : '', r.refMovedAt ? '<em class="lt">Late</em>' : '', c.saved.has(g.key) ? '<em class="sv">Saved</em>' : ''].join('');
+    const tags = [r.live ? '<em class="lv">Live</em>' : '', was?.fresh > now() ? '<em class="nw">New</em>' : '', r.refMovedAt ? '<em class="lt">Late</em>' : '', agrees(r) ? `<em class="mm" title="The price also pays on my model's number: it would need ${am(r.model.fair)}.">My model agrees</em>` : '', c.saved.has(g.key) ? '<em class="sv">Saved</em>' : ''].join('');
     const both = r.references.length > 1;
     return `<span class="v ${t}"><b>${money(r.evPct)}</b><i style="width:${Math.max(6, Math.round((r.evPct / max) * 100))}%"></i></span>`
       + `<span class="b"><b>${esc(r.label)}${tags}</b><small><u>${SPORTS[r.sport]}</u>${esc(r.away)} at ${esc(r.home)}</small></span>`
@@ -243,12 +249,27 @@
 <dl class="facts"><div><dt>Value per $100</dt><dd class="g">${money(r.evPct)}</dd></div><div><dt>Fair price</dt><dd>${am(fair)}</dd></div><div title="Past this price the bet no longer beats every way of removing the sharp book’s fee."><dt>Worth it down to</dt><dd>${am(floor)}</dd></div></dl>
 <div id="strip"></div>${notes.join('')}
 <div class="sharp"><h3>Sharp books</h3>${r.references.map((x) => `<p><b>${SHARP[x.book] || esc(x.book)}</b><span>${am(x.odds)}</span><span>${money(x.evLow)} at worst</span></p>`).join('')}<p class="sub">${(r.probability * 100).toFixed(1)}% chance to win${r.references.length > 1 ? '. Both agree.' : '. One sharp price at this number.'}</p></div>
+${mineBlock(r)}
 <div id="books-at"></div>
 <div class="pay"><label for="stake">If you bet <span class="amt">$<input id="stake" inputmode="decimal" value="${stake}" maxlength="7"></span></label><p id="payout"></p></div>
 <div id="market"></div>`);
     if (changed && focus) (focus === 'stake' ? $('stake') : box.querySelector(`[data-act="${focus}"]`))?.focus({ preventScroll: true });
     if (changed) { $('strip')._h = $('books-at')._h = $('market')._h = undefined; }
     payout(r); paintMarket(r, c, fair, floor); tick();
+  }
+  // My model as a book on this bet: the price it would need at this number, what the price on offer returns if my model
+  // is right, and its own number. Its tested record sits beside it; it is never one of the books a bet is ranked by.
+  const lineLab = (r, line) => (r.market === 'ml' ? 'to win' : r.market === 't' ? `${r.side === 'over' ? 'Over' : 'Under'} ${line}` : `${line > 0 ? '+' : ''}${line === 0 ? 'PK' : line}`);
+  function mineBlock(r) {
+    const m = r.model, rec = (seed.records || {})[`${r.sport}.${r.market}`];
+    if (!m) return `<div class="mine none"><h3>My model</h3><p class="sub">${esc(r.modelWhy || 'My model does not price this bet.')}</p></div>`;
+    const same = m.own && (r.market === 'ml' || m.own.line === r.line);
+    const off = wild(m);
+    const say = off ? 'My model is a long way from the sharp books here. That usually means it is missing news (an injury, a roster change), so it does not count for or against this bet.'
+      : m.ev > 0 ? 'My model agrees: the price pays on its number too.' : 'My model disagrees: on its number this price does not pay.';
+    return `<div class="mine${off ? ' far' : m.ev > 0 ? ' yes' : ' no'}"><h3>My model</h3><p><b>Would need</b><span>${am(m.fair)}</span><span class="${!off && m.ev > 0 ? 'g' : ''}">${off ? 'Far off' : `${money(m.ev)} per $100`}</span></p>`
+      + `<p class="sub">${say} ${(m.p * 100).toFixed(1)}% chance to win by my model, ${(r.probability * 100).toFixed(1)}% by the sharp books.${m.own && !same ? ` My own number is ${esc(lineLab(r, m.own.line))} at ${am(m.own.odds)}.` : ''}</p>`
+      + (rec ? `<p class="sub rec"><b>${rec.tested ? 'Tested.' : 'Untested.'}</b> ${esc(rec.text)}</p>` : '') + '</div>';
   }
   const head = (g, isSaved) => `<div class="ph">${g ? `<button type="button" data-act="save" aria-pressed="${isSaved}">${ICON.star}${isSaved ? 'Saved' : 'Save'}</button><button type="button" data-act="copy">${ICON.copy}Copy</button><button type="button" data-act="hide">${ICON.hide}Hide</button>` : ''}<button type="button" data-act="close" class="close" aria-label="Close">${ICON.x}</button></div>`;
   function payout(r) {
@@ -270,9 +291,10 @@
     if (same.length > 2) {
       const f0 = (decimal(fair) - 1) * 100, xs = same.map((q) => q.win).concat(f0), lo = Math.min(...xs), hi = Math.max(...xs), span = Math.max(hi - lo, 4), x = (w) => (4 + ((w - lo) / span) * 92).toFixed(1), stack = {}, slotOf = (q) => Math.round(x(q.win) / 2.6), tall = {}; for (const q of same) tall[slotOf(q)] = (tall[slotOf(q)] || 0) + 1;
       const gap = Math.min(9, 60 / Math.max(1, Math.max(...Object.values(tall)) - 1));
-      html($('strip'), `<div class="axis" role="img" aria-label="${same.length} books at this number. Fair price ${am(fair)}; ${esc(r.bookName)} at ${am(r.odds)}."><i class="zone" style="left:${x(f0)}%"></i><i class="fair" style="left:${x(f0)}%"><span>Fair ${am(fair)}</span></i>${same.map((q) => { const p = x(q.win), slot = slotOf(q), n = (stack[slot] = (stack[slot] || 0) + 1) - 1; return `<b class="${q.book === r.book ? 'me' : SHARP[q.book] ? 'sh' : q.win > f0 ? 'ab' : ''}" style="left:${p}%;bottom:${(22 + n * gap).toFixed(1)}px" title="${esc(q.name)} ${am(q.odds)}"></b>`; }).join('')}</div><p class="ends"><span>Pays less</span><span>Pays more</span></p>`);
+      html($('strip'), `<div class="axis" role="img" aria-label="${same.length} books at this number. Fair price ${am(fair)}; ${esc(r.bookName)} at ${am(r.odds)}."><i class="zone" style="left:${x(f0)}%"></i><i class="fair" style="left:${x(f0)}%"><span>Fair ${am(fair)}</span></i>${(() => { const w = r.model && !wild(r.model) && r.model.fair != null ? (decimal(r.model.fair) - 1) * 100 : null, at = w == null ? null : 4 + ((w - lo) / span) * 92; return at != null && at >= 0 && at <= 100 ? `<i class="mine" style="left:${at.toFixed(1)}%" title="My model would need ${am(r.model.fair)}"><span${at > 62 ? ' class="l"' : ''}>My model ${am(r.model.fair)}</span></i>` : ''; })()}${same.map((q) => { const p = x(q.win), slot = slotOf(q), n = (stack[slot] = (stack[slot] || 0) + 1) - 1; return `<b class="${q.book === r.book ? 'me' : SHARP[q.book] ? 'sh' : q.win > f0 ? 'ab' : ''}" style="left:${p}%;bottom:${(22 + n * gap).toFixed(1)}px" title="${esc(q.name)} ${am(q.odds)}"></b>`; }).join('')}</div><p class="ends"><span>Pays less</span><span>Pays more</span></p>`);
     } else html($('strip'), '');
-    const rowsHtml = (allBooks ? same : same.slice(0, 6)).map((q) => `<tr class="${q.book === r.book ? 'me' : ''}"><th scope="row">${esc(q.name)}${c.mine.has(q.book) ? '<em>Mine</em>' : ''}</th><td>${am(q.odds)}</td><td class="${q.ev > 0 ? 'g' : ''}">${SHARP[q.book] ? 'Sharp' : money(q.ev)}</td></tr>`).join('');
+    const mine = r.model ? `<tr class="mine" title="My model's price for this bet, with no margin. Not a book you can bet."><th scope="row">My model<em>Not a book</em></th><td>${am(r.model.fair)}</td><td>${wild(r.model) ? 'Far off' : 'Mine'}</td></tr>` : '';
+    const rowsHtml = mine + (allBooks ? same : same.slice(0, 6)).map((q) => `<tr class="${q.book === r.book ? 'me' : ''}"><th scope="row">${esc(q.name)}${c.mine.has(q.book) ? '<em>Mine</em>' : ''}</th><td>${am(q.odds)}</td><td class="${q.ev > 0 ? 'g' : ''}">${SHARP[q.book] ? 'Sharp' : money(q.ev)}</td></tr>`).join('');
     html($('books-at'), `<h3>Every book at this number</h3><table><thead><tr><th scope="col">Book</th><th scope="col">Price</th><th scope="col">Per $100</th></tr></thead><tbody>${rowsHtml}</tbody></table>${same.length > 6 ? `<button type="button" class="txt" data-act="more">${allBooks ? 'Show fewer' : `Show all ${same.length}`}</button>` : ''}`);
     const bits = [], num = (l) => (r.market === 's' ? am(l) : l);
     if (market.open) { const o = market.open, moved = r.market !== 'ml' && o.line != null && market.line != null && o.line !== market.line; bits.push(moved ? `This number was ${num(o.line)} when the board first saw it, and is ${num(market.line)} now.` : o.fair != null && o.fair !== fair ? `The fair price was ${am(o.fair)}${r.market === 'ml' || o.line == null ? '' : ` at ${num(o.line)}`} when the board first saw it, and is ${am(fair)} now.` : 'The number has not moved since the board first saw it.'); }

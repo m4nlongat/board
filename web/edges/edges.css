@@ -101,3 +101,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
   .how ol{grid-template-columns:1fr;gap:16px}#gone li{flex-wrap:wrap;gap:4px 14px}#gone li span:first-child{flex:1 0 100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* my model as a book on a bet: the lamp colour, never the win colour */
+.b .mm{background:var(--gold-bg);color:var(--gold)}
+.mine h3{color:var(--gold)}.mine p:not(.sub){display:flex;gap:10px;padding:6px 0;font-family:var(--mono);font-weight:600}.mine p b{flex:1;font-family:var(--font);font-weight:500}.mine p span:last-child{min-width:128px;text-align:right;color:var(--ink-2)}.mine p span.g{color:var(--win)}
+.mine .rec{margin-top:6px}.mine .rec b{color:var(--ink-2);font-weight:650}
+.panel tr.mine th{color:var(--gold)}.panel tr.mine td{color:var(--gold)}.panel tr.mine td:last-child{color:var(--ink-3);font:500 12px var(--font)}
+.axis i.mine{position:absolute;top:22px;bottom:0;width:0;border-left:1.5px dashed var(--gold)}.axis i.mine span{position:absolute;top:-2px;left:5px;white-space:nowrap;font:600 11px var(--font);color:var(--gold)}
+.axis i.mine span.l{left:auto;right:5px}

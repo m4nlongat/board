@@ -25,6 +25,9 @@
   <div class="seg small" id="sort" aria-label="Sort">
     <button data-s="time">Start time</button><button data-s="edge">Best edge</button><button data-s="model">My model edge</button>
   </div>
+  <div class="basew"><span>Measure against</span><div class="seg small" id="base" role="group" aria-label="Measure every price against">
+    <button data-b="fair" title="Each price's percentage is its expected return against the market's fair price (Pinnacle with the margin taken out).">Market fair</button><button data-b="model" title="Each price's percentage is its expected return if my model is right, at that book's own number.">My model</button>
+  </div></div>
   <div class="pick" id="pick">
     <button class="pickbtn" id="pickbtn" aria-expanded="false" aria-controls="pickpanel">My books: <b id="picklabel">All</b></button>
     <div class="pickpanel" id="pickpanel" hidden>
@@ -41,7 +44,7 @@
   <div class="legend">
     <span><i class="dot fresh"></i>Current</span><span><i class="dot aging"></i>Aging</span><span><i class="dot unverified"></i>Unconfirmed</span>
     <span><b class="chip best">-105</b>Best price</span><span><b class="chip pos">+2.1%</b>Edge vs fair</span>
-    <span><b class="chip arb">ARB</b>Guaranteed return</span><span><b class="chip model">+6.5%</b>Value vs my model</span><span><b class="mv up">▲</b>Moved toward since open</span>
+    <span><b class="chip arb">ARB</b>Guaranteed return</span><span><b class="chip model">+6.5%</b>Value vs my model</span><span><b class="chip mine">-3.5</b>My model's own number, not a book you can bet</span><span><b class="mv up">▲</b>Moved toward since open</span>
     <span class="muted">Fair = Pinnacle no-vig, else the median no-vig across books at the same number.</span>
   </div>
   <button class="banner" id="banner" hidden></button>

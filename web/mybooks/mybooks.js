@@ -103,7 +103,7 @@
     const favName = team(g, g.fav), refBook = g.ref ? (names[g.ref.book] || g.ref.book || 'median') : null;
     const refTxt = g.ref ? `${esc(refBook)} ${esc(short(g, g.fav))} ${ln(-g.spread)} · ${am(g.fav === 'home' ? g.ref.home : g.ref.away)} / ${am(g.fav === 'home' ? g.ref.away : g.ref.home)}` : '';
     let verdict = '', tables = '';
-    if (!hasBasis) verdict = '<div class="verdict">My model has no projection for this game yet, so there is nothing to price against. Switch to Market.</div>';
+    if (!hasBasis) verdict = `<div class="verdict">${esc(g.modelWhy || 'My model has no projection for this game yet.')} There is nothing to price against, so switch to Market.</div>`;
     else {
       const { rows, ranked, hidden, all } = ladderRows(g, mine, names);
       const top = ranked[0], per100 = (ev) => `$${Math.abs(ev).toFixed(2)}`;
@@ -119,17 +119,19 @@
       }
       tables = `<div class="tables">${['home', 'away'].map((t) => {
         const rs = rows.filter((r) => r.team === t).sort((a, b) => a.line - b.line);
-        return `<div class="tbl"><h3>${esc(team(g, t))}</h3><table><thead><tr><th>Line</th><th title="The best price among the books you picked">Best book</th><th class="n" title="The price: -110 means bet 110 to win 100">Odds</th><th class="n" title="Average profit or loss per 100 bet if the fair odds are right">EV</th><th class="n" title="The worst price still worth taking at this number">Break-even</th><th class="rank" title="1 is the best price at your books; Skip means not worth taking">Rank</th></tr></thead><tbody>${rs.map((r) => rowHTML(g, r, names)).join('')}</tbody></table></div>`;
+        const mp = g.mine?.[t], mrow = mp ? `<tr class="minerow" title="My model as a book: its own number for ${esc(team(g, t))} and its price there with no margin. Nobody can bet it, so it is never ranked."><td class="line">${ln(mp.line)}<small>MINE</small></td><td class="bk">My model<span class="sub">not a book you can bet</span></td><td class="n">${am(mp.odds)}</td><td class="n">—</td><td class="n">—</td><td class="rank"></td></tr>` : '';
+        return `<div class="tbl"><h3>${esc(team(g, t))}</h3><table><thead><tr><th>Line</th><th title="The best price among the books you picked">Best book</th><th class="n" title="The price: -110 means bet 110 to win 100">Odds</th><th class="n" title="Average profit or loss per 100 bet if the fair odds are right">EV</th><th class="n" title="The worst price still worth taking at this number">Break-even</th><th class="rank" title="1 is the best price at your books; Skip means not worth taking">Rank</th></tr></thead><tbody>${mrow}${rs.map((r) => rowHTML(g, r, names)).join('')}</tbody></table></div>`;
       }).join('')}</div>${hidden ? `<p class="hid">${hidden} number${hidden === 1 ? '' : 's'} nobody at your books posts ${hidden === 1 ? 'is' : 'are'} hidden. Tick "Show every number" to see what price each would need.</p>` : ''}`;
     }
     const mdl = g.model;
     const projTeam = mdl ? (mdl.projectedHomeMargin >= 0 ? 'home' : 'away') : null;
-    const modelTxt = mdl ? `projects ${esc(short(g, projTeam))} by ${Math.abs(mdl.projectedHomeMargin).toFixed(1)} · used at ${Math.round(mdl.weight * 100)}% weight, so ${esc(short(g, g.fav))} covers ${pct(mdl.favCover)} at ${ln(-g.spread)}${mdl.gapToMarket >= 5 ? '<span class="chip warn">' + mdl.gapToMarket.toFixed(1) + ' pts from market</span>' : ''}` : 'no projection yet';
+    const modelTxt = mdl ? `projects ${esc(short(g, projTeam))} by ${Math.abs(mdl.projectedHomeMargin).toFixed(1)} · used at ${Math.round(mdl.weight * 100)}% weight, so ${esc(short(g, g.fav))} covers ${pct(mdl.favCover)} at ${ln(-g.spread)}${mdl.gapToMarket >= 5 ? '<span class="chip warn">' + mdl.gapToMarket.toFixed(1) + ' pts from market</span>' : ''}` : esc(g.modelWhy || 'no projection yet');
+    const postTxt = g.mine ? `<br><span>posts ${esc(short(g, g.fav))} ${ln(g.mine[g.fav].line)} ${am(g.mine[g.fav].odds)}, as a book with no margin</span>` : '';
     return `<article class="game" data-id="${esc(g.id)}">
       <div class="gh"><h2>${esc(g.away)} @ ${esc(g.home)}</h2><span class="when">${esc(when(g.start))}</span></div>
       <div class="ref">
         <div><b>Market</b><span>${refTxt}</span><br><span>fair ${am(g.fairFavOdds)} · <span class="num">${esc(short(g, g.fav))} covers ${pct(g.fairFav)}</span>${g.ref?.derived ? '<span class="chip">median of books</span>' : ''}</span></div>
-        <div><b>My model <span class="chip warn" title="Walk-forward backtest against closing lines: docs/margin.md">backtest: no edge</span></b><span>${modelTxt}</span></div>
+        <div><b>My model <span class="chip warn" title="Walk-forward backtest against closing lines: docs/margin.md">backtest: no edge</span></b><span>${modelTxt}</span>${postTxt}</div>
       </div>
       ${verdict}${tables}
     </article>`;

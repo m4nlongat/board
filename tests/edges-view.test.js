@@ -64,3 +64,13 @@ test('the lowest price still worth it never gives value away', () => {
   }
   for (const odds of [-250, -111, 100, 105, 182, 600]) { const r = row({ odds, evLow: 1.5, references: [{ evLow: 1.5 }, { evLow: 0.4 }] }); assert.ok(decimal(floorPrice(r)) <= decimal(odds), 'the offered price is always at or above the floor'); }
 });
+
+test('my model agrees only when the price also pays on its number and it is not far from the sharp books', () => {
+  const { agrees, QUICK } = globalThis.tbEdges;
+  assert.equal(agrees({ model: { ev: 2.1, far: false } }), true);
+  assert.equal(agrees({ model: { ev: -0.4, far: false } }), false);
+  assert.equal(agrees({ model: { ev: 9, far: true } }), false, 'far from the sharp books usually means missing news');
+  assert.equal(agrees({ model: { ev: 25.4, far: false } }), false, 'past 15% it is a different number or missing news far more often than value');
+  assert.equal(agrees({ model: null, modelWhy: 'My model does not cover MLB.' }), false);
+  assert.equal(QUICK.model[1]({ model: { ev: 1, far: false } }), true);
+});
