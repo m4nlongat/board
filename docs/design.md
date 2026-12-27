@@ -36,3 +36,13 @@ flashes become a still tint, and the board of lights becomes a still pattern.
 ## Move arrows on the Odds page
 When the number itself moved, that is the move: a team that went from +3 to +7.5 was bet against, whatever its price
 reads at +7.5. Chances at two different numbers do not compare, so the price decides the arrow only at the same number.
+
+## Slow devices
+
+A device that cannot draw the effects smoothly turns them off itself. About a second after a page loads, `web/ui/ui.js` counts frames for a
+second and a half while the tab is in view. Fewer than 20 a second sets `html.ux-still`, the same state as the switch, and remembers it for the
+visit (`sessionStorage` key `ui.fx.slow`), so the next tab starts calm. Turning the switch on afterwards stores `ui.fx = "on"` and is not measured
+again.
+
+Measured on one CPU core with no graphics chip while recording the screen: the Odds page drew 3 to 9 frames a second with effects on and 55 to 61
+with them off. On eight cores it holds 48 or more with effects on and they stay on.
