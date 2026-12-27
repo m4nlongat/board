@@ -9,12 +9,7 @@
 <link rel="stylesheet" href="/board/board.css">
 <link rel="stylesheet" href="/mybooks/mybooks.css">
 <script>
-(function () {
-  var KEYS = ['tb.theme', 'ps.theme', 'hl.theme', 'bbl.theme'];
-  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-  function get() { for (var i = 0; i < KEYS.length; i++) { var v = read(KEYS[i]); if (v === 'auto' || v === 'dark' || v === 'light') return v; } return 'auto'; }
-  var t = get(); if (t !== 'auto') document.documentElement.dataset.theme = t;
-})();
+(function(){var K=["tb.theme","ps.theme","hl.theme","bbl.theme"];function rd(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}function get(){for(var i=0;i<K.length;i++){var v=rd(K[i]);if(v==="auto"||v==="dark"||v==="light")return v}return"auto"}function apply(t){if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}function set(t){try{K.forEach(function(k){localStorage.setItem(k,JSON.stringify(t))})}catch(e){}apply(t)}window.tbTheme={get:get,set:set,apply:apply};apply(get())})();
 </script>
 </head>
 <body>
@@ -24,6 +19,7 @@
     <span>THE<b>.</b>BOARD</span>
   </a>
   <nav class="links"><a href="/board">Odds</a><a href="/edges">Edges</a><a href="/mybooks" class="here" aria-current="page">My Books</a></nav>
+  <button id="themeBtn" class="tbtn" type="button">Theme</button>
 </header>
 
 <main class="mb">
@@ -61,5 +57,6 @@
   <footer class="note" id="note"></footer>
 </main>
 <script src="/mybooks/mybooks.js"></script>
+<script>(function(){var b=document.getElementById("themeBtn");if(!b||!window.tbTheme)return;var L={auto:"\u25D0 Auto",dark:"\u263E Dark",light:"\u2600 Light"};function paint(){var t=tbTheme.get();b.textContent=L[t];b.setAttribute("aria-label","Colour theme: "+t+". Click to change.");b.title="Colour theme: "+(t==="auto"?"automatic, follows your device":t)+". Click to change."}b.addEventListener("click",function(){var t=tbTheme.get();tbTheme.set(t==="auto"?"dark":t==="dark"?"light":"auto");paint()});addEventListener("storage",function(e){if(e.key==="tb.theme"){tbTheme.apply(tbTheme.get());paint()}});paint()})();</script>
 </body>
 </html>
