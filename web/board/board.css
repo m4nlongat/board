@@ -1,17 +1,3 @@
-:root{
-  --bg:#0B0D12;--surface:#12151C;--raise:#181C25;--ink:#F2F5FA;--muted:#8A93A6;--line:rgba(255,255,255,.08);
-  --accent:#FF453A;--good:#30D17B;--good-bg:rgba(48,209,123,.13);--warn:#F5B83D;--best:#3D8BFF;--best-bg:rgba(61,139,255,.16);
-  --font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
-  color-scheme:dark;
-}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
-  --bg:#F4F5F7;--surface:#FFFFFF;--raise:#F7F8FA;--ink:#0F1523;--muted:#5D6678;--line:rgba(16,24,40,.09);
-  --accent:#DC2626;--good:#12894B;--good-bg:rgba(18,137,75,.1);--warn:#B7791F;--best:#1F63D6;--best-bg:rgba(31,99,214,.1);color-scheme:light;
-}}
-:root[data-theme="light"]{
-  --bg:#F4F5F7;--surface:#FFFFFF;--raise:#F7F8FA;--ink:#0F1523;--muted:#5D6678;--line:rgba(16,24,40,.09);
-  --accent:#DC2626;--good:#12894B;--good-bg:rgba(18,137,75,.1);--warn:#B7791F;--best:#1F63D6;--best-bg:rgba(31,99,214,.1);color-scheme:light;
-}
 .ibtn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);cursor:pointer;padding:0}
 .ibtn:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 .ibtn svg{width:16px;height:16px}
@@ -20,24 +6,33 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 var(--fon
 a{color:inherit}
 button{font:inherit;color:inherit}
 
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:12px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.04em;color:var(--ink)}
-.brand svg{width:28px;height:28px}
-.brand b{color:var(--accent)}
-.links{margin-left:auto;display:flex;gap:6px}
-.links a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:9px;text-decoration:none;font-weight:600;font-size:13px;color:var(--muted);border:1px solid var(--line)}
-.links a:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
-
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}
 .seg a,.seg button{appearance:none;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 13px;border-radius:8px;font-weight:650;font-size:13px;color:var(--muted);text-decoration:none}
 .seg a:hover,.seg button:hover{color:var(--ink)}
 .seg .on{background:var(--raise);color:var(--ink);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
 .seg .n{font:600 11px var(--mono);color:var(--muted)}
-.seg.small a,.seg.small button{min-height:28px;padding:0 11px;font-size:12.5px}
+.seg.small{margin:0}.seg.small a,.seg.small button{min-height:28px;padding:0 11px;font-size:12.5px}
 
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px 6px}
 .search input{height:34px;width:200px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;outline:none}
 .search input:focus{border-color:var(--best)}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:22px 20px 4px}
+.phead h1{margin:0}
+/* the move tape */
+.tape{display:flex;align-items:stretch;height:42px;margin:12px 20px 2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.tape[hidden]{display:none}
+.tape .tl{flex:none;display:flex;flex-direction:column;justify-content:center;padding:0 16px;border-right:1px solid var(--line);font-weight:650;font-size:12.5px;line-height:1.2;background:var(--raise);z-index:1}
+.tape .tl small{font-weight:500;font-size:11.5px;color:var(--muted)}
+.tape .win{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 40px),transparent);mask:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 40px),transparent)}
+.reel{display:flex;width:max-content;height:100%;animation:reel calc(var(--n)*4.6s) linear infinite}.tape:hover .reel,.tape:focus-within .reel{animation-play-state:paused}
+@keyframes reel{to{transform:translateX(-50%)}}
+.run{display:flex}
+.tape a{display:inline-flex;align-items:center;gap:8px;padding:0 18px;text-decoration:none;white-space:nowrap;font-size:13px}
+.tape a:hover b{text-decoration:underline;text-underline-offset:3px}
+.tape b{font-weight:600}.tape s,.tape i,.tape u{font:600 13px var(--mono);font-style:normal;text-decoration:none;letter-spacing:-.02em}.tape s{color:var(--muted)}.tape i::before{content:"→";margin-right:8px;color:var(--muted);font-weight:400}.tape u{color:var(--good);font-size:12px}
+@media (prefers-reduced-motion:reduce){.reel{animation:none}.tape .win{overflow-x:auto}.tape [aria-hidden]{display:none}}
+/* the row and column under the pointer */
+#grid thead th{transition:color .12s}#grid thead th.at{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
 .feeds{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .feed{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
 .feed b{color:var(--ink);font-weight:600}
@@ -162,10 +157,7 @@ tbody tr:hover td.movec{background:color-mix(in srgb,var(--ink) 4%,var(--raise))
   .wrap{display:none}
   .cards{display:block}
   .pickpanel{position:fixed;top:auto;left:12px;right:12px;width:auto}
-  .top{gap:10px;padding:10px 12px;flex-wrap:wrap}
-  .links{order:9;width:100%;margin:0;gap:5px;overflow-x:auto;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
-  .links a{flex:1 0 auto;justify-content:center;min-height:36px;padding:0 9px;font-size:12.5px;white-space:nowrap}
-  #themeBtn{margin-left:auto}
+  .phead{padding:14px 12px 2px;gap:10px}.phead .seg{width:100%}.phead .seg a{flex:1;justify-content:center;min-height:38px}.tape{margin:10px 12px 2px}.tape .tl small{display:none}.tape a{padding:0 12px}
   .bar{padding:10px 12px 4px}
   .search input{width:150px}
   .feeds{margin-left:0}
@@ -176,17 +168,11 @@ tbody tr:hover td.movec{background:color-mix(in srgb,var(--ink) 4%,var(--raise))
 }
 
 /* model */
-:root{--gold:#E8B931;--gold-bg:rgba(232,185,49,.14)}
 .chip.model{background:var(--gold);color:#1A1403}
 .q .ev.mev,.ev.mev{color:var(--gold)}
 .q.mbest{box-shadow:inset 0 0 0 1.5px var(--gold);border-radius:6px}
 .q.mbest.best{box-shadow:inset 0 0 0 1.5px var(--gold)}
 
-/* price changes flash: green when the price got better for the bettor, red when worse */
-@keyframes fup{from{background:color-mix(in srgb,var(--good) 45%,transparent)}to{background:transparent}}
-@keyframes fdn{from{background:color-mix(in srgb,var(--accent) 40%,transparent)}to{background:transparent}}
-.q.fup{animation:fup 1.6s ease-out}
-.q.fdn{animation:fdn 1.6s ease-out}
 
 /* rows open the game */
 #grid tbody tr[data-gid]{cursor:pointer}
