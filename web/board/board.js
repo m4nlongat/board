@@ -102,19 +102,26 @@
       (b ? (b.mev > 0 ? `Best against my model among your books: ${bname(b.book)} ${qLab(mk, s, b.line)} ${am(b.odds)}, +${b.mev}% expected return.` : `No book you picked beats my model on this side (best ${b.mev}%).`) : '');
   }
 
-  // The model's read on one game and market, in words. Strong needs a tested record on this market and +4% against my
-  // model at one of the viewer's books; Lean is +2%; otherwise the model agrees with the market (or is too far from it to trust).
-  const READ_STRONG = 4, READ_LEAN = 2, READ_ODD = 8;
+  // The model's read on one game and market, in words. Strong means one thing: the rule that was tested (a predicted move
+  // of the opening number) fired on a real opener and the number is still no worse than it. A price that beats my
+  // model's fair odds has no tested record, so however large the gap it is a lean.
+  const READ_LEAN = 2, READ_ODD = 8;
+  const ruleSay = (g, v) => {
+    const r = v.model.rule, u = r.unit, n = (x) => `${Number(x).toFixed(1).replace(/\.0$/, '')}${u}`, name = sideName(g, r.side);
+    if (!r.realOpen) return `${name}: my model expects ${n(r.open)} to reach ${n(r.expected)}, but ${n(r.open)} was first recorded ${r.leadHours == null ? 'at an unknown time' : `${r.leadHours} hours before the start`}, so it may not be the opener the rule needs.`;
+    return `${name}: my model expects the opener of ${n(r.open)} to reach ${n(r.expected)}. ${r.now == null ? 'No current number yet.' : r.atOpen ? `Now ${n(r.now)}, still no worse than the opener.` : `Now ${n(r.now)}, so it has already moved that way.`}`;
+  };
   function readOf(g, v) {
     if (!v?.model) return null;
     if (v.model.far) return { tier: 'far', label: 'Far off', say: 'My model is far from the sharp market, which usually means it is missing news.' };
+    const rule = v.model.rule;
+    const strong = rule?.met && rule.realOpen && rule.atOpen;
+    if (rule?.met) return { tier: strong ? 'strong' : 'lean', label: strong ? 'Strong' : 'Lean', rule: true, say: ruleSay(g, v) };
     let top = null;
     for (const s of Object.keys(v.mbest || {})) { const b = v.mbest[s]; if (b && b.mev > 0 && (!top || b.mev > top.b.mev)) top = { s, b }; }
-    const tested = !!v.model.record?.tested;
-    const odd = !!top && top.b.mev > READ_ODD;   // this far from the market it is more often missing news than right
-    const tier = top && top.b.mev >= READ_STRONG && tested && !odd ? 'strong' : top && top.b.mev >= READ_LEAN ? 'lean' : 'none';
-    if (tier === 'none') return { tier, label: 'No read', say: 'My model agrees with the market.', top };
-    return { tier, label: tier === 'strong' ? 'Strong' : 'Lean', top, odd, say: `${sideName(g, top.s)} ${qLab(st.market, top.s, top.b.line) || 'ML'} ${am(top.b.odds)} at ${bname(top.b.book)} is +${top.b.mev}% against my model${odd ? '. Unusually far from the market: check for news.' : ''}` };
+    if (!top || top.b.mev < READ_LEAN) return { tier: 'none', label: 'No read', say: 'My model agrees with the market.', top };
+    const odd = top.b.mev > READ_ODD;   // this far from the market it is more often missing news than right
+    return { tier: 'lean', label: 'Lean', top, odd, say: `${sideName(g, top.s)} ${qLab(st.market, top.s, top.b.line) || 'ML'} ${am(top.b.odds)} at ${bname(top.b.book)} is +${top.b.mev}% against my model${odd ? '. Unusually far from the market: check for news.' : ''}` };
   }
   const readOpen = (g) => st.readOpen.has(`${g.id}|${st.market}`);
   const readStrip = (g, v) => { const r = readOf(g, v); if (!r) return ''; const on = readOpen(g); return `<button type="button" class="read ${r.tier}" data-read="${esc(g.id)}" aria-expanded="${on}"><i class="rtag">${r.label}</i><span>${esc(r.say)}</span><b aria-hidden="true">${on ? '▴' : '▾'}</b></button>`; };
@@ -122,7 +129,7 @@
     const r = readOf(g, v); if (!r || !readOpen(g)) return '';
     const sides = sidesShown(), rec = v.model.record;
     const per = sides.map((s) => `<li><b>${esc(sideName(g, s))}</b> my number ${esc(modelLine(v, s))}, fair at the market number ${am(v.model.fair[s])} (${v.model.p[s]}%)${v.mbest?.[s]?.mev > 0 ? `; best against it: ${esc(bname(v.mbest[s].book))} ${esc(qLab(st.market, s, v.mbest[s].line))} ${am(v.mbest[s].odds)}, +${v.mbest[s].mev}%` : ''}</li>`).join('');
-    return `<div class="readbox"><p>${modelSay(g)}</p><ul>${per}</ul>${rec ? `<p class="rec ${rec.tested ? 'ok' : 'no'}"><b>${rec.tested ? 'Tested' : 'Untested'}.</b> ${esc(rec.text)}</p>` : ''}<p class="muted small">Strong needs a tested record on this market and +${READ_STRONG}% to +${READ_ODD}% against my model; past +${READ_ODD}% the model is more often missing news than right, so it stays a lean. Lean is +${READ_LEAN}% or more. It is information, not a pick.</p><p><a href="#" data-opengame="${esc(g.id)}">Every book and a stake calculator ›</a></p></div>`;
+    return `<div class="readbox"><p>${modelSay(g)}</p><ul>${per}</ul>${rec ? `<p class="rec ${rec.tested && v.model.rule?.met && v.model.rule.realOpen ? 'ok' : 'no'}"><b>${!rec.tested ? 'Untested.' : v.model.rule?.met && !v.model.rule.realOpen ? 'Tested rule, but without a confirmed opener.' : v.model.rule?.met ? 'Tested rule, met on this game.' : 'Tested rule, not met on this game.'}</b> ${esc(rec.text)}</p>` : ''}<p class="muted small">Strong means the tested rule fired on a real opener and the number is still no worse than it. Lean means the rule fired without that, or a price is +${READ_LEAN}% or more against my model, which has no tested record. It is information, not a pick.</p><p><a href="#" data-opengame="${esc(g.id)}">Every book and a stake calculator ›</a></p></div>`;
   }
   const modelHtml = (g, v, s) => {
     if (!v.model) return '<span class="muted">–</span>';
