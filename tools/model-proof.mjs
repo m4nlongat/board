@@ -148,9 +148,28 @@ if (sport === 'nfl') {
   if (n) { const [lo, hi] = wilson(w, n); console.log(`   model side, gap >= 2 vs open: ${w}/${n} = ${(100 * w / n).toFixed(1)}%  [${(100 * lo).toFixed(1)}, ${(100 * hi).toFixed(1)}]`); }
 }
 
+// 6. the model's total against the closing total: same walk-forward refit, same slope test. My Books moves the totals ladder
+// toward the model by this weight.
+let total = null;
+{
+  const tc = (r) => (sport === 'nfl' ? r.totalClose : r.closeTotal);
+  const tr0 = rows.filter((r) => r.total != null && tc(r) > 20), tp = [];
+  for (let S = FROM; S <= last; S++) {
+    const tr = tr0.filter((r) => r.season < S), te = tr0.filter((r) => r.season === S);
+    if (tr.length < (sport === 'nfl' ? 500 : 300) || !te.length) continue;
+    const fit = ridge(tr.map((r) => r.f.total), tr.map((r) => r.total), LAMBDA);
+    for (const r of te) tp.push({ season: S, m: fit.predict(r.f.total), c: tc(r), y: r.total });
+  }
+  const g = tp.map((p) => p.m - p.c), e = tp.map((p) => p.y - p.c), b = slope(g, e);
+  const [lo, hi] = boot(tp.map((_, i) => i), (ii) => slope(ii.map((i) => g[i]), ii.map((i) => e[i])));
+  let w = 0, n = 0; for (const p of tp) { if (p.m === p.c || p.y === p.c) continue; n++; if ((p.m > p.c) === (p.y > p.c)) w++; }
+  total = { n: tp.length, weight: Math.max(0, Math.min(1, b)), b: +b.toFixed(3), bCI: [+lo.toFixed(3), +hi.toFixed(3)], rmseModel: +rmse(tp.map((p) => p.y - p.m)).toFixed(3), rmseLine: +rmse(e).toFixed(3), sideWin: +(100 * w / n).toFixed(1), sideN: n };
+  console.log(`\n6. totals: model RMSE ${total.rmseModel} vs closing total ${total.rmseLine}, b = ${total.b} [${total.bCI}], model's side ${w}/${n} = ${total.sideWin}%`);
+}
+
 if (process.argv.includes('--write')) {
   const out = { sport, built: new Date().toISOString().slice(0, 10), seasons: [FROM, last], n: preds.length, weight: Math.max(0, Math.min(1, bAll)), b: +bAll.toFixed(3), bCI: [+bLo.toFixed(3), +bHi.toFixed(3)], rmseModel: +rmse(eM).toFixed(3), rmseLine: +rmse(eC).toFixed(3),
-    logLossModel: +mean(ll.model).toFixed(4), logLossMarket: +mean(ll.market).toFixed(4), logLossNudged: +mean(ll.shrunk).toFixed(4), gapSd: +sd(gap).toFixed(2) };
+    logLossModel: +mean(ll.model).toFixed(4), logLossMarket: +mean(ll.market).toFixed(4), logLossNudged: +mean(ll.shrunk).toFixed(4), gapSd: +sd(gap).toFixed(2), total };
   fs.writeFileSync(path.join(root, `lib/catalog/model-proof-${sport}.json`), JSON.stringify(out, null, 1) + '\n');
   console.log('\nwrote', `lib/catalog/model-proof-${sport}.json`, JSON.stringify(out));
 }
