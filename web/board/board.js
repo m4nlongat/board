@@ -20,7 +20,7 @@
   const r2 = (x) => Math.round(x * 100) / 100;
   const ago = (ms) => (ms == null ? 'n/a' : ms < 1000 ? 'now' : ms < 60e3 ? `${Math.round(ms / 1000)}s` : ms < 3600e3 ? `${Math.round(ms / 60e3)}m` : `${Math.round(ms / 3600e3)}h`);
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
-  const st = { sport: 'nfl', market: load('board.m', 's'), sort: load('board.s', 'time'), books: null, arbOnly: false, q: '', data: null, es: null, gotAt: 0, open: null, focus: null, stake: load('board.stake', 100) };
+  const st = { sport: 'nfl', market: load('board.m', 's'), sort: load('board.s', 'time'), books: null, arbOnly: false, q: '', data: null, es: null, gotAt: 0, open: null, readOpen: new Set(), focus: null, stake: load('board.stake', 100) };
   const prev = new Map();   // last price shown per game|market|book|side, so a change can flash
   const bname = (bk) => st.data?.names[bk] || bk;
   const phone = matchMedia('(max-width: 760px)');
@@ -102,6 +102,29 @@
     return `${modelSay(g)} My model's number ${modelLine(v, s, mk)}; at the market number ${sideName(g, s)} ${sideLine(v, s, mk) || 'ML'} is fair at ${am(v.model.fair[s])} (${v.model.p[s]}%). ` +
       (b ? (b.mev > 0 ? `Best against my model among your books: ${bname(b.book)} ${qLab(mk, s, b.line)} ${am(b.odds)}, +${b.mev}% expected return.` : `No book you picked beats my model on this side (best ${b.mev}%).`) : '');
   }
+
+  // The model's read on one game and market, in words. Strong needs a tested record on this market and +4% against my
+  // model at one of the viewer's books; Lean is +2%; otherwise the model agrees with the market (or is too far from it to trust).
+  const READ_STRONG = 4, READ_LEAN = 2, READ_ODD = 8;
+  function readOf(g, v) {
+    if (!v?.model) return null;
+    if (v.model.far) return { tier: 'far', label: 'Far off', say: 'My model is far from the sharp market, which usually means it is missing news.' };
+    let top = null;
+    for (const s of Object.keys(v.mbest || {})) { const b = v.mbest[s]; if (b && b.mev > 0 && (!top || b.mev > top.b.mev)) top = { s, b }; }
+    const tested = !!v.model.record?.tested;
+    const odd = !!top && top.b.mev > READ_ODD;   // this far from the market it is more often missing news than right
+    const tier = top && top.b.mev >= READ_STRONG && tested && !odd ? 'strong' : top && top.b.mev >= READ_LEAN ? 'lean' : 'none';
+    if (tier === 'none') return { tier, label: 'No read', say: 'My model agrees with the market.', top };
+    return { tier, label: tier === 'strong' ? 'Strong' : 'Lean', top, odd, say: `${sideName(g, top.s)} ${qLab(st.market, top.s, top.b.line) || 'ML'} ${am(top.b.odds)} at ${bname(top.b.book)} is +${top.b.mev}% against my model${odd ? '. Unusually far from the market: check for news.' : ''}` };
+  }
+  const readOpen = (g) => st.readOpen.has(`${g.id}|${st.market}`);
+  const readStrip = (g, v) => { const r = readOf(g, v); if (!r) return ''; const on = readOpen(g); return `<button type="button" class="read ${r.tier}" data-read="${esc(g.id)}" aria-expanded="${on}"><i class="rtag">${r.label}</i><span>${esc(r.say)}</span><b aria-hidden="true">${on ? '▴' : '▾'}</b></button>`; };
+  function readDetail(g, v) {
+    const r = readOf(g, v); if (!r || !readOpen(g)) return '';
+    const sides = sidesShown(), rec = v.model.record;
+    const per = sides.map((s) => `<li><b>${esc(sideName(g, s))}</b> my number ${esc(modelLine(v, s))}, fair at the market number ${am(v.model.fair[s])} (${v.model.p[s]}%)${v.mbest?.[s]?.mev > 0 ? `; best against it: ${esc(bname(v.mbest[s].book))} ${esc(qLab(st.market, s, v.mbest[s].line))} ${am(v.mbest[s].odds)}, +${v.mbest[s].mev}%` : ''}</li>`).join('');
+    return `<div class="readbox"><p>${modelSay(g)}</p><ul>${per}</ul>${rec ? `<p class="rec ${rec.tested ? 'ok' : 'no'}"><b>${rec.tested ? 'Tested' : 'Untested'}.</b> ${esc(rec.text)}</p>` : ''}<p class="muted small">Strong needs a tested record on this market and +${READ_STRONG}% to +${READ_ODD}% against my model; past +${READ_ODD}% the model is more often missing news than right, so it stays a lean. Lean is +${READ_LEAN}% or more. It is information, not a pick.</p><p><a href="#" data-opengame="${esc(g.id)}">Every book and a stake calculator ›</a></p></div>`;
+  }
   const modelHtml = (g, v, s) => {
     if (!v.model) return '<span class="muted">–</span>';
     const b = v.mbest[s];
@@ -179,20 +202,21 @@
     $('#cards').innerHTML = '';
     if (empty) { $('#grid').innerHTML = `<tbody><tr><td class="empty">${empty}</td></tr></tbody>`; return; }
     const sides = sidesShown();
-    const head = `<thead><tr><th class="game">Matchup</th><th class="fair">Fair<span class="sub">no-vig</span></th><th class="bestc">Best<span class="sub">your books</span></th><th class="modelc">My model<span class="sub">number · best value</span></th><th class="movec">Move<span class="sub">since open</span></th><th class="splc">Tickets · money<span class="sub">public bets</span></th>${books.map((bk) => `<th><span class="bk">${d.colors?.[bk] ? `<i class="sw" style="background:${esc(d.colors[bk])}"></i>` : ''}${star.has(bk) ? '<b class="star" title="One of my books">★</b>' : ''}${esc(d.names[bk] || bk)}</span></th>`).join('')}</tr></thead>`;
+    const head = `<thead><tr><th class="game">Matchup</th><th class="fair">Fair<span class="sub">no-vig</span></th><th class="bestc">Best<span class="sub">your books</span></th><th class="movec">Move<span class="sub">since open</span></th><th class="splc">Tickets · money<span class="sub">public bets</span></th>${books.map((bk) => `<th><span class="bk">${d.colors?.[bk] ? `<i class="sw" style="background:${esc(d.colors[bk])}"></i>` : ''}${star.has(bk) ? '<b class="star" title="One of my books">★</b>' : ''}${esc(d.names[bk] || bk)}</span></th>`).join('')}</tr></thead>`;
     const blank = '<div class="c"><div class="q none">–</div><div class="q none">–</div></div>';
     const splCell = (g) => `<div class="c">${sides.map((s) => `<div class="q splq" title="${esc(splitTip(g, s))}">${splitHtml(g, s)}</div>`).join('')}</div>`;
     const body = list.map(({ g, v }) => {
       const names = [[g.away, g.awayAbbr], [g.home, g.homeAbbr]];
       const gameCell = `<td class="game"><div class="g"><div class="when">${when(g)}${v?.hold != null ? `<span title="Median book margin at this number">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</div>${names.map(([n, a]) => `<span class="t" title="${esc(n)}">${esc(n)}</span><span class="ab">${esc(a || '')}</span>`).join('')}</div></td>`;
       const rowAttr = `data-gid="${esc(g.id)}" tabindex="-1"`;
-      if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="bestc">${blank}</td><td class="modelc">${blank}</td><td class="movec">${blank}</td><td class="splc">${splCell(g)}</td>${books.map(() => `<td>${blank}</td>`).join('')}</tr>`;
+      if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="bestc">${blank}</td><td class="movec">${blank}</td><td class="splc">${splCell(g)}</td>${books.map(() => `<td>${blank}</td>`).join('')}</tr>`;
       const fair = `<td class="fair" title="${esc(v.fairFrom ? `Fair from ${v.fairFrom === 'pin' ? 'Pinnacle' : v.fairFrom === 'circa' ? 'Circa' : v.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => v.fair ? `<div class="q fairq">${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span>` : ''}<span class="od">${am(v.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`;
       const best = `<td class="bestc${v.arb ? ' arbcell' : ''}" title="${esc(v.arb ? arbTip(g, v) : '')}"><div class="c">${sides.map((s) => `<div class="q bestq${v.best[s]?.ev > 0 ? ' pos' : ''}"><span>${bestHtml(v, s)}</span></div>`).join('')}</div></td>`;
       const mv = `<td class="movec"><div class="c">${sides.map((s) => { const x = move(v, s); return `<div class="q mvq" title="${esc(x.tip)}">${x.html}</div>`; }).join('')}</div></td>`;
-      const mdl = `<td class="modelc"><div class="c">${sides.map((s) => `<div class="q modq${v.mbest?.[s]?.mev > 0 ? ' pos' : ''}" title="${esc(modelTip(g, v, s))}">${modelHtml(g, v, s)}</div>`).join('')}</div></td>`;
       const cells = books.map((bk) => { const Q = v.quotes[bk] || {}; return `<td><div class="c">${sides.map((s) => quoteCell(v, Q[s], s, v.best[s] && Q[s] && Q[s].odds === v.best[s].odds && atNumber(v, Q[s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div></td>`; }).join('');
-      return `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${fair}${best}${mdl}${mv}<td class="splc">${splCell(g)}</td>${cells}</tr>`;
+      const rowHtml = `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${fair}${best}${mv}<td class="splc">${splCell(g)}</td>${cells}</tr>`;
+      const strip = readStrip(g, v);
+      return rowHtml + (strip ? `<tr class="readrow"><td colspan="${5 + books.length}">${strip}${readDetail(g, v)}</td></tr>` : '');
     }).join('');
     $('#grid').innerHTML = head + `<tbody>${body}</tbody>`;
     drawer();
@@ -218,7 +242,7 @@
     const line = (s) => { const x = move(v, s); return `<div class="crow"><div class="team"><b>${esc(st.market === 't' ? sideName(g, s) : sideName(g, s))}</b>${st.market === 't' && s === 'over' ? `<small>${esc(g.away)} at ${esc(g.home)}</small>` : ''}</div><div class="cfair">${v.fair ? `${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span> ` : ''}${am(v.fair[s])}` : '–'}<small>fair</small></div><div class="cbest">${bestHtml(v, s)}</div><div class="cmv" title="${esc(x.tip)}">${x.html}</div>${split(g, s) ? `<div class="cspl" title="${esc(splitTip(g, s))}"><small>tickets · money</small>${splitHtml(g, s)}</div>` : ''}</div>`; };
     const ranked = books.filter((bk) => v.quotes[bk]).sort((a, b) => { const qa = v.quotes[a][sides[0]], qb = v.quotes[b][sides[0]]; return (qb && atNumber(v, qb, sides[0]) ? dec(qb.odds) : 0) - (qa && atNumber(v, qa, sides[0]) ? dec(qa.odds) : 0); });
     const chips = ranked.map((bk) => `<div class="bchip"><span class="bn">${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(st.data.names[bk] || bk)}</span>${sides.map((s) => quoteCell(v, v.quotes[bk][s], s, v.best[s] && v.quotes[bk][s] && v.quotes[bk][s].odds === v.best[s].odds && atNumber(v, v.quotes[bk][s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div>`).join('');
-    const mrow = v.model ? `<div class="cmodel" title="${esc(sides.map((s) => modelTip(g, v, s)).join(' '))}"><b>My model</b>${sides.map((s) => `<span>${esc(sideName(g, s))} ${esc(modelLine(v, s))}${v.mbest[s]?.mev > 0 ? ` <span class="ev mev">+${v.mbest[s].mev}%</span> ${esc(bname(v.mbest[s].book))}` : ''}</span>`).join('')}</div>` : '';
+    const mrow = `${readStrip(g, v)}${readDetail(g, v)}`;
     return `<article class="card${v.arb ? ' arbcard' : ''}" ${attr}>${head}${sides.map(line).join('')}${mrow}<div class="bchips">${chips}</div><div class="cmore">Every book, my model and a stake calculator ›</div></article>`;
   }
 
@@ -274,7 +298,13 @@
   });
   $('#drawer').addEventListener('input', (e) => { if (e.target.id === 'stake') { st.stake = e.target.value; localStorage.setItem('board.stake', JSON.stringify(+e.target.value || 100)); drawer(); } });
   $('#scrim').addEventListener('click', closeGame);
-  const pickRow = (e) => { if (e.target.closest('a,button,input,label')) return; const r = e.target.closest('[data-gid]'); if (r) openGame(r.dataset.gid); };
+  const readClick = (e) => {
+    const t = e.target.closest('[data-read]'), o = e.target.closest('[data-opengame]');
+    if (o) { e.preventDefault(); openGame(o.dataset.opengame); return true; }
+    if (!t) return false;
+    const k = `${t.dataset.read}|${st.market}`; st.readOpen.has(k) ? st.readOpen.delete(k) : st.readOpen.add(k); render(); return true;
+  };
+  const pickRow = (e) => { if (readClick(e)) return; if (e.target.closest('a,button,input,label')) return; const r = e.target.closest('[data-gid]'); if (r) openGame(r.dataset.gid); };
   $('#grid').addEventListener('click', pickRow);
   $('#cards').addEventListener('click', pickRow);
   // Keyboard: arrows move through games (and follow with the drawer when it is open), Enter opens, Esc closes, / searches.

@@ -68,3 +68,15 @@ test('tickets and money: the feed gives home and over, the other side is the res
   assert.deepEqual(splitsOf({ rl: { tix: 40, money: 30 } }).s.away, { tix: 60, money: 70 });
   assert.equal(splitsOf(null), null);
 });
+
+test('model record: only markets with a research row that cleared its bar count as tested', async () => {
+  const { recordOf, applyModel, modelOf } = await import('../lib/oddsboard.js');
+  assert.equal(recordOf('nhl', 'ml').tested, true);
+  assert.equal(recordOf('nfl', 't').tested, true);
+  assert.equal(recordOf('nfl', 's').tested, false);
+  assert.match(recordOf('nfl', 's').text, /Unproven/);
+  assert.equal(recordOf('mlb', 't').tested, false);
+  const markets = { ml: { sides: ['home', 'away'], quotes: { dk: { home: { odds: -110 }, away: { odds: -110 } } } } };
+  applyModel(markets, modelOf('nhl', { vas: { status: 'OK', pHome: 0.6 } }), 'nhl');
+  assert.equal(markets.ml.model.record.tested, true);
+});
