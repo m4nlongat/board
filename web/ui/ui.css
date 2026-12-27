@@ -205,8 +205,9 @@ html.ui .bchip.mine{box-shadow:0 0 0 1px color-mix(in srgb,var(--ux-gold) 30%,tr
 /* The spotlight: the table row under the pointer, or holding keyboard focus, lights with a faint wash of the lamp
    colour. Drawn as a background image so a cell keeps its own colour underneath. Follows the pointer only. */
 :where(html.ui) tbody tr:is(:hover,:focus-within)>*{background-image:linear-gradient(color-mix(in srgb,var(--ux-gold) 10%,transparent),color-mix(in srgb,var(--ux-gold) 10%,transparent))}
-/* The classic boards are not html.ui pages, so the gold mark above does not reach them. They take the lamp colour for
-   selection, scrollbars and the spotlight. Zero specificity: a cell with its own background keeps it. */
+/* The classic boards are not html.ui pages, so they carry the same mark through their own selectors: the diamond
+   on the Model column, lamp-coloured selection and scrollbars, and the spotlight. Their title is not on screen. */
 html:not(.ui) ::selection{background:#F5B30161;color:inherit}
 :where(html:not(.ui)) *{scrollbar-color:#F5B3016b transparent}
-:where(html:not(.ui) tbody tr:is(:hover,:focus-within))>*{background-image:linear-gradient(#F5B3011a,#F5B3011a)}
+html:not(.ui) th.mdl-th::before{content:"◆";display:inline-block;margin-right:6px;font-size:.62em;vertical-align:.18em;color:#F5B301;text-shadow:0 0 9px #F5B301b3}
+html:not(.ui) tbody tr:is(:hover,:focus-within)>*{background-image:linear-gradient(#F5B3011a,#F5B3011a)}
