@@ -11,7 +11,14 @@ to bet.
   margin, total = the projected total), and the price of each side at that number with no margin. The price comes from
   the same normal curve the board already uses for "vs my model" (`sideChance`), with the push taken out on whole numbers.
 - **Moneyline:** the win chance as a price with no margin.
-- NHL gives a win chance only, so it posts a moneyline and nothing else. MLB has no model.
+- NHL posts all three. The moneyline is its win chance. The total is an expected number of goals (what each team
+  creates and allows, rescaled to how games settled, overtime counted as one goal) priced as a Poisson count, so a
+  whole-number total can push. The puck line is the 1.5 only: how often a side with that win chance wins by two or
+  more, learned from past games. MLB has no model.
+- NHL puck line and total are not tested against closing prices. On the 617 games of 2026-27, which the fit never saw
+  (`node tools/nhl-goals-study.mjs`): the total missed by 1.855 goals a game against 1.865 for saying 6.19 every game
+  (correlation 0.09, a weak read); it said over 5.5 58.9% and it happened 58.5%, over 6.5 42.9% against 47.8%. The
+  favourite at -1.5 was given 36.7% and won by two 38.2% of the time.
 
 ## What it is never part of
 
