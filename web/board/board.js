@@ -97,9 +97,9 @@
   }
   // My model as a book: the number it would hang and its price with no margin. It is a column and a row like any book,
   // but nobody can bet it, so it never counts as a best price or an arbitrage leg.
-  const GAP_MIN = { pts: 0.5, '%': 1 };
+  const GAP_MIN = { pts: 0.5, goals: 0.5, '%': 1 };
   const minePost = (g, s, mk = st.market) => g.model?.post?.[mk]?.[s] || null;
-  const gapSay = (v, s) => { const gp = v?.model?.gap; if (!gp || !(Math.abs(gp[s]) >= GAP_MIN[gp.unit])) return ''; const n = Math.abs(gp[s]); return gp.unit === '%' ? `${n} points of win chance ${gp[s] > 0 ? 'above' : 'below'} the market` : `${n} ${n === 1 ? 'point' : 'points'} ${gp[s] > 0 ? 'better than' : 'worse than'} the market's number for this side`; };
+  const gapSay = (v, s) => { const gp = v?.model?.gap; if (!gp || !(Math.abs(gp[s]) >= GAP_MIN[gp.unit])) return ''; const n = Math.abs(gp[s]); return gp.unit === '%' ? `${n} points of win chance ${gp[s] > 0 ? 'above' : 'below'} the market` : `${n} ${gp.unit === 'goals' ? (n === 1 ? 'goal' : 'goals') : n === 1 ? 'point' : 'points'} ${gp[s] > 0 ? 'better than' : 'worse than'} the market's number for this side`; };
   function mineTip(g, v, s, mk = st.market) {
     const p = minePost(g, s, mk); if (!p) return g.modelWhy || 'My model has no number for this game.';
     if (g.model.frozen) return `${modelSay(g).replace(/&amp;/g, '&')} Last number before the game: ${sideName(g, s)} ${qLab(mk, s, p.line) || 'to win'} ${am(p.odds)}.`;
@@ -109,7 +109,7 @@
   function mineCell(g, v, s, mk = st.market, key = true) {
     const p = minePost(g, s, mk); if (!p) return `<div class="q none mineq" title="${esc(g.modelWhy || 'My model has no number for this game.')}">–</div>`;
     const lab = qLab(mk, s, p.line), gp = v?.model?.gap, gv = gp?.[s];
-    const tag = g.model.frozen ? '<span class="ev pre">pre</span>' : v?.model?.far ? '<span class="ev far">far</span>' : gv >= GAP_MIN[gp?.unit] ? `<span class="ev mev">${gp.unit === '%' ? `+${gv}%` : `${gv} pt${gv === 1 ? '' : 's'}`}</span>` : '';
+    const tag = g.model.frozen ? '<span class="ev pre">pre</span>' : v?.model?.far ? '<span class="ev far">far</span>' : gv >= GAP_MIN[gp?.unit] ? `<span class="ev mev">${gp.unit === '%' ? `+${gv}%` : `${gv} ${gp.unit === 'goals' ? 'g' : 'pt'}${gv === 1 || gp.unit === 'goals' ? '' : 's'}`}</span>` : '';
     return `<div class="q mineq${g.model.frozen ? ' frozen' : ''}"${key ? ` data-px="${esc(`${g.id}|${mk}|mine|${s}`)}" data-v="${p.line ?? ''}|${p.odds}"` : ''} title="${esc(mineTip(g, v, s, mk))}">${lab ? `<span class="ln">${esc(lab)}</span>` : ''}<span class="od">${am(p.odds)}</span>${tag}</div>`;
   }
   function modelTip(g, v, s, mk = st.market) {

@@ -136,3 +136,30 @@ test('my model is a book of its own: its number and a price with no margin, show
   assert.equal(modelQuote(mdl, 's', 'home', -3, -105, 0.3).far, true);
   assert.equal(modelQuote(null, 's', 'home', -3, -105, 0.5), null);
 });
+
+// ---- NHL: my model's puck line and total ----
+import { totalChance as nhlTotal, puckChance as nhlPuck } from '../lib/nhlgoals.js';
+import { modelBook as nhlBook, sideChance as nhlSide, ownNumber as nhlOwn } from '../lib/oddsboard.js';
+test('NHL total is a Poisson count: sides sum to one and a whole number can push', () => {
+  const o = nhlTotal(6.2, 'over', 6), u = nhlTotal(6.2, 'under', 6);
+  assert.ok(Math.abs(o.win + o.push + o.lose - 1) < 1e-9); assert.ok(o.push > 0.1); assert.ok(Math.abs(o.win - u.lose) < 1e-12);
+  const h = nhlTotal(6.2, 'over', 6.5); assert.equal(h.push, 0); assert.ok(h.win < o.win + o.push && h.win < 0.5);
+  assert.ok(Math.abs(nhlTotal(6.2, 'over', 5.5).win - (o.win + o.push)) < 1e-12);
+});
+test('NHL puck line prices the 1.5 only, and the two sides of a line are one bet', () => {
+  const g = { total: 6.2, home2: 0.34, away2: 0.25 };
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-12);
+  near(nhlPuck(g, 'home', -1.5).win, 0.34); near(nhlPuck(g, 'away', 1.5).win, 0.66);
+  near(nhlPuck(g, 'away', -1.5).win, 0.25); near(nhlPuck(g, 'home', 1.5).win, 0.75);
+  assert.equal(nhlPuck(g, 'home', -2.5), null); assert.equal(nhlPuck({ total: 6 }, 'home', -1.5), null);
+});
+test('my model posts an NHL puck line and total as a book, and nothing when the goals read is missing', () => {
+  const mdl = { pHome: 0.58, goals: { total: 6.2, home2: 0.34, away2: 0.25 } };
+  assert.equal(nhlOwn(mdl, 's'), -1.5); assert.equal(nhlOwn({ ...mdl, pHome: 0.4 }, 's'), 1.5); assert.equal(nhlOwn(mdl, 't'), 6);
+  const s = nhlBook(mdl, 's', ['home', 'away']); assert.equal(s.home.line, -1.5); assert.equal(s.away.line, 1.5); assert.ok(s.home.odds > 100 && s.away.odds < -100);
+  assert.ok(Math.abs(s.home.p + s.away.p - 100) < 0.05);
+  const t = nhlBook(mdl, 't', ['over', 'under']); assert.equal(t.over.line, 6); assert.ok(Math.abs(t.over.p + t.under.p - 100) < 0.05);
+  assert.equal(nhlBook({ pHome: 0.58, goals: null }, 's', ['home', 'away']), null); assert.equal(nhlBook({ pHome: 0.58, goals: null }, 't', ['over', 'under']), null);
+  assert.ok(nhlBook({ pHome: 0.58, goals: null }, 'ml', ['home', 'away']));
+  assert.equal(nhlSide(mdl, 's', 'home', -2.5), null);
+});
