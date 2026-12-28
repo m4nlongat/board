@@ -79,3 +79,11 @@
 .pf .card p,.pf .card h2,.pf .card h3{padding-left:0;padding-right:0}
 .pf .card p.chip{padding:3px 9px}
 .pf .card p.lead,.pf .card p.vd{color:var(--ink)}
+/* every edge graded at the close */
+.pf .sauce .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 26px;margin:16px 0 6px}
+.pf .sauce .kv div{display:grid;gap:3px}.pf .sauce .kv dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.pf .sauce .kv dd{margin:0;font:600 22px/1.15 var(--display);font-variant-numeric:tabular-nums}.pf .sauce .kv small{color:var(--muted);font-size:12px}
+.pf .sauce .trial,.pf .sauce .hist{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pf .sauce h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pf .sauce .trial p,.pf .sauce .hist p{margin:0 0 8px;color:var(--ink-2);font-size:14px;line-height:1.5}
+.pf .tag{font:700 10.5px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:5px;color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
