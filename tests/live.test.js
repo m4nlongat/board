@@ -44,3 +44,11 @@ test('the strip in the browser answers the stream, not a clock', () => {
   const js = fs.readFileSync(new URL('../web/ui/live.js', import.meta.url), 'utf8');
   assert.ok(!/setInterval|Math\.random/.test(js)); assert.ok(js.includes("/api/live/stream"));
 });
+
+test('each game is one slim pill on one line: the clock, both teams, where the ball is', () => {
+  const js = fs.readFileSync(new URL('../web/ui/live.js', import.meta.url), 'utf8'), css = fs.readFileSync(new URL('../web/ui/live.css', import.meta.url), 'utf8');
+  assert.match(js, /<span class="lv-c">\$\{top\(r\)\}<\/span>\$\{team\(r, 'away'\)\}\$\{team\(r, 'home'\)\}<span class="lv-x">/);
+  assert.ok(js.includes("el.title = r.last || ''"));
+  assert.match(css, /#lvr\{[^}]*height:40px/); assert.match(css, /#lvr \.lv\{[^}]*height:28px/);
+  assert.match(css, /#lvr::before\{content:"Next"/); assert.match(css, /html\.has-live #lvr::before\{content:"Live"/);
+});

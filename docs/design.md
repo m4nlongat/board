@@ -23,11 +23,25 @@ Nothing fires on a timer or at random. Every effect answers a real change in the
 | Lamp brightens | A spark lands, or a big change happened off screen. |
 | Lights under the pointer, ring from a press, leaning cards | The pointer. |
 | Light runs out across the field, headline rises | A page opens. |
-| Move tape (Odds) | Shows the biggest moves since each game opened; hidden with fewer than four. |
+| Move tape (Odds), under the board | Shows the biggest moves since each game opened; hidden with fewer than four. |
 | Swaying floodlights, travelling border on the arbitrage banner | Always, slowly. |
 
 To make a number flash, render it with `data-px="a stable key"` and `data-v="line|odds"` inside a container that
 `ui.js` watches. To make a total roll to its new value, add `data-roll`.
+
+## The Odds page is slim
+The games are the page, so everything above them is kept to two short rows (`web/board/`).
+
+- **Header.** One row: the sport tabs, what is on the board (games, books, prices, typical hold), when it last changed,
+  and the feeds. Between 761px and 1599px wide the feeds fold into one pill of lights, each named on hover, so the row
+  never wraps; on a phone they are left out.
+- **Spotlights.** Four chips about 46px high: the number, a label, the game. They open the game they are about.
+- **Rows.** Each team is one 26px line (`--rh`), so a game is 52px. The model's read is a one-line pill under the game
+  that opens when pressed.
+- **Move tape.** It sits under the board, not above it.
+
+`.hero` in `board.css` is shared by Props, My Books, News and Performance, so the slim row is `header.hero` and the
+plain rule stays as those pages need it; `tests/ui.test.js` holds both.
 
 ## Turning it off
 The switch in the bar (saved as `ui.fx`) and the device's reduced-motion setting both stop everything that moves:

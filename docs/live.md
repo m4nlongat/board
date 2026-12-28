@@ -3,12 +3,14 @@
 ## Live games
 
 One stream, `/api/live/stream`, carries every game that is on, in every sport. `lib/live.js` looks at the engines once a
-second and sends only the rows that changed. The strip under the top bar (`web/ui/live.js`, `web/ui/live.css`) paints
-them: both scores, the clock, the situation (down and distance, shots, outs) and the last play. The Odds page shows the
-clock and score in a live game's row instead of the word LIVE.
+second and sends only the rows that changed. The line under the top bar (`web/ui/live.js`, `web/ui/live.css`) paints
+them, one slim pill a game on one 40px line: the clock, both scores, a gold dot beside the team with the ball, and the
+situation (down and distance, shots, outs). The last play is the pill's tooltip. The line is labelled "Live" while a
+game is in progress and "Next" when the stream only holds games about to start; it shows nothing the stream did not
+send. The Odds page shows the clock and score in a live game's row instead of the word LIVE.
 
-A card lights up only when a score really changed. The server names the change from the points ("Touchdown · ARMY +6",
-"Field goal", "Goal", "2 runs") and keeps it on the row for 45 seconds. Nothing on the strip runs on a timer of its own
+A pill lights up only when a score really changed. The server names the change from the points ("Touchdown · ARMY +6",
+"Field goal", "Goal", "2 runs") and keeps it on the row for 45 seconds. Nothing on the line runs on a timer of its own
 or at random; `tests/live.test.js` holds that.
 
 ### Where the delay was

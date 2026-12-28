@@ -56,3 +56,35 @@ test('bench players do not move the sum, a listed-out player does not count, and
   delete g.markets.touchdowns.P1_1_H; assert.equal(priceGame('nfl', g, K.NFL, null).addsUp.teams[1].implied, null);
 });
 test('a game that has started is not priced', () => { const e = event(); e.status.started = true; assert.equal(parseEvent(e, { stats: ['touchdowns'] }), null); });
+
+// ---- the chance bar and the best price against it (the rows below are made up for the test) ----
+const BOOKS = [
+  ['a', 4.5, -120, 100, 4.6, -0.03, -0.02, 0],
+  ['b', 4.5, -110, 138, 4.4, -0.01, 0.019, 0],
+  ['c', 5.5, 150, -180, 4.7, 0.06, -0.08, 0],
+  ['d', 4.5, 400, null, 2.0, 0.9, null, 1],
+  ['e', 5, 120, -140, 4.6, 0.01, -0.04, 0],
+];
+test('the best price on a prop is the highest return if the other books are right, at the line asked for', () => {
+  assert.deepEqual(P.bestPrice(BOOKS, 4.5), { side: 'under', book: 'b', line: 4.5, odds: 138, ev: 0.019, p: 1.019 / 2.38 });
+  assert.equal(P.bestPrice(BOOKS, 4.5, 'over').book, 'b');
+  assert.equal(P.bestPrice(BOOKS).book, 'c');
+  assert.equal(P.bestPrice(BOOKS, 9.5), null);
+});
+test('a book far from the rest is never the best price, and a one-sided book has no under', () => {
+  assert.notEqual(P.bestPrice(BOOKS, 4.5, 'over').book, 'd');
+  assert.equal(P.bestPrice([BOOKS[3]]), null);
+  assert.equal(P.bestPrice([['f', 0.5, 200, null, 0.4, 0.02, null, 0]], 0.5, 'under'), null);
+});
+test('the fair price behind a best price is the chance the return was worked out from; a whole-number line has none', () => {
+  const s = { over: 0.4277, push: 0, under: 0.5723 }, b = P.bestPrice([['n', 4.5, 138, -150, 4.4, ev(s, 138, 'over'), ev(s, -150, 'under'), 0]], 4.5, 'over');
+  near(b.p, 0.4277, 1e-12);
+  assert.equal(P.bestPrice(BOOKS, 5).p, null);
+});
+test('the props page draws the chance from the curve and the best price from the math file, with nothing made up', () => {
+  const js = readFileSync(new URL('../web/props/props.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/props/props.css', import.meta.url), 'utf8');
+  assert.ok(!/Math\.random/.test(js));
+  assert.match(js, /P\.bestPrice\(r\.books, line, side\)/);
+  assert.match(js, /s = P\.split\(c, r\.mu, L\), over = s\.over \/ \(s\.over \+ s\.under\)/);
+  for (const cls of ['chb', 'bp', 'split', 'bst', 'hit']) { assert.ok(js.includes(`class="${cls}`), cls); assert.ok(css.includes(`.${cls}`), cls); }
+});
