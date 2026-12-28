@@ -15,8 +15,8 @@
 
 <main class="pp" data-v="__V__">
   <section class="hero">
-    <div><h1>Player props, <em>on one scale</em></h1>
-    <p>Books post different lines at different prices. This turns each one into the amount that book expects, draws the full range of results around it, and shows where the books agree.</p></div>
+    <div><h1>Player props, <em>and the chance each one hits</em></h1>
+    <p>Books post different lines at different prices. This turns each one into the amount that book expects, reads the chance of going over or under from settled games, and puts the best price against it.</p></div>
     <div class="seg" id="sports" role="tablist" aria-label="Sport"><button role="tab" data-s="nfl">NFL</button><button role="tab" data-s="ncaaf">NCAAF</button><button role="tab" data-s="nhl">NHL</button><button role="tab" data-s="mlb">MLB</button></div>
   </section>
   <nav class="games" id="games" aria-label="Games"></nav>
@@ -24,7 +24,7 @@
     <div class="sheet" id="sheet" aria-live="polite"><p class="empty">Reading the books…</p></div>
     <aside class="detail" id="detail" aria-label="Player detail"></aside>
   </section>
-  <section class="record" id="record"></section>
+  <section class="record" id="record" tabindex="-1"></section>
 </main>
 <div class="dock" id="dock" hidden aria-live="polite"></div>
 <script type="module" src="/props/props.js"></script>

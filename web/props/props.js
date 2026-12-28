@@ -1,5 +1,5 @@
-// The Props page. The server sends each game's prices already turned into expected amounts; the curve reading and the
-// joint price are worked out here with the same math file the server uses, so dragging a line needs no request.
+// The Props page. The server sends each game's prices already turned into expected amounts; the chance of going over or
+// under, the curve reading and the joint price are worked out here with the same math file the server uses, so dragging a line needs no request.
 const V = document.querySelector('.pp').dataset.v;
 const P = await import(`/props/propmath.js?v=${V}`);
 const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -14,6 +14,13 @@ const TEAM_STAT = new Set(['game_points', 'team_points']);
 const pct = (p, d = 1) => `${(100 * p).toFixed(d)}%`, sgn = (x, d = 1) => `${x > 0 ? '+' : x < 0 ? '\u2212' : ''}${Math.abs(x).toFixed(d)}`;
 const am = (o) => (o == null ? '\u2013' : o > 0 ? `+${o}` : `\u2212${Math.abs(o)}`), n0 = (x) => Number(x).toLocaleString('en-US');
 const fairOdds = (p) => { const d = 1 / Math.max(1e-6, p); return d >= 2 ? Math.round((d - 1) * 100) : -Math.round(100 / (d - 1)); };
+const dec = (o) => (o > 0 ? 1 + o / 100 : 1 + 100 / -o), usd = (v) => `${v >= 0 ? '+' : '\u2212'}$${Math.abs(100 * v).toFixed(2)}`;
+// The best price posted on a prop, judged the way the book table judges it: the average return if the other books are
+// right. With a line, only prices at that line; with a side, only that side. A row shows the best at its own line,
+// so the price sits against the chance drawn beside it.
+const bestOf = (r, line, side) => { let top = null; for (const b of r.books) { if (b[7] || (line != null && b[1] !== line)) continue;
+  for (const [k, i, e] of [['over', 2, 5], ['under', 3, 6]]) if ((!side || side === k) && b[i] != null && b[e] != null && (!top || b[e] > top.ev)) top = { side: k, book: b[0], line: b[1], odds: b[i], ev: b[e] }; } return top; };
+const evCls = (v) => (v >= 0.02 ? ' up' : v < 0 ? ' dn' : '');
 const when = (t, long) => { const d = new Date(t), today = d.toDateString() === new Date().toDateString(); return `${today && !long ? 'Today' : d.toLocaleDateString([], { weekday: 'short', ...(long || Math.abs(d - Date.now()) > 6 * 864e5 ? { month: 'short', day: 'numeric' } : {}) })} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`; };
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -74,26 +81,24 @@ function drawAdds() {
   return `<section class="card adds"><h2>Do the players add up to the game?</h2><p class="lead">${lead ? `${lead}<br>` : ''}${mine}</p>${rows.map((r) => `<div class="arow"><button data-w="${r.w}" data-stat="${r.w === 'all' ? 'game_points' : 'team_points'}">${esc(r.n)}</button>${track(r)}</div>`).join('')}<div class="key">${anyP ? `<span><i class="p"></i>Players added up, with the usual gap shaded</span>` : ''}<span><i class="m"></i>The game market</span>${anyY ? '<span><i class="y"></i>My model predicted</span>' : ''}</div>${pass ? `<p class="passing">${pass}</p>` : ''}</section>`;
 }
 
-// The line at which this player would be a coin flip, read between whole numbers so it sits on the books' own scale.
-const even = (c, mu) => { const k = P.quantile(c, mu, 0.5), lo = k ? P.cdf(c, mu, k - 1) : 0; return k - 0.5 + (0.5 - lo) / Math.max(1e-9, P.cdf(c, mu, k) - lo); };
 // ---- the sheet ---------------------------------------------------------------------------------------------------
-// Small counts (one goal, one touchdown) read best as the chance of at least one; everything else on its own scale.
+// Small counts (one goal, one touchdown) read best as the chance of at least one; everything else at the books' line.
 const isChance = (rows) => rows.filter((r) => r.line === 0.5).length > rows.length / 2;
+const WORTH = 'What $100 at this price returns on average if the other books are right. A good price is not a proven edge.';
 function section(stat, rows) {
   const c = curveOf(stat), chance = isChance(rows), key = `${stat}`, full = S.open.has(key) || S.q, list = rows.sort((a, b) => (b.books.length > 2) - (a.books.length > 2) || b.mu - a.mu), show = full ? list : list.slice(0, S.filter === stat ? 40 : 8);
-  const one = (mu) => 1 - P.cdf(c, mu, 0), lean = S.slate.study.stats[stat].lean; let max = 0; for (const r of list) { r.lo = chance ? 0 : P.quantile(c, r.mu, 0.1); r.hi = chance ? one(r.mu) : P.quantile(c, r.mu, 0.9); max = Math.max(max, r.hi, ...(chance ? [] : r.books.filter((b) => !b[7]).map((b) => b[1]))); }
-  max = chance ? Math.min(1, max * 1.12) : max * 1.04; const x = (v) => Math.max(0, Math.min(100, 100 * v / max)), f = (v) => (chance ? `${Math.round(100 * v)}%` : Math.round(v));
-  const body = show.map((r) => { const p = who(r.who), s = P.split(c, r.mu, chance ? 0.5 : r.line), over = s.over / (s.over + s.under), used = r.books.filter((b) => !b[7]);
-    const ticks = [...new Set(used.map((b) => (chance ? x(one(b[4])) : x(b[1])).toFixed(1)))].map((l) => `<i class="tick" style="left:${l}%"></i>`).join('');
-    return `<button class="pr" data-w="${esc(r.who)}" data-stat="${esc(stat)}" aria-current="${r.who === S.who && r.stat === S.stat}"><span class="who"><b>${esc(p.name)}</b><span>${esc(teamAbbr(p))}${p.status ? ` <span class="q">${esc(p.status)}</span>` : ''}</span></span><span class="strip"><i class="rng" style="left:${x(r.lo)}%;width:${x(r.hi) - x(r.lo)}%"></i>${ticks}<i class="mid" style="left:${Math.max(1.5, x(chance ? one(r.mu) : even(c, r.mu)))}%"></i></span><span class="r">${chance ? '1+' : r.line}<small${r.books.length < 3 ? ' class="few"' : ''}>${r.books.length} book${r.books.length > 1 ? 's' : ''}</small></span><span class="r">${pct(over, 0)}</span></button>`; }).join('');
-  return `<section class="card sec"><div class="sh"><h2>${esc(lab(stat)[0])}</h2><div class="ax"><span style="left:0">0</span><span style="left:50%">${f(max / 2)}</span><span style="left:100%">${f(max)}</span></div><span class="c">Line</span><span class="c">Over</span>${lean?.holds ? `<p class="lean"><b>Leans ${lean.side}.</b> Over hits ${Math.abs(100 * lean.gap).toFixed(1)} points ${lean.gap < 0 ? 'less' : 'more'} often than priced across ${n0(lean.n)} settled props.</p>` : ''}</div>${body}${list.length > show.length ? `<button class="more" data-more="${esc(key)}">Show all ${list.length}</button>` : ''}</section>`;
+  const lean = S.slate.study.stats[stat].lean, [O, U] = chance ? ['At least one', 'None'] : ['Over', 'Under'];
+  const body = show.map((r) => { const p = who(r.who), L = chance ? 0.5 : r.line, s = P.split(c, r.mu, L), over = s.over / (s.over + s.under), o = Math.round(100 * over), best = bestOf(r, L) || bestOf(r), bk = best && (S.g.names[best.book] || best.book);
+    const bp = best ? `<span class="bp${evCls(best.ev)}" title="${esc(bk)}: ${best.side} ${best.line} at ${am(best.odds)}. ${WORTH}"><b><em>${chance && best.line === 0.5 ? (best.side === 'over' ? '1+' : 'None') : `${best.side === 'over' ? 'Over' : 'Under'} ${best.line}`}</em>${am(best.odds)}</b><small>fair ${am(fairOdds((1 + best.ev) / dec(best.odds)))} \u00b7 ${esc(bk)}</small><strong>${usd(best.ev)}</strong></span>` : '<span class="bp none">\u2013</span>';
+    return `<button class="pr" data-w="${esc(r.who)}" data-stat="${esc(stat)}" aria-current="${r.who === S.who && r.stat === S.stat}"><span class="who"><b>${esc(p.name)}</b><span>${esc(teamAbbr(p))}${p.status ? ` <span class="q">${esc(p.status)}</span>` : ''}</span></span><span class="ch" role="img" aria-label="${O} ${chance ? '' : L + ': '}${o}%. ${U}: ${100 - o}%."><b class="${o >= 50 ? 'fav' : ''}">${o}%</b><i class="chb ${o >= 50 ? 'fo' : 'fu'}"><i class="o" style="width:${(100 * over).toFixed(1)}%"></i><i class="u"></i></i><b class="${o < 50 ? 'fav' : ''}">${100 - o}%</b></span><span class="r">${chance ? '1+' : r.line}<small${r.books.length < 3 ? ' class="few"' : ''}>${r.books.length} book${r.books.length > 1 ? 's' : ''}</small></span>${bp}</button>`; }).join('');
+  return `<section class="card sec"><div class="sh"><h2>${esc(lab(stat)[0])}</h2><div class="ax"><span>${O}</span><em>chance of hitting</em><span>${U}</span></div><span class="c">Line</span><span class="c bpc" title="${WORTH}">Best price <small>per $100</small></span>${lean?.holds ? `<p class="lean"><b>Leans ${lean.side}.</b> Over hits ${Math.abs(100 * lean.gap).toFixed(1)} points ${lean.gap < 0 ? 'less' : 'more'} often than priced across ${n0(lean.n)} settled props.</p>` : ''}</div>${body}${list.length > show.length ? `<button class="more" data-more="${esc(key)}">Show all ${list.length}</button>` : ''}</section>`;
 }
 function drawSheet() {
   const keep = $('#sheet input')?.matches(':focus'), stats = order().filter((s) => !TEAM_STAT.has(s)); if (S.filter !== 'all' && !stats.includes(S.filter)) S.filter = 'all';
   const q = S.q.toLowerCase(), scroll = $('.tools .chips')?.scrollLeft || 0;
   $('#sheet').innerHTML = `${drawAdds()}<div class="tools"><input id="q" type="search" placeholder="Find a player" aria-label="Find a player" value="${esc(S.q)}"><div class="chips" role="group" aria-label="Stat"><button data-f="all" aria-pressed="${S.filter === 'all'}">Every stat</button>${stats.map((s) => `<button data-f="${esc(s)}" aria-pressed="${S.filter === s}">${esc(lab(s)[0])}</button>`).join('')}</div></div><div id="secs"></div>`;
   $('.tools .chips').scrollLeft = scroll; drawSecs(); if (keep) { const i = $('#q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
-  function drawSecs() { const h = stats.filter((s) => S.filter === 'all' || S.filter === s).map((s) => { const R = S.g.rows.filter((r) => r.stat === s && (!q || who(r.who).name.toLowerCase().includes(q))); return R.length ? section(s, R) : ''; }).join(''); $('#secs').innerHTML = h || `<div class="card"><p class="empty">No props match \u201c${esc(S.q)}\u201d in this game.</p></div>`; }
+  function drawSecs() { const h = stats.filter((s) => S.filter === 'all' || S.filter === s).map((s) => { const R = S.g.rows.filter((r) => r.stat === s && (!q || who(r.who).name.toLowerCase().includes(q))); return R.length ? section(s, R) : ''; }).join(''); const st = S.slate.study; $('#secs').innerHTML = (h && st ? `<p class="how"><b>How the chance is worked out.</b> Each book\u2019s margin is taken out of its price, the books are averaged into one expected amount, and the chance of clearing the line is read off the spread of results in ${n0(st.games)} settled ${SPORTS[S.sport]} games. <button type="button" data-rec>See it checked against what happened</button></p>` : '') + h || `<div class="card"><p class="empty">No props match \u201c${esc(S.q)}\u201d in this game.</p></div>`; }
 }
 
 // ---- one player --------------------------------------------------------------------------------------------------
@@ -135,8 +140,10 @@ function drawPlot() {
   drawRead();
 }
 function drawRead() {
-  const { r, c } = plot, s = P.split(c, r.mu, S.line), side = (k, p) => { const on = S.legs.some((l) => l.who === r.who && l.stat === r.stat && l.side === k && l.line === S.line), half = s.push > 0; return `<div class="side"><h3>${k === 'over' ? 'Over' : 'Under'} ${S.line}</h3><div class="big">${pct(p)}<small>${half ? '' : `fair ${am(fairOdds(p))}`}</small></div><button data-add="${k}" ${on ? 'disabled' : ''}>${on ? 'In the combination' : 'Combine with others'}</button></div>`; };
-  $('#read').innerHTML = side('over', s.over) + side('under', s.under); $('#cut').value = S.line; $('#cut').setAttribute('aria-valuetext', `${S.line}: over ${pct(s.over)}, under ${pct(s.under)}`);
+  const { r, c } = plot, s = P.split(c, r.mu, S.line), half = s.push > 0, fl = (v) => Math.max(0, Math.round(1000 * v));
+  const side = (k, p) => { const on = S.legs.some((l) => l.who === r.who && l.stat === r.stat && l.side === k && l.line === S.line), b = bestOf(r, S.line, k);
+    return `<div class="side ${k}"><h3>${k === 'over' ? 'Over' : 'Under'} ${S.line}</h3><div class="big">${pct(p)}<small>${half ? '' : `fair ${am(fairOdds(p))}`}</small></div><p class="bst">${b ? `Best <b>${am(b.odds)}</b> ${esc(S.g.names[b.book] || b.book)}<span class="w${evCls(b.ev)}" title="${WORTH}">${usd(b.ev)} per $100</span>` : 'No book posts this line'}</p><button data-add="${k}" ${on ? 'disabled' : ''}>${on ? 'In the combination' : 'Combine with others'}</button></div>`; };
+  $('#read').innerHTML = `<div class="split" role="img" aria-label="Over ${S.line}: ${pct(s.over)}. Under: ${pct(s.under)}.${half ? ` Lands exactly on ${S.line}: ${pct(s.push)}.` : ''}"><i class="o" style="flex-grow:${fl(s.over)}"></i>${half ? `<i class="p" style="flex-grow:${fl(s.push)}"></i>` : ''}<i class="u" style="flex-grow:${fl(s.under)}"></i></div>${half ? `<p class="push">Lands exactly on ${S.line} ${pct(s.push)} of the time, and the bet is returned.</p>` : ''}` + side('over', s.over) + side('under', s.under); $('#cut').value = S.line; $('#cut').setAttribute('aria-valuetext', `${S.line}: over ${pct(s.over)}, under ${pct(s.under)}`);
   document.querySelectorAll('.bt tbody tr').forEach((t) => t.classList.toggle('at', +t.dataset.line === S.line));
 }
 
@@ -157,7 +164,7 @@ function drawDock() {
 // ---- all games ---------------------------------------------------------------------------------------------------
 function drawStandouts() {
   const j = S.slate, gm = Object.fromEntries(j.games.map((g) => [g.id, g])), paid = (j.study?.gaps || []).filter((g) => g.paid != null && g.band !== '0-2');
-  $('#sheet').innerHTML = `<section class="card sec"><div class="adds"><h2>Prices that stand out from the other books</h2><p class="lead">Each compares one book\u2019s price with the average of the others. A stand-out is not a proven edge: ${paid.length ? `on settled ${SPORTS[S.sport]} games, ${paid.map((g, i) => `gaps ${g.band === '10+' ? 'over 10%' : `of ${g.band.replace('-', ' to ')}%`} ${i ? '' : 'returned '}${sgn(100 * g.paid)}% (${sgn(100 * g.ci[0])} to ${sgn(100 * g.ci[1])})`).join(', ')}. The widest gaps are often one book that has not caught up with news, or a price that is about to go.` : 'the settled record below shows how often such gaps paid.'}</p></div>${j.standouts.map((o) => { const g = gm[o.game]; return `<button class="so" data-go="${esc(o.game)}" data-w="${esc(o.who)}" data-stat="${esc(o.stat)}" data-line="${o.line}"><span class="n"><b>${esc(o.name)}</b> ${o.side} ${o.line} ${esc(lab(o.stat)[0].toLowerCase())}<span>${esc(g ? `${g.away.abbr} at ${g.home.abbr}` : '')} \u00b7 ${o.n} books averaged</span></span><span class="o">${am(o.odds)}<span>${esc(j.names[o.book] || o.book)}</span></span><span class="g">${sgn(100 * o.ev)}%<span>fair ${am(fairOdds(o.p))}</span></span></button>`; }).join('') || '<p class="empty">Every price sits close to the others right now.</p>'}</section>`;
+  $('#sheet').innerHTML = `<section class="card sec"><div class="adds"><h2>Prices that stand out from the other books</h2><p class="lead">Each compares one book\u2019s price with the average of the others. A stand-out is not a proven edge: ${paid.length ? `on settled ${SPORTS[S.sport]} games, ${paid.map((g, i) => `gaps ${g.band === '10+' ? 'over 10%' : `of ${g.band.replace('-', ' to ')}%`} ${i ? '' : 'returned '}${sgn(100 * g.paid)}% (${sgn(100 * g.ci[0])} to ${sgn(100 * g.ci[1])})`).join(', ')}. The widest gaps are often one book that has not caught up with news, or a price that is about to go.` : 'the settled record below shows how often such gaps paid.'}</p></div>${j.standouts.map((o) => { const g = gm[o.game]; return `<button class="so" data-go="${esc(o.game)}" data-w="${esc(o.who)}" data-stat="${esc(o.stat)}" data-line="${o.line}"><span class="n"><b>${esc(o.name)}</b> ${o.side} ${o.line} ${esc(lab(o.stat)[0].toLowerCase())}<span>${esc(g ? `${g.away.abbr} at ${g.home.abbr}` : '')} \u00b7 ${o.n} books averaged</span></span><span class="hit" role="img" aria-label="${pct(o.p, 0)} chance it hits"><b>${pct(o.p, 0)}</b><i class="chb one"><i class="o" style="width:${(100 * o.p).toFixed(1)}%"></i><i class="u"></i></i><span>chance it hits</span></span><span class="o">${am(o.odds)}<span>${esc(j.names[o.book] || o.book)}</span></span><span class="g">${sgn(100 * o.ev)}%<span>fair ${am(fairOdds(o.p))}</span></span></button>`; }).join('') || '<p class="empty">Every price sits close to the others right now.</p>'}</section>`;
 }
 
 // ---- the record --------------------------------------------------------------------------------------------------
@@ -187,6 +194,7 @@ document.addEventListener('click', (e) => {
   else if (d.f) { S.filter = d.f; drawSheet(); }
   else if (d.more) { S.open.add(d.more); drawSheet(); }
   else if (d.stat && d.w) pick(d.w, d.stat);
+  else if ('rec' in d) $('#record').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   else if ('close' in d) shut();
   else if (d.add) { S.legs = S.legs.filter((l) => !(l.who === S.who && l.stat === S.stat)); if (S.legs.length >= 6) S.legs.shift(); S.legs.push({ game: S.game, who: S.who, stat: S.stat, side: d.add, line: S.line }); drawRead(); drawDock(); }
   else if (d.drop) { S.legs.splice(+d.drop, 1); drawDock(); if (plot) drawRead(); }
