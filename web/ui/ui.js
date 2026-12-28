@@ -17,8 +17,34 @@
     const cur = bar.dataset.sport || ((on === 'odds' || on === 'props') && SP.test(h) ? h : null);
     if (cur) store('ui.sport', cur);
     const s = cur || (SP.test(store('ui.sport')) ? store('ui.sport') : null) || 'nfl';
-    $('[data-t=board]', bar).href = `/${s}/`; $('.tbn-b', bar).href = `/${s}/`;
+    $('[data-t=board]', bar).href = `/${s}/`; $('.tbn-b', bar).href = `/board#${s}`;
+    $('[data-t=performance]', bar).href = `/performance/${s}`;
     $('[data-t=odds]', bar).href = `/board#${s}`; $('[data-t=props]', bar).href = `/props#${s}`;
+  }
+  /* ---------- More menu: closes on a click outside it and on Escape ---------- */
+  const more = bar && $('.tbn-more', bar);
+  if (more) {
+    document.addEventListener('click', (e) => { if (more.open && !more.contains(e.target)) more.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more.open) { more.open = false; $('summary', more).focus(); } });
+  }
+  /* ---------- classic boards: drop the book columns that have no price in any game on the slate ---------- */
+  if (!document.documentElement.classList.contains('ui') && window.MutationObserver) {
+    const st = document.head.appendChild(document.createElement('style')); let was = '', due = 0;
+    const sweep = () => {
+      due = 0; const sel = [];
+      for (const cls of ['bt', 'nb-table']) {
+        const T = [...document.querySelectorAll(`table.${cls}`)].filter((t) => t.tHead && t.tHead.rows[0]); if (!T.length) continue;
+        const H = [...T[0].tHead.rows[0].cells], n = H.length, from = H.findIndex((c) => c.classList.contains('tbx-spl')) + 1;
+        const R = T.flatMap((t) => [...t.tBodies].flatMap((b) => [...b.rows]));
+        if (!from || !R.length || T.some((t) => t.tHead.rows[0].cells.length !== n) || R.some((r) => r.cells.length !== n)) continue;
+        const gone = []; for (let i = from; i < n; i++) if (R.every((r) => !/\d/.test(r.cells[i].textContent))) gone.push(`table.${cls} tr>:nth-child(${i + 1})`);
+        if (gone.length < n - from) sel.push(...gone);   // a slate with no prices at all keeps its grid
+      }
+      const css = sel.length ? sel.join(',') + '{display:none}' : '';
+      if (css !== was) st.textContent = was = css;
+    };
+    new MutationObserver(() => { if (!due) due = requestAnimationFrame(sweep); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    sweep();
   }
   /* ---------- theme ---------- */
   const ICON = {
@@ -130,7 +156,7 @@
     }
     const wave = (x, y, c = col.gold, R = 200, a = .8, dur = 850, band = 30, delay = 0) => { if (still() || waves.length > 16) return; waves.push({ x, y, c, R, a, dur, band, t0: performance.now() + delay }); kick(); };
     const ring = (x, y, c = col.gold, r = 26, a = .6, dur = 520, delay = 0) => { if (still() || rings.length > 40) return; rings.push({ x, y, c, r, a, dur, t0: performance.now() + delay }); kick(); };
-    function lamp() { const m = bar && ($('[aria-current]', bar) || $('.tbn-b', bar)); if (!m) return { x: W / 2, y: -24 }; const r = m.getBoundingClientRect(); return { x: r.x + r.width / 2, y: Math.max(-24, r.y + 2) }; }
+    function lamp() { const m = bar && ($('.tbn-m', bar)?.parentElement || $('.tbn-b', bar)); if (!m) return { x: W / 2, y: -24 }; const r = m.getBoundingClientRect(); return { x: r.x + r.width / 2, y: Math.max(-24, r.y + 2) }; }
     // Real changes only: called with the elements whose price just changed. A ring where each happened, a spark from the first few.
     function fire(list) {
       if (still() || document.hidden) return false;
