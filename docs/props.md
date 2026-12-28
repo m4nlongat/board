@@ -11,6 +11,24 @@
 5. **Adding up** (`lib/props.js`). Each team's likeliest scorers (8 NFL, 12 NHL, 9 MLB) are summed and turned into team points with the relation measured at the close, next to the game market and my model. A fixed number of names keeps bench depth from moving the sum. Books price too few college scorers for this.
 6. **Together.** Results in one game move together. Pairwise links are measured on settled games (same player, teammates, opponents, player and game; by role), and the joint chance is a Gaussian copula: exact for two results, quasi-Monte Carlo for three or more. A pair with no clear link counts as separate.
 
+## The chance a prop hits, and the best price against it
+
+Each row on the page shows the chance as one bar split at the over's share, with a hairline at the coin flip and the
+likelier side lit. It is step 4's average read through step 2's curve at the books' line (`P.split`); stats that are
+mostly "at least one" (a goal, a touchdown) are read at 0.5. Nothing else goes into it, and no model of ours does.
+
+Beside the bar is the best price at that line (`bestPrice` in `lib/propmath.js`):
+
+- **Which price.** The one with the highest average return if the other books are right, over or under. A book that
+  sits far from the rest is never picked.
+- **Fair.** The price at which that bet would return nothing on average, from the chance the other books give it. On a
+  whole-number line part of the chance is a returned bet, so no fair price is shown.
+- **Per $100.** That average return on a $100 stake. Green from +$2.00, grey when negative. It is a comparison with the
+  other books, not a proven edge: the table below says how gaps of each size paid on settled games.
+
+The player panel draws the same bar for the line being read, with the share that lands exactly on a whole number, and
+the best price for each side at that line. The stand-outs list shows the chance each one hits.
+
 ## What settled games say
 
 Later 40% of games, priced by curves fitted on the earlier 60%. Intervals resample whole games.
