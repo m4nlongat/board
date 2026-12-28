@@ -20,7 +20,14 @@
   const r2 = (x) => Math.round(x * 100) / 100;
   const ago = (ms) => (ms == null ? 'n/a' : ms < 1000 ? 'now' : ms < 60e3 ? `${Math.round(ms / 1000)}s` : ms < 3600e3 ? `${Math.round(ms / 60e3)}m` : `${Math.round(ms / 3600e3)}h`);
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
-  const st = { sport: 'nfl', market: load('board.m', 's'), sort: load('board.s', 'time'), books: null, arbOnly: false, q: '', data: null, es: null, gotAt: 0, open: null, readOpen: new Set(), focus: null, stake: load('board.stake', 100), base: load('board.base', 'fair') === 'model' ? 'model' : 'fair' };
+  // The table sorts by any column. Start time runs earliest first; every other column starts with its biggest value.
+  const SORTS = { time: 'Start time', fair: 'Size of the number', lampc: 'How far apart your books are', bestc: 'Best edge', minec: 'Value against my model', movec: 'Biggest move since open', splc: 'Money ahead of tickets' };
+  function readSort() { const v = load('board.sort', null) || { edge: { k: 'bestc', d: -1 }, model: { k: 'minec', d: -1 } }[load('board.s', 'time')]; return v && typeof v.k === 'string' && (SORTS[v.k] || v.k.startsWith('bk:')) ? { k: v.k, d: v.d === 1 ? 1 : -1 } : { k: 'time', d: 1 }; }
+  function sortBy(k) {
+    const s = st.sort; st.sort = k === 'time' ? { k, d: s.k === 'time' ? -s.d : 1 } : s.k !== k ? { k, d: -1 } : s.d === -1 ? { k, d: 1 } : { k: 'time', d: 1 };
+    localStorage.setItem('board.sort', JSON.stringify(st.sort)); tabs(); render();
+  }
+  const st = { sport: 'nfl', market: load('board.m', 's'), sort: readSort(), hide: load('board.cols', []), dense: !!load('board.dense', false), books: null, show: 'all', q: '', data: null, es: null, gotAt: 0, open: null, readOpen: new Set(), focus: null, stake: load('board.stake', 100), base: load('board.base', 'fair') === 'model' ? 'model' : 'fair' };
   const bname = (bk) => st.data?.names[bk] || bk;
   const phone = matchMedia('(max-width: 760px)');
 
@@ -49,8 +56,8 @@
     $('#presets').innerHTML = PRESETS.map(([k, l]) => `<button data-p="${k}" class="${k === p ? 'on' : ''}">${l}</button>`).join('');
     $('#booklist').innerHTML = avail.map((bk) => `<label><input type="checkbox" value="${esc(bk)}" ${allowed(bk) ? 'checked' : ''}>${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(st.data.names[bk] || bk)}</label>`).join('');
   }
-  // Two panels hang under the dock: the book picker and the key. One is open at a time; a click outside or Esc closes it.
-  const POPS = [['#pickbtn', '#pickpanel'], ['#keybtn', '#keypanel']];
+  // Three panels hang under the dock: the book picker, the table's settings and the key. One is open at a time; a click outside or Esc closes it.
+  const POPS = [['#pickbtn', '#pickpanel'], ['#colbtn', '#colpanel'], ['#keybtn', '#keypanel']];
   function pop(which) {
     for (const [b, p] of POPS) {
       const el = $(p), on = p === which && el.hidden; el.hidden = !on; $(b).setAttribute('aria-expanded', on);
@@ -184,13 +191,15 @@
   function readHash() { const h = location.hash.slice(1); if (SPORTS.some(([k]) => k === h)) st.sport = h; }
   let sportShown = '';
   function tabs() {
-    // The sport is the page's title: four big words, the one you are on lit. Redrawn only when the sport changes, so its sheen plays once.
+    // The sports sit in the header as tabs, redrawn only when the sport changes so the underline draws once.
     if (sportShown !== st.sport) { sportShown = st.sport; $('#sports').innerHTML = SPORTS.map(([k, l]) => `<a href="#${k}" class="${k === st.sport ? 'on' : ''}" ${k === st.sport ? 'aria-current="page"' : ''}><span>${l}</span></a>`).join(''); }
     $('#ptitle').textContent = `${SPORTS.find(([k]) => k === st.sport)[1]} odds`;
     for (const b of document.querySelectorAll('#markets button')) b.classList.toggle('on', b.dataset.m === st.market), b.setAttribute('aria-selected', b.dataset.m === st.market);
-    for (const b of document.querySelectorAll('#sort button')) b.classList.toggle('on', b.dataset.s === st.sort);
+    for (const b of document.querySelectorAll('#show button')) b.classList.toggle('on', b.dataset.f === st.show), b.setAttribute('aria-pressed', b.dataset.f === st.show);
+    for (const b of document.querySelectorAll('#density button')) b.classList.toggle('on', (b.dataset.d === '1') === st.dense), b.setAttribute('aria-pressed', (b.dataset.d === '1') === st.dense);
+    { const sel = $('#sortsel'); if (![...sel.options].some((o) => o.value === st.sort.k)) sel.value = ''; else sel.value = st.sort.k; }
+    $('#colist').innerHTML = COLS.slice(1).map(([k]) => `<label><input type="checkbox" value="${k}" ${st.hide.includes(k) ? '' : 'checked'}>${COLNAME[k]}</label>`).join('');
     for (const b of document.querySelectorAll('#base button')) b.classList.toggle('on', b.dataset.b === st.base), b.setAttribute('aria-pressed', b.dataset.b === st.base);
-    $('#arbonly').classList.toggle('on', st.arbOnly); $('#arbonly').setAttribute('aria-pressed', st.arbOnly);
   }
   function connect() {
     st.es?.close(); st.data = null; render(); tabs();
@@ -200,7 +209,7 @@
   }
   function feeds() {
     const src = (st.data?.sources || []).filter((s) => s.state !== 'off');
-    $('#feeds').innerHTML = src.map((s) => `<span class="feed" title="${esc(s.error || s.note || `${s.name}: ${s.state}${s.delaySec ? `, delayed ${s.delaySec}s by the provider` : ''}`)}"><i class="dot ${esc(s.state)}"></i><b>${esc(s.name.replace(' REST', ''))}</b>${s.state === 'error' || s.state === 'paused' ? s.state : s.dataAgeMs != null ? ago(s.dataAgeMs) : s.state}</span>`).join('');
+    $('#feeds').innerHTML = src.map((s) => `<span class="feed" title="${esc(s.error || s.note || `${s.name}: ${s.state}${s.delaySec ? `, delayed ${s.delaySec}s by the provider` : ''}`)}"><i class="dot ${esc(s.state)}"></i><b>${esc(s.name.replace(' REST', ''))}</b><em>${s.state === 'error' || s.state === 'paused' ? s.state : s.dataAgeMs != null ? ago(s.dataAgeMs) : s.state}</em></span>`).join('');
   }
 
   /* ---------- the ticker: the biggest fair-price moves since each game opened ---------- */
@@ -263,11 +272,11 @@
     return `<div class="q lmq" title="${esc(tip)}"><svg class="lm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path class="f" d="M${fx} 1V${H - 1}"/>${dim ? `<path class="a" d="${dim}"/>` : ''}${lit ? `<path class="g" d="${lit}"/>` : ''}${top ? `<path class="b" d="${top}"/>` : ''}${mx != null ? `<path class="d" d="M${mx} 0l3.2 3.2-3.2 3.2-3.2-3.2z"/>` : ''}</svg></div>`;
   }
 
-  /* ---------- spotlights: four things on this slate worth a look, from the same numbers as the board ---------- */
+  /* ---------- signals: four things on this slate worth a look, from the same numbers as the table ---------- */
   const SPOT_MK = { s: 'spread', t: 'total', ml: 'to win' };
   const whenText = (g) => (g.state === 'in' ? 'live now' : new Date(g.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
   const vsShort = (g) => `${g.awayAbbr || g.away} at ${g.homeAbbr || g.home}`;
-  const pickSay = (g, s, mk, line) => (mk === 't' ? `${vsShort(g)} ${s} ${line}` : `${sideName(g, s)}${mk === 's' ? ` ${ln(line)}` : ''}`);
+  const pickSay = (g, s, mk, line) => (mk === 't' ? `${vsShort(g)} ${s} ${line}` : `${(s === 'home' ? g.homeAbbr : g.awayAbbr) || sideName(g, s)}${mk === 's' ? ` ${ln(line)}` : ''}`);
   let spotShown = '';
   function spots(rows, arbs, L) {
     const T = [], ofSide = (v, s) => (s === 'away' ? -v.line : v.line);
@@ -279,7 +288,7 @@
         : { c: 'edge off', k: 'Best price against fair', n: '–', t: 'No price among your books beats fair right now.', u: '' });
       // 2. Arbitrage: the best guaranteed return, and how many there are.
       const A = arbs.length ? [...arbs].sort((a, b) => b.v.arb.pct - a.v.arb.pct)[0] : null, here = arbs.filter((a) => a.k === st.market).length;
-      T.push(A ? { c: 'arb', id: 'banner', k: 'Arbitrage', badge: `${arbs.length} spot${arbs.length > 1 ? 's' : ''}${here && here < arbs.length ? `, ${here} in ${MKT[st.market]}` : ''}`, n: `+${A.v.arb.pct}%`, t: `${esc(vsShort(A.g))} ${MKT[A.k]}${A.v.arb.confirmed ? '' : ' <i class="sus">unconfirmed</i>'}`, u: A.v.sides.map((s) => `${esc(A.k === 't' ? sideName(A.g, s) : (s === 'home' ? A.g.homeAbbr : A.g.awayAbbr) || sideName(A.g, s))} ${am(A.v.best[s].odds)} ${esc(bname(A.v.best[s].book))}`).join(' + '), open: `${A.g.id}|${A.k}`, tip: arbTip(A.g, A.v) }
+      T.push(A ? { c: 'arb', k: 'Arbitrage', badge: `${arbs.length} spot${arbs.length > 1 ? 's' : ''}${here && here < arbs.length ? `, ${here} in ${MKT[st.market]}` : ''}`, n: `+${A.v.arb.pct}%`, t: `${esc(vsShort(A.g))} ${MKT[A.k]}${A.v.arb.confirmed ? '' : ' <i class="sus">unconfirmed</i>'}`, u: A.v.sides.map((s) => `${esc(A.k === 't' ? sideName(A.g, s) : (s === 'home' ? A.g.homeAbbr : A.g.awayAbbr) || sideName(A.g, s))} ${am(A.v.best[s].odds)} ${esc(bname(A.v.best[s].book))}`).join(' + '), open: `${A.g.id}|${A.k}`, tip: arbTip(A.g, A.v) }
         : { c: 'arb off', k: 'Arbitrage', n: '0', t: 'No guaranteed return among your books right now.', u: '' });
       // 3. The number that has moved most since it opened.
       const M = L[0], Mg = M && rows.find((r) => String(r.g.id) === String(M.id))?.g;
@@ -289,11 +298,11 @@
       let R = null; const rank = (r) => (r.tier === 'strong' ? 4 : r.rule ? 3 : r.tier === 'lean' ? (r.odd ? 1 : 2) : 0);
       for (const { g, all } of rows) for (const [mk, v] of Object.entries(all)) { const r = v && readOf(g, v, mk); if (!r) continue; const k = rank(r), w = r.top?.b.mev || 0; if (k && (!R || k > R.k || (k === R.k && w > R.w))) R = { g, mk, r, k, w }; }
       const why = 'Strong means the tested rule fired on a real opener and the number is still no worse than it. Lean means the rule fired without that, or a price is +2% or more against my model, which has no tested record. It is information, not a pick.';
-      if (R?.r.rule) T.push({ c: 'mdl say', k: 'My model\u2019s read', badge: R.r.label, n: R.r.label, t: esc(R.r.say), u: `${esc(vsShort(R.g))} · ${SPOT_MK[R.mk]} · ${esc(whenText(R.g))}`, open: `${R.g.id}|${R.mk}`, tip: why });
+      if (R?.r.rule) T.push({ c: 'mdl say', k: 'My model\u2019s read', badge: R.r.label, n: R.r.label, t: esc(`${vsShort(R.g)} ${R.r.say}`), u: '', open: `${R.g.id}|${R.mk}`, tip: `${vsShort(R.g)} ${SPOT_MK[R.mk]}, ${whenText(R.g)}. ${R.r.say} ${why}` });
       else if (R) T.push({ c: 'mdl', k: 'My model\u2019s read', badge: R.r.odd ? 'Lean, check for news' : 'Lean', n: `+${R.r.top.b.mev}%`, t: `${esc(pickSay(R.g, R.r.top.s, R.mk, R.r.top.b.line))} <i>${am(R.r.top.b.odds)}</i>`, u: `${esc(bname(R.r.top.b.book))} · ${SPOT_MK[R.mk]} · ${esc(whenText(R.g))}`, open: `${R.g.id}|${R.mk}`, tip: `${R.r.say}. ${why}` });
       else { const any = rows.some((r) => r.g.model), g0 = rows.find((r) => r.g.modelWhy)?.g; T.push({ c: 'mdl off', k: 'My model\u2019s read', n: '–', t: esc(any ? 'My model agrees with the market on every game here.' : g0?.modelWhy || 'My model has no number for these games.'), u: '' }); }
     }
-    const html = T.map((x) => { const tag = x.open ? 'button' : 'div'; return `<article class="spot ${x.c}"${x.id ? ` id="${x.id}"` : ''}${x.tip ? ` title="${esc(x.tip)}"` : ''}><${tag}${x.open ? ` type="button" data-open="${esc(x.open)}"` : ''} class="spot-in"><span class="spot-k">${x.k}${x.badge ? `<em>${esc(x.badge)}</em>` : ''}</span><b class="spot-n">${x.n}</b><span class="spot-t">${x.t}</span><span class="spot-u">${x.u}</span></${tag}></article>`; }).join('');
+    const html = T.map((x) => { const tag = x.open ? 'button' : 'div'; return `<article class="spot ${x.c}"${x.id ? ` id="${x.id}"` : ''} title="${esc(x.tip || (x.open ? '' : x.t))}"><${tag}${x.open ? ` type="button" data-open="${esc(x.open)}"` : ''} class="spot-in"><span class="spot-k">${x.k}${x.badge ? `<em>${esc(x.badge)}</em>` : ''}</span><b class="spot-n">${x.n}</b><span class="spot-t">${x.t}${x.u ? `<small> · ${x.u}</small>` : ''}</span></${tag}></article>`; }).join('');
     if (html !== spotShown) { spotShown = html; $('#spots').innerHTML = html; }
   }
   $('#spots').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (!b) return; const [id, mk] = b.dataset.open.split('|'); openGame(id, mk); });
@@ -302,59 +311,100 @@
   // Column widths are fixed, so the heading rail above the board (which stays put while the page scrolls) lines up with it.
   const COLS = [['game', 312], ['fair', 84], ['lampc', 112], ['bestc', 112], ['minec', 112], ['movec', 78], ['splc', 96]], BW = 84;
   const shown = {}, put = (q, v) => { if (shown[q] === v) return; shown[q] = v; $(q).textContent = v; };
-  let headShown = '';
+  const COLNAME = { fair: 'Fair', lampc: 'Market', bestc: 'Best', minec: 'My model', movec: 'Move', splc: 'Public' };
+  let headShown = '', orderShown = '';
   function render() {
     const d = st.data; feeds();
     if (!d) { tape([]); spots(null); for (const q of ['#s-games', '#s-books', '#s-prices', '#s-hold']) put(q, '–'); $('#eyebrow').classList.remove('on'); $('#grid').innerHTML = ''; $('#cards').innerHTML = ''; $('#board').classList.add('is-empty'); $('#status').textContent = 'Loading prices…'; return; }
     const L = movers(); tape(L);
     const q = st.q.trim().toLowerCase(), viewed = (g) => ({ g, v: view(g.markets[st.market]), all: Object.fromEntries(Object.entries(g.markets).map(([k, m]) => [k, view(m)])) });
     const every = d.games.map(viewed), rows = every.filter(({ g }) => !q || `${g.home} ${g.away} ${g.homeAbbr || ''} ${g.awayAbbr || ''}`.toLowerCase().includes(q));
-    // Arbitrage across every market, for the spotlight and the toggle count.
+    // Arbitrage across every market, for the signal above the table.
     const arbs = every.flatMap(({ g, all }) => Object.entries(all).filter(([, v]) => v?.arb).map(([k, v]) => ({ g, k, v })));
-    $('#arbn').textContent = arbs.filter((a) => a.k === st.market).length || '';
     spots(every, arbs, L);
-    let list = st.arbOnly ? rows.filter((r) => r.v?.arb) : rows;
+    // Row filters, each with a live count: a price that beats the yardstick, an arbitrage, a read from my model.
+    const vsM = st.base === 'model', FILT = {
+      pos: (r) => !!r.v && (vsM ? !!r.v.model && !r.v.model.far && Object.values(r.v.mbest || {}).some((b) => b?.mev > 0) : Object.values(r.v.best).some((b) => b.ev > 0)),
+      arb: (r) => !!r.v?.arb,
+      read: (r) => { const t = r.v && readOf(r.g, r.v)?.tier; return t === 'strong' || t === 'lean'; },
+    };
+    for (const k of Object.keys(FILT)) put(`#n-${k}`, String(rows.filter(FILT[k]).length || ''));
+    let list = FILT[st.show] ? rows.filter(FILT[st.show]) : rows;
     const topEv = (r) => (r.v ? Math.max(-99, ...Object.values(r.v.best).map((b) => b.ev ?? -99), r.v.arb ? 100 + r.v.arb.pct : -99) : -99);
     const topM = (r) => (r.v?.mbest ? Math.max(-99, ...Object.values(r.v.mbest).map((b) => b.mev)) : -99);
-    if (st.sort === 'edge') list = [...list].sort(st.base === 'model' ? (a, b) => topM(b) - topM(a) : (a, b) => topEv(b) - topEv(a));
-    if (st.sort === 'model') list = [...list].sort((a, b) => topM(b) - topM(a));
+    // What each column sorts by. A game with nothing in that column goes last, whichever way the sort runs.
+    const per = ['nfl', 'ncaaf'].includes(st.sport) ? 2.8 : 16, sk = st.sort.k, bkSort = sk.startsWith('bk:') ? sk.slice(3) : null, none = (x) => (x == null || x <= -99 || Number.isNaN(x) ? null : x);
+    const KEY = {
+      time: (r) => new Date(r.g.start).getTime(),
+      fair: (r) => (!r.v ? null : st.market === 's' ? Math.abs(r.v.line) : st.market === 't' ? r.v.line : r.v.fair ? Math.max(...r.v.sides.map((s) => 1 / dec(r.v.fair[s]))) : null),
+      lampc: (r) => { if (!r.v) return null; let w = null; for (const s of r.v.sides) { let lo = 99, hi = -99; for (const [bk, Q] of Object.entries(r.v.quotes)) { const x = Q[s]; if (!allowed(bk) || !x || x.suspect || x.ev == null || !atNumber(r.v, x, s)) continue; lo = Math.min(lo, x.ev); hi = Math.max(hi, x.ev); } if (hi > lo) w = Math.max(w ?? 0, hi - lo); } return w; },
+      bestc: (r) => none(vsM ? topM(r) : topEv(r)),
+      minec: (r) => none(topM(r)),
+      movec: (r) => (!r.v?.move || !r.v.open ? null : Math.max(...r.v.sides.map((s) => { const x = moved(r.v, s); return x.byLine ? x.n * per : x.n; }))),
+      splc: (r) => { let w = null; for (const s of sidesShown()) { const x = split(r.g, s); if (x && x.tix != null && x.money != null) w = Math.max(w ?? -99, x.money - x.tix); } return w; },
+    };
+    const keyOf = bkSort ? (r) => { const Q = r.v?.quotes[bkSort]; if (!Q) return null; let w = null; for (const s of r.v.sides) { const x = Q[s], e = x && !x.suspect ? (vsM ? (r.v.model && !r.v.model.far ? x.mev : null) : atNumber(r.v, x, s) ? x.ev : null) : null; if (e != null) w = Math.max(w ?? -99, e); } return w; } : KEY[sk] || KEY.time;
+    if (sk !== 'time' || st.sort.d !== 1) { const val = new Map(list.map((r) => [r, keyOf(r)])), t0 = (r) => new Date(r.g.start).getTime(); list = [...list].sort((a, b) => { const x = val.get(a), y = val.get(b); return x == null || y == null ? (x == null) - (y == null) || t0(a) - t0(b) : (x - y) * st.sort.d || t0(a) - t0(b); }); }
     // Your starred books lead, as on the classic board; only books pricing this market get a column.
     const star = new Map((st.mine || []).map((k, i) => [k, i]));
     const books = d.books.filter((bk) => allowed(bk) && list.some((r) => r.v?.quotes[bk])).sort((a, b) => (star.has(a) ? star.get(a) : 1e6) - (star.has(b) ? star.get(b) : 1e6));
-    const empty = !list.length ? (d.games.length ? (st.arbOnly ? 'No arbitrage among your books in this market right now.' : 'No games match the filter.') : `No ${esc(d.label)} games with prices right now.`) : '';
+    const empty = !list.length ? (d.games.length ? ({ arb: 'No arbitrage among your books in this market right now.', pos: `No price among your books beats ${vsM ? 'my model' : 'fair'} in this market right now.`, read: 'My model has no read in this market right now.' }[rows.length ? st.show : ''] || 'No games match the filter.') : `No ${esc(d.label)} games with prices right now.`) : '';
     // The header's counts: what is on the board for this sport among your books.
     let prices = 0; for (const { g } of every) for (const m of Object.values(g.markets)) for (const [bk, Q] of Object.entries(m.quotes)) if (allowed(bk)) prices += Object.keys(Q).length;
     const holds = every.map((r) => r.v?.hold).filter((x) => x != null).sort((a, b) => a - b), mid = holds.length ? (holds[(holds.length - 1) >> 1] + holds[holds.length >> 1]) / 2 : null;
     put('#s-games', String(d.games.length)); put('#s-books', String(d.books.filter(allowed).length)); put('#s-prices', prices.toLocaleString()); put('#s-hold', mid == null ? '–' : `${mid.toFixed(1)}%`);
     $('#eyebrow').classList.add('on'); $('#status').textContent = `Updated ${new Date(d.at).toLocaleTimeString()}`;
-    $('#board').classList.toggle('is-empty', !!empty);
+    $('#board').classList.toggle('is-empty', !!empty); $('#board').classList.toggle('dense', st.dense);
     if (phone.matches) { $('#grid').innerHTML = ''; $('#cards').innerHTML = empty ? `<p class="empty">${empty}</p>` : list.map((r) => card(r, books)).join(''); drawer(); return; }
     $('#cards').innerHTML = '';
     if (empty) { $('#grid').style.width = ''; $('#grid').innerHTML = `<tbody><tr><td class="empty">${empty}</td></tr></tbody>`; drawer(); return; }
     const sides = sidesShown();
     const HEAD = [['game', 'Matchup'], ['fair', 'Fair', 'no-vig'], ['lampc', 'Market', 'books around fair', 'Every lamp is one of your books, placed by its return against fair. Right of the line beats fair; the blue lamp is the best price; the gold diamond is my model\u2019s fair price.'], ['bestc', 'Best', st.base === 'model' ? 'against my model' : 'your books'], ['minec', 'My model', 'no margin', 'My model as a book: the number it would hang and its price with no margin. Nobody can bet it, so it never counts as a best price.'], ['movec', 'Move', 'since open'], ['splc', 'Public', 'tickets · money']];
-    const rail = HEAD.map(([c, l, sub, tip], i) => `<div class="hc ${c}" style="width:${COLS[i][1]}px"${tip ? ` title="${esc(tip)}"` : ''}><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`).join('')
-      + books.map((bk) => `<div class="hc bkh" style="width:${BW}px${d.colors?.[bk] ? `;--bc:${esc(d.colors[bk])}` : ''}" title="${esc(d.names[bk] || bk)}${star.has(bk) ? ' (one of my books)' : ''}"><span class="bk">${star.has(bk) ? '<b class="star">★</b>' : ''}${esc(d.names[bk] || bk)}</span></div>`).join('') + '<div class="hc fill"></div>';
+    const cols = COLS.filter(([k]) => k === 'game' || !st.hide.includes(k)), HEADS = cols.map(([k]) => HEAD.find(([c]) => c === k));
+    const arrow = (k) => (st.sort.k === k ? `<i class="sx" aria-hidden="true">${st.sort.d === 1 ? '▲' : '▼'}</i>` : ''), sortTip = (k, what) => `Sort by ${what}${st.sort.k === k ? (st.sort.d === 1 ? ', now smallest first' : ', now biggest first') : ''}`;
+    const rail = HEADS.map(([c, l, sub, tip], i) => { const k = c === 'game' ? 'time' : c, what = k === 'time' ? `start time${st.sort.k === 'time' ? (st.sort.d === 1 ? ', now earliest first' : ', now latest first') : ''}` : null; return `<button type="button" class="hc ${c}${st.sort.k === k ? ' on' : ''}" data-sort="${k}" aria-pressed="${st.sort.k === k}" style="width:${cols[i][1]}px" title="${esc(`${tip ? `${tip} ` : ''}${what ? `Sort by ${what}` : sortTip(k, SORTS[k].toLowerCase())}.`)}"><span>${l}${arrow(k)}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</button>`; }).join('')
+      + books.map((bk) => `<button type="button" class="hc bkh${st.sort.k === `bk:${bk}` ? ' on' : ''}" data-sort="bk:${esc(bk)}" aria-pressed="${st.sort.k === `bk:${bk}`}" style="width:${BW}px${d.colors?.[bk] ? `;--bc:${esc(d.colors[bk])}` : ''}" title="${esc(`${d.names[bk] || bk}${star.has(bk) ? ' (one of my books)' : ''}. ${sortTip(`bk:${bk}`, `this book's edge against ${vsM ? 'my model' : 'fair'}`)}.`)}"><span class="bk">${star.has(bk) ? '<b class="star">★</b>' : ''}${esc(d.names[bk] || bk)}${arrow(`bk:${bk}`)}</span></button>`).join('') + '<div class="hc fill"></div>';
     if (rail !== headShown) { headShown = rail; lit = -1; $('#headrow').innerHTML = rail; }
-    const head = `<colgroup>${COLS.map(([, w]) => `<col style="width:${w}px">`).join('')}${books.map(() => `<col style="width:${BW}px">`).join('')}<col></colgroup><thead><tr>${HEAD.map(([, l]) => `<th scope="col">${l}</th>`).join('')}${books.map((bk) => `<th scope="col">${esc(d.names[bk] || bk)}</th>`).join('')}<th></th></tr></thead>`;
-    const blank = '<div class="c"><div class="q none">–</div><div class="q none">–</div></div>';
-    const mineTd = (g, v) => `<td class="minec"><div class="c">${sides.map((s) => mineCell(g, v, s)).join('')}</div></td>`;
+    const ariaSort = (k) => (st.sort.k === k ? ` aria-sort="${st.sort.d === 1 ? 'ascending' : 'descending'}"` : '');
+    const head = `<colgroup>${cols.map(([, w]) => `<col style="width:${w}px">`).join('')}${books.map(() => `<col style="width:${BW}px">`).join('')}<col></colgroup><thead><tr>${HEADS.map(([c, l]) => `<th scope="col"${ariaSort(c === 'game' ? 'time' : c)}>${l}</th>`).join('')}${books.map((bk) => `<th scope="col"${ariaSort(`bk:${bk}`)}>${esc(d.names[bk] || bk)}</th>`).join('')}<th></th></tr></thead>`;
+    const blank = '<div class="c"><div class="q none">–</div><div class="q none">–</div></div>', span = cols.length + books.length + 1;
     const splCell = (g) => `<div class="c">${sides.map((s) => `<div class="q splq" title="${esc(splitTip(g, s))}">${splitHtml(g, s)}</div>`).join('')}</div>`;
+    // One builder per column, so a hidden column costs nothing.
+    const CELL = {
+      fair: (g, v) => (!v ? `<td class="fair">${blank}</td>` : `<td class="fair" title="${esc(v.fairFrom ? `Fair from ${v.fairFrom === 'pin' ? 'Pinnacle' : v.fairFrom === 'circa' ? 'Circa' : v.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => v.fair ? `<div class="q fairq">${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span>` : ''}<span class="od">${am(v.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`),
+      lampc: (g, v) => (!v ? `<td class="lampc">${blank}</td>` : `<td class="lampc"><div class="c">${sides.map((s) => lamps(g, v, s)).join('')}</div></td>`),
+      bestc: (g, v) => (!v ? `<td class="bestc">${blank}</td>` : `<td class="bestc${v.arb ? ' arbcell' : ''}" title="${esc(v.arb ? arbTip(g, v) : '')}"><div class="c">${sides.map((s) => `<div class="q bestq${vsM ? (v.mbest?.[s]?.mev > 0 ? ' pos mpos' : '') : v.best[s]?.ev > 0 ? ' pos' : ''}"><span>${bestHtml(v, s, g)}</span></div>`).join('')}</div></td>`),
+      minec: (g, v) => `<td class="minec"><div class="c">${sides.map((s) => mineCell(g, v, s)).join('')}</div></td>`,
+      movec: (g, v) => (!v ? `<td class="movec">${blank}</td>` : `<td class="movec"><div class="c">${sides.map((s) => { const x = move(v, s); return `<div class="q mvq" title="${esc(x.tip)}">${x.html}</div>`; }).join('')}</div></td>`),
+      splc: (g) => `<td class="splc">${splCell(g)}</td>`,
+    };
+    // In start-time order the table is banded by day, and each row shows only its time.
+    const byDay = st.sort.k === 'time', dayOf = (g) => (g.state === 'in' ? 'live' : new Date(g.start).toDateString()), dayN = {};
+    if (byDay) for (const { g } of list) dayN[dayOf(g)] = (dayN[dayOf(g)] || 0) + 1;
+    const timeOnly = (g) => (g.state === 'in' ? when(g) : esc(new Date(g.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+    const band = (g) => { const k = dayOf(g), n = dayN[k], dt = new Date(g.start); return `<tr class="dayrow"><td colspan="${span}"><span class="dayin"><b>${k === 'live' ? 'Live now' : esc(dt.toLocaleDateString([], { weekday: 'long' }))}</b><span>${k === 'live' ? '' : `${esc(dt.toLocaleDateString([], { month: 'short', day: 'numeric' }))} · `}${n} game${n > 1 ? 's' : ''}</span></span></td></tr>`; };
+    let lastDay = null;
     const body = list.map(({ g, v }) => {
-      const gameCell = `<td class="game"><div class="g"><div class="gt"><span class="when">${when(g)}</span>${v?.arb ? arbBadge(g, v) : v?.hold != null ? `<span class="hold" title="Median book margin at this number">hold ${v.hold}%</span>` : ''}</div>${[[g.away, g.awayAbbr], [g.home, g.homeAbbr]].map(([n, a]) => `<div class="tm" title="${esc(n)}">${a ? `<b class="ab">${esc(a)}</b>` : ''}<span class="t">${esc(n)}</span></div>`).join('')}</div></td>`;
-      const rowAttr = `data-gid="${esc(g.id)}" tabindex="-1"`;
-      if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="lampc">${blank}</td><td class="bestc">${blank}</td>${mineTd(g, null)}<td class="movec">${blank}</td><td class="splc">${splCell(g)}</td>${books.map(() => `<td class="bkc">${blank}</td>`).join('')}<td class="fill"></td></tr>`;
-      const fair = `<td class="fair" title="${esc(v.fairFrom ? `Fair from ${v.fairFrom === 'pin' ? 'Pinnacle' : v.fairFrom === 'circa' ? 'Circa' : v.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => v.fair ? `<div class="q fairq">${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span>` : ''}<span class="od">${am(v.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`;
-      const lamp = `<td class="lampc"><div class="c">${sides.map((s) => lamps(g, v, s)).join('')}</div></td>`;
-      const best = `<td class="bestc${v.arb ? ' arbcell' : ''}" title="${esc(v.arb ? arbTip(g, v) : '')}"><div class="c">${sides.map((s) => `<div class="q bestq${st.base === 'model' ? (v.mbest?.[s]?.mev > 0 ? ' pos mpos' : '') : v.best[s]?.ev > 0 ? ' pos' : ''}"><span>${bestHtml(v, s, g)}</span></div>`).join('')}</div></td>`;
-      const mv = `<td class="movec"><div class="c">${sides.map((s) => { const x = move(v, s); return `<div class="q mvq" title="${esc(x.tip)}">${x.html}</div>`; }).join('')}</div></td>`;
+      const dayRow = byDay && dayOf(g) !== lastDay ? band(g) : ''; lastDay = dayOf(g);
+      const gameCell = `<td class="game"><div class="g"><div class="gt"><span class="when">${byDay ? timeOnly(g) : when(g)}</span>${v?.arb ? arbBadge(g, v) : v?.hold != null ? `<span class="hold" title="Median book margin at this number">hold ${v.hold}%</span>` : ''}</div>${[[g.away, g.awayAbbr], [g.home, g.homeAbbr]].map(([n, a]) => `<div class="tm" title="${esc(n)}">${a ? `<b class="ab">${esc(a)}</b>` : ''}<span class="t">${esc(n)}</span></div>`).join('')}</div></td>`;
+      const rowAttr = `data-gid="${esc(g.id)}" tabindex="-1"`, mid = cols.slice(1).map(([k]) => CELL[k](g, v)).join('');
+      if (!v) return `${dayRow}<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}${mid}${books.map(() => `<td class="bkc">${blank}</td>`).join('')}<td class="fill"></td></tr>`;
       const cells = books.map((bk) => { const Q = v.quotes[bk] || {}; return `<td class="bkc"><div class="c">${sides.map((s) => quoteCell(v, Q[s], s, v.best[s] && Q[s] && Q[s].odds === v.best[s].odds && atNumber(v, Q[s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div></td>`; }).join('');
-      const rowHtml = `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${fair}${lamp}${best}${mineTd(g, v)}${mv}<td class="splc">${splCell(g)}</td>${cells}<td class="fill"></td></tr>`;
+      const rowHtml = `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${mid}${cells}<td class="fill"></td></tr>`;
       const strip = readStrip(g, v);
-      return rowHtml + (strip ? `<tr class="readrow"><td colspan="${COLS.length + books.length + 1}">${strip}${readDetail(g, v)}</td></tr>` : '');
+      return dayRow + rowHtml + (strip ? `<tr class="readrow"><td colspan="${span}">${strip}${readDetail(g, v)}</td></tr>` : '');
     }).join('');
-    $('#grid').style.width = `${COLS.reduce((a, [, w]) => a + w, 0) + books.length * BW}px`;
+    $('#grid').style.width = `${cols.reduce((a, [, w]) => a + w, 0) + books.length * BW}px`;
+    // When the order changes (a new sort, a filter, or prices moving under a live sort) each row glides to its new place.
+    const order = list.map(({ g }) => g.id).join('|'), glide = orderShown && order !== orderShown && list.length <= 80 && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('ux-still');
+    const was = new Map(); if (glide) for (const r of document.querySelectorAll('#grid tbody tr[data-gid]')) was.set(r.dataset.gid, r.getBoundingClientRect().top);
+    orderShown = order;
     $('#grid').innerHTML = head + `<tbody>${body}</tbody>`;
+    if (glide && was.size) for (const r of document.querySelectorAll('#grid tbody tr[data-gid]')) {
+      const a = was.get(r.dataset.gid); if (a == null) continue; const b = r.getBoundingClientRect().top, dy = a - b; if (!dy || (Math.abs(a) > 2400 && Math.abs(b) > 2400)) continue;
+      const kf = [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], opt = { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)' };
+      r.animate(kf, opt); if (r.nextElementSibling?.classList.contains('readrow')) r.nextElementSibling.animate(kf, opt);
+    }
     panUI(); drawer();
   }
 
@@ -495,10 +545,13 @@
   phone.addEventListener('change', () => { if (st.open) $('#scrim').hidden = !phone.matches; });
 
   $('#markets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.market = b.dataset.m; localStorage.setItem('board.m', JSON.stringify(st.market)); tabs(); render(); });
-  $('#sort').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sort = b.dataset.s; localStorage.setItem('board.s', JSON.stringify(st.sort)); tabs(); render(); });
+  // Sorting lives in the headings: click one to sort by it, again to reverse it, a third time to go back to start time.
+  $('#headrow').addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) sortBy(b.dataset.sort); });
+  $('#sortsel').addEventListener('change', (e) => { const k = e.target.value; if (!k) return; st.sort = { k, d: k === 'time' ? 1 : -1 }; localStorage.setItem('board.sort', JSON.stringify(st.sort)); render(); });
+  $('#show').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.show = st.show === b.dataset.f ? 'all' : b.dataset.f; tabs(); render(); });
+  $('#colist').addEventListener('change', () => { st.hide = [...document.querySelectorAll('#colist input:not(:checked)')].map((i) => i.value); localStorage.setItem('board.cols', JSON.stringify(st.hide)); render(); });
+  $('#density').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.dense = b.dataset.d === '1'; localStorage.setItem('board.dense', JSON.stringify(st.dense)); tabs(); render(); });
   $('#base').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.base = b.dataset.b; localStorage.setItem('board.base', JSON.stringify(st.base)); tabs(); render(); });
-  const toggleArbs = () => { st.arbOnly = !st.arbOnly; tabs(); render(); };
-  $('#arbonly').addEventListener('click', toggleArbs);
   $('#q').addEventListener('input', (e) => { st.q = e.target.value; render(); });
   phone.addEventListener('change', render);
   addEventListener('hashchange', () => { const before = st.sport; readHash(); if (st.sport !== before) { closeGame(); connect(); } });

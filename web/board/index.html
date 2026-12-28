@@ -15,20 +15,16 @@
 <div class="tape" id="tape" hidden aria-label="Biggest moves since open"></div>
 
 <header class="hero">
-  <div class="hero-a">
-    <p class="eyebrow" id="eyebrow"><i class="pulse" aria-hidden="true"></i><b>Odds board</b><span id="status" aria-live="polite">Loading prices…</span></p>
-    <div class="feeds" id="feeds" aria-live="polite"></div>
-  </div>
-  <div class="hero-b">
-    <h1 class="sr" id="ptitle">Odds</h1>
-    <nav class="sports" id="sports" aria-label="Sport"></nav>
-    <dl class="stats" aria-label="On the board now">
-      <div><dd id="s-games" data-roll>–</dd><dt>games</dt></div>
-      <div><dd id="s-books" data-roll>–</dd><dt>books</dt></div>
-      <div><dd id="s-prices" data-roll>–</dd><dt>prices</dt></div>
-      <div title="The typical book's margin in this market: the median across the games on the board."><dd id="s-hold" data-roll>–</dd><dt>typical hold</dt></div>
-    </dl>
-  </div>
+  <h1 class="sr" id="ptitle">Odds</h1>
+  <nav class="sports" id="sports" aria-label="Sport"></nav>
+  <dl class="stats" aria-label="On the board now">
+    <div><dd id="s-games" data-roll>–</dd><dt>games</dt></div>
+    <div><dd id="s-books" data-roll>–</dd><dt>books</dt></div>
+    <div><dd id="s-prices" data-roll>–</dd><dt>prices</dt></div>
+    <div title="The typical book's margin in this market: the median across the games on the board."><dd id="s-hold" data-roll>–</dd><dt>hold</dt></div>
+  </dl>
+  <p class="eyebrow" id="eyebrow"><i class="pulse" aria-hidden="true"></i><span id="status" aria-live="polite">Loading prices…</span></p>
+  <div class="feeds" id="feeds" aria-live="polite"></div>
 </header>
 
 <section class="spots" id="spots" aria-label="What stands out right now"></section>
@@ -38,14 +34,15 @@
     <div class="seg small" id="markets" role="tablist" aria-label="Market">
       <button data-m="s" role="tab">Spread</button><button data-m="t" role="tab">Total</button><button data-m="ml" role="tab">Moneyline</button>
     </div>
-    <div class="grp"><span>Sort</span><div class="seg small" id="sort" aria-label="Sort">
-      <button data-s="time" title="Start time">Time</button><button data-s="edge" title="The best edge among your books first">Best edge</button><button data-s="model" title="The best value against my model first">Model edge</button>
-    </div></div>
-    <div class="grp"><span>Edge against</span><div class="seg small" id="base" role="group" aria-label="Measure every price against">
-      <button data-b="fair" title="Each price's percentage is its expected return against the market's fair price (Pinnacle with the margin taken out).">Fair</button><button data-b="model" title="Each price's percentage is its expected return if my model is right, at that book's own number.">My model</button>
-    </div></div>
+    <div class="seg small" id="show" role="group" aria-label="Which games to show">
+      <button data-f="all" title="Every game">All</button><button data-f="pos" title="Only games where one of your books beats the yardstick in this market">+EV <span id="n-pos"></span></button><button data-f="arb" title="Only games with a guaranteed return across two of your books in this market">Arbs <span id="n-arb"></span></button><button data-f="read" title="Only games where my model has a read in this market">Reads <span id="n-read"></span></button>
+    </div>
+    <div class="seg small" id="base" role="group" aria-label="Measure every price against">
+      <button data-b="fair" title="Each price's percentage is its expected return against the market's fair price (Pinnacle with the margin taken out).">vs Fair</button><button data-b="model" title="Each price's percentage is its expected return if my model is right, at that book's own number.">vs My model</button>
+    </div>
+    <label class="grp phoneonly">Sort<select id="sortsel" aria-label="Sort"><option value="time">Start time</option><option value="bestc">Best edge</option><option value="minec">Model edge</option><option value="movec">Biggest move</option><option value="splc">Money ahead of tickets</option><option value="lampc">Books disagree</option></select></label>
     <div class="pick" id="pick"><button class="pickbtn" id="pickbtn" aria-expanded="false" aria-controls="pickpanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.9 4 4.4.6-3.2 3 .8 4.4L8 11.5l-3.9 2.1.8-4.4-3.2-3 4.4-.6z" fill="currentColor"/></svg>My books: <b id="picklabel">All</b></button></div>
-    <button class="toggle" id="arbonly" aria-pressed="false">Arbs only <span id="arbn"></span></button>
+    <button class="toggle" id="colbtn" aria-expanded="false" aria-controls="colpanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3h3v10h-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Table</button>
     <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Filter teams" autocomplete="off" spellcheck="false" aria-label="Filter teams"><kbd>/</kbd></label>
     <button class="toggle keybtn" id="keybtn" aria-expanded="false" aria-controls="keypanel">Key</button>
   </section>
@@ -53,6 +50,13 @@
     <div class="presets" id="presets"></div>
     <div class="booklist" id="booklist"></div>
     <p class="muted small">Best price, edge, my model's value and arbitrage only count the books you pick. This is the same "My books" list as the classic boards, so a change here shows there too. The fair line always comes from Pinnacle.</p>
+  </div>
+  <div class="pop colpanel" id="colpanel" hidden>
+    <p class="poph">Columns</p>
+    <div class="colist" id="colist"></div>
+    <p class="poph">Rows</p>
+    <div class="seg small" id="density" role="group" aria-label="Row height"><button data-d="0">Comfortable</button><button data-d="1">Compact</button></div>
+    <p class="muted small">Click any column heading to sort by it, a book's name included. Click again to reverse it, and a third time to go back to start time. The table re-sorts itself as prices change.</p>
   </div>
   <div class="pop keypanel" id="keypanel" hidden>
     <ul class="legend">
@@ -73,12 +77,12 @@
   <div class="cards" id="cards"></div>
   <div class="board" id="board">
     <div class="headbar">
-      <div class="headrail" id="headrail" aria-hidden="true"><div class="headrow" id="headrow"></div></div>
+      <div class="headrail" id="headrail" role="group" aria-label="Sort the table by a column"><div class="headrow" id="headrow"></div></div>
       <button class="pan l" id="panl" aria-label="Earlier books" hidden>‹</button><button class="pan r" id="panr" aria-label="More books" hidden>›</button>
     </div>
     <div class="wrap" id="wrap"><table id="grid"></table></div>
   </div>
-  <p class="muted small keys">Click a game for every book, my model and a stake calculator. Keys: ↑ ↓ move between games, ← → move across books, Enter opens, Esc closes, / searches. Drag the board sideways to pan.</p>
+  <p class="muted small keys">Click a column heading to sort by it, and a game for every book, my model and a stake calculator. Keys: ↑ ↓ move between games, ← → move across books, Enter opens, Esc closes, / searches. Drag the board sideways to pan.</p>
 </main>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden role="dialog" aria-modal="false" aria-labelledby="dtitle"></aside>
