@@ -207,7 +207,7 @@ html.ux-still .live.on i{animation:none}
 
 /* The signature: one gold lamp mark, the same on every page. A diamond leads every "My model" label, a short gold tick
    sits under every page title, and selection and scrollbars take the lamp colour. Nothing here moves. */
-html.ui h1{background:linear-gradient(90deg,var(--ux-gold),color-mix(in srgb,var(--ux-gold) 0%,transparent)) 0 100%/44px 3px no-repeat;padding-bottom:9px}
+html.ui h1{background:linear-gradient(90deg,var(--ux-gold),color-mix(in srgb,var(--ux-gold) 0%,transparent)) 0 100%/44px 3px no-repeat;padding-bottom:9px;-webkit-text-fill-color:currentColor}   /* the tick replaces the sheen's background, so the text takes its own colour again */
 html.ui ::selection{background:color-mix(in srgb,var(--ux-gold) 38%,transparent);color:inherit}
 :where(html.ui) *{scrollbar-color:color-mix(in srgb,var(--ux-gold) 42%,transparent) transparent}
 html.ui :is(thead th.minec,.mine h3,tr.minerow .bk,.bt tr.minerow td:first-child,.panel tr.mine th)::before{content:"◆";display:inline-block;margin-right:6px;font-size:.62em;vertical-align:.18em;color:var(--ux-gold);text-shadow:0 0 9px color-mix(in srgb,var(--ux-gold) 70%,transparent)}

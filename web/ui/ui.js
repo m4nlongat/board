@@ -18,6 +18,7 @@
     if (cur) store('ui.sport', cur);
     const s = cur || (SP.test(store('ui.sport')) ? store('ui.sport') : null) || 'nfl';
     $('[data-t=board]', bar).href = `/${s}/`; $('.tbn-b', bar).href = `/board#${s}`;
+    $('[data-t=performance]', bar).href = `/performance/${s}`;
     $('[data-t=odds]', bar).href = `/board#${s}`; $('[data-t=props]', bar).href = `/props#${s}`;
   }
   /* ---------- More menu: closes on a click outside it and on Escape ---------- */

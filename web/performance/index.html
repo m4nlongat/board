@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__LABEL__ performance · THE.BOARD</title>
+<meta name="description" content="How my model did against finished __LABEL__ games: what it said before each game, what happened, and what the closing line said.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="stylesheet" href="/board/board.css">
+<link rel="stylesheet" href="/performance/performance.css">
+<!--ui:head-->
+</head>
+<body>
+<!--ui:nav-->
+
+<main class="pf" data-sport="__SPORT__">
+  <section class="hero">
+    <div><h1>__LABEL__ performance, <em>graded on finished games</em></h1>
+    <p>What my model said before each game, next to what happened and what the closing line said. Nothing here is simulated, and nothing is graded with hindsight.</p></div>
+    <nav class="seg" id="sports" aria-label="Sport"><a href="/performance/nfl" data-s="nfl">NFL</a><a href="/performance/ncaaf" data-s="ncaaf">NCAAF</a><a href="/performance/nhl" data-s="nhl">NHL</a><a href="/performance/mlb" data-s="mlb">MLB</a></nav>
+  </section>
+  <div id="app" aria-live="polite"><p class="empty">Grading the games…</p></div>
+</main>
+<script type="module" src="/performance/performance.js"></script>
+</body>
+</html>
