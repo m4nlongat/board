@@ -34,3 +34,25 @@ games by how far my model was from the closing line, so a large disagreement can
 
 Ranges are 90% ranges. A record whose range includes the 52.4% a standard price needs shows no edge. None of this
 promises a profit; a record is what happened, not what will.
+
+## Graded on what the site showed
+
+The record above replays my model over past games. `lib/posted.js` keeps a second record as it happens. Every half
+minute it notes the last number my model shows for each game that has not started, next to the market number at that
+moment. The note is frozen at the scheduled start, and the result is added when the game ends. The ledger lives in
+`DATA_DIR/posted_ledger.json`, so it survives deploys. The page shows it as "Graded on what the site showed", with the
+date recording began and how many games have finished. It starts empty: nothing is backfilled.
+
+- NHL: winners picked, the miss score (log loss) against the market price at the time, and the average miss on total goals.
+- Football: my side of the market spread and total at kickoff, and the average miss against the market number.
+- Hockey games that end after midnight Eastern are settled from the model's history rows.
+
+## Tried and not kept (December 2026)
+
+Both tests fit on seasons before the one scored.
+
+- Stretching my model's numbers. A stretch fitted on earlier seasons did not improve this season: NHL log loss 0.6605
+  to 0.6602 (slope 1.01), NFL spread miss 9.33 to 9.38, NCAAF 12.255 to 12.250. The numbers are already neither too
+  timid nor too bold.
+- A richer NHL total (six rating sums instead of one projection). Best case 0.012 goals a game better, and worse in
+  2024. The total stays a straight line on the expected-goals projection, about level with the league average.
