@@ -288,7 +288,7 @@
         : { c: 'edge off', k: 'Best price against fair', n: '–', t: 'No price among your books beats fair right now.', u: '' });
       // 2. Arbitrage: the best guaranteed return, and how many there are.
       const A = arbs.length ? [...arbs].sort((a, b) => b.v.arb.pct - a.v.arb.pct)[0] : null, here = arbs.filter((a) => a.k === st.market).length;
-      T.push(A ? { c: 'arb', id: 'banner', k: 'Arbitrage', badge: `${arbs.length} spot${arbs.length > 1 ? 's' : ''}${here && here < arbs.length ? `, ${here} in ${MKT[st.market]}` : ''}`, n: `+${A.v.arb.pct}%`, t: `${esc(vsShort(A.g))} ${MKT[A.k]}${A.v.arb.confirmed ? '' : ' <i class="sus">unconfirmed</i>'}`, u: A.v.sides.map((s) => `${esc(A.k === 't' ? sideName(A.g, s) : (s === 'home' ? A.g.homeAbbr : A.g.awayAbbr) || sideName(A.g, s))} ${am(A.v.best[s].odds)} ${esc(bname(A.v.best[s].book))}`).join(' + '), open: `${A.g.id}|${A.k}`, tip: arbTip(A.g, A.v) }
+      T.push(A ? { c: 'arb', k: 'Arbitrage', badge: `${arbs.length} spot${arbs.length > 1 ? 's' : ''}${here && here < arbs.length ? `, ${here} in ${MKT[st.market]}` : ''}`, n: `+${A.v.arb.pct}%`, t: `${esc(vsShort(A.g))} ${MKT[A.k]}${A.v.arb.confirmed ? '' : ' <i class="sus">unconfirmed</i>'}`, u: A.v.sides.map((s) => `${esc(A.k === 't' ? sideName(A.g, s) : (s === 'home' ? A.g.homeAbbr : A.g.awayAbbr) || sideName(A.g, s))} ${am(A.v.best[s].odds)} ${esc(bname(A.v.best[s].book))}`).join(' + '), open: `${A.g.id}|${A.k}`, tip: arbTip(A.g, A.v) }
         : { c: 'arb off', k: 'Arbitrage', n: '0', t: 'No guaranteed return among your books right now.', u: '' });
       // 3. The number that has moved most since it opened.
       const M = L[0], Mg = M && rows.find((r) => String(r.g.id) === String(M.id))?.g;
