@@ -11,8 +11,9 @@ Every number is one the model could have posted before the game. Nothing is simu
 - **NFL, NCAAF.** Team ratings are built game by game from earlier games only. Each season is scored with weights fitted
   on the seasons before it (walk-forward). Graded: winners picked, my side of the closing spread, my side of the closing
   total, each next to the closing line's own record.
-- **NHL.** The posted win chance formula (home ice plus season goal difference), rebuilt from each team's record going
-  into the game. The goalie adjustment is left out because history has no record of confirmed starters. Shootout winners
+- **NHL.** The win chance the site posts: a fit on recent expected goals, goals, shots, rest and what earlier closing
+  prices said about each team, graded walk-forward (each season with a fit on the seasons before it). Until both teams
+  have ten games, and in the first season on record, the site posts a goal-difference formula and so does the grade. Shootout winners
   come from the NHL's schedule feed and are cached in `<DATA_DIR>/nhl-shootouts.json`; the moneyline return is held back
   until every shootout has a winner, because leaving them out biases the result against underdogs. Totals and the puck
   line are graded on the current season only (the goals fit never saw it) and only against results: history has no
