@@ -1,29 +1,32 @@
-/* The live strip (web/ui/live.js). One card a game: both scores, the clock, where the ball is, the last play. */
-#lvr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:10px max(20px,env(safe-area-inset-right)) 2px max(20px,env(safe-area-inset-left));font-family:var(--font,"Geist",system-ui,sans-serif)}
+/* The live line (web/ui/live.js). One slim pill a game: the clock, both scores, where the ball is. */
+#lvr{display:flex;align-items:center;gap:6px;height:40px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent),transparent 32%),color-mix(in srgb,var(--surface) 55%,transparent);font-family:var(--font,"Geist",system-ui,sans-serif)}
 #lvr::-webkit-scrollbar{display:none}#lvr[hidden]{display:none}
-#lvr .lv{position:relative;flex:0 0 232px;scroll-snap-align:start;display:grid;grid-template-columns:1fr;gap:2px;padding:10px 12px 9px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;overflow:hidden;transition:border-color .2s,transform .2s}
-#lvr .lv::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--tc);opacity:.9}
+#lvr::before{content:"Next";flex:none;margin-right:6px;font:800 10px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+html.has-live #lvr::before{content:"Live";color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
+#lvr .lv{position:relative;flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:9px;height:28px;padding:0 12px 0 13px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+#lvr .lv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc);opacity:.9}
+#lvr .lv.in{border-color:color-mix(in srgb,var(--accent) 26%,var(--line));box-shadow:0 0 18px -8px var(--accent)}
 #lvr .lv:hover{border-color:color-mix(in srgb,var(--ux-gold) 55%,var(--line));transform:translateY(-1px)}
-#lvr .lv:focus-visible{outline:2px solid var(--ux-gold);outline-offset:2px}
-#lvr .lv-h{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-#lvr .lv-c{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:var(--ink-2,var(--muted))}
-#lvr .in .lv-c{color:var(--ink)}#lvr .in .lv-c i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-#lvr .lv-t{display:grid;grid-template-columns:auto 12px 1fr;align-items:center;gap:6px;height:25px;color:var(--ink-2,var(--muted))}
-#lvr .lv-t b{font:700 14.5px/1 var(--display);letter-spacing:.01em}
-#lvr .lv-t em{width:7px;height:7px;border-radius:50%}#lvr .lv-t.ball em{background:var(--ux-gold);box-shadow:0 0 9px 1px color-mix(in srgb,var(--ux-gold) 70%,transparent)}
-#lvr .lv-s{justify-self:end;font:700 21px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#lvr .lv:focus-visible{outline:2px solid var(--ux-gold);outline-offset:1px}
+#lvr .lv-c{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2,var(--muted))}
+#lvr .in .lv-c{color:var(--ink)}#lvr .in .lv-c i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+#lvr .lv-t{display:inline-flex;align-items:center;gap:5px;color:var(--ink-2,var(--muted))}
+#lvr .lv-t + .lv-t::before{content:"";width:1px;height:12px;margin-right:4px;background:var(--line)}
+#lvr .lv-t b{font:700 12.5px/1 var(--display);letter-spacing:.02em}
+#lvr .lv-t em{display:none;width:5px;height:5px;border-radius:50%}#lvr .lv-t.ball em{display:block;background:var(--ux-gold);box-shadow:0 0 8px 1px color-mix(in srgb,var(--ux-gold) 70%,transparent)}
+#lvr .lv-s{font:700 13.5px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}#lvr .lv-s:empty{display:none}
 #lvr .lv-t.lead,#lvr .pre .lv-t{color:var(--ink)}
-#lvr .lv-x{margin-top:4px;min-height:16px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lvr .hot .lv-x{color:var(--accent)}
-#lvr .lv-l{min-height:15px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lvr .pre .lv-x,#lvr .post .lv-c{color:var(--muted)}#lvr .post{opacity:.82}
-/* a real score change: the number rolls in, a gold light crosses the card, and the card says what happened */
-#lvr .lv-e{position:absolute;left:0;right:0;bottom:0;padding:5px 12px 6px 15px;font:700 11px/1.2 var(--display);letter-spacing:.07em;text-transform:uppercase;color:#1a1200;background:var(--ux-gold);transform:translateY(101%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#lvr .lv-x{max-width:190px;font-size:11.5px;font-weight:550;color:var(--muted);overflow:hidden;text-overflow:ellipsis}#lvr .lv-x:empty{display:none}
+#lvr .in .lv-x{color:var(--ink-2,var(--muted))}#lvr .hot .lv-x{color:var(--accent)}
+#lvr .lv-g{font:700 9px/1 var(--font);letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--muted) 75%,transparent)}
+#lvr .post{opacity:.78}
+/* a real score change: the number rolls in, a gold light crosses the pill, and the pill says what happened */
+#lvr .lv-e{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 12px;font:800 10.5px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:#1a1200;background:var(--ux-gold);overflow:hidden;text-overflow:ellipsis;transform:translateY(101%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 #lvr .ev{border-color:var(--ux-gold)}#lvr .ev .lv-e{transform:none}
 #lvr .flash::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--ux-gold) 38%,transparent) 50%,transparent 70%);transform:translateX(-100%);animation:lv-sweep .9s ease-out 1;pointer-events:none}
 #lvr .lv-s.roll{animation:lv-roll .5s cubic-bezier(.2,.8,.2,1) 1;color:var(--ux-gold)}
 @keyframes lv-sweep{to{transform:translateX(100%)}}
 @keyframes lv-roll{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:1}}
-#lvr.stale .lv-c i{background:var(--muted);box-shadow:none}
-@media (max-width:640px){#lvr{gap:8px;padding:8px 10px 0}#lvr .lv{flex-basis:204px}}
+#lvr.stale .lv-c i{background:var(--muted);box-shadow:none}#lvr.stale::before{color:var(--muted);text-shadow:none}
+@media (max-width:640px){#lvr{height:38px;padding:0 12px}#lvr .lv-x{max-width:150px}}
 @media (prefers-reduced-motion:reduce){#lvr .flash::after,#lvr .lv-s.roll{animation:none}#lvr .lv,#lvr .lv-e{transition:none}}

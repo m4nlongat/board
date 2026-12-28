@@ -184,7 +184,7 @@
   function readHash() { const h = location.hash.slice(1); if (SPORTS.some(([k]) => k === h)) st.sport = h; }
   let sportShown = '';
   function tabs() {
-    // The sport is the page's title: four big words, the one you are on lit. Redrawn only when the sport changes, so its sheen plays once.
+    // The sports are a row of tabs, the one you are on lit. Redrawn only when the sport changes, so its underline draws once.
     if (sportShown !== st.sport) { sportShown = st.sport; $('#sports').innerHTML = SPORTS.map(([k, l]) => `<a href="#${k}" class="${k === st.sport ? 'on' : ''}" ${k === st.sport ? 'aria-current="page"' : ''}><span>${l}</span></a>`).join(''); }
     $('#ptitle').textContent = `${SPORTS.find(([k]) => k === st.sport)[1]} odds`;
     for (const b of document.querySelectorAll('#markets button')) b.classList.toggle('on', b.dataset.m === st.market), b.setAttribute('aria-selected', b.dataset.m === st.market);
@@ -249,7 +249,7 @@
   // the same scale in every row: the dashed line is the fair price, anything right of it beats fair, the blue lamp is
   // the best price among your books and the gold diamond is where my model's fair price sits. Only prices at the
   // market's own number are placed; a tall stack is capped.
-  const LAMP = { lo: -8, hi: 4, step: 0.5, px: 4, max: 6, h: 28 };
+  const LAMP = { lo: -8, hi: 4, step: 0.5, px: 4, max: 5, h: 24 };
   const lampAt = (e) => Math.max(0, Math.min(1, (e - LAMP.lo) / (LAMP.hi - LAMP.lo)));
   function lamps(g, v, s, mk = st.market) {
     if (!v?.fair || v.fair[s] == null) return '<div class="q none lmq">–</div>';
@@ -295,7 +295,7 @@
       else if (R) T.push({ c: 'mdl', k: 'My model\u2019s read', badge: R.r.odd ? 'Lean, check for news' : 'Lean', n: `+${R.r.top.b.mev}%`, t: `${esc(pickSay(R.g, R.r.top.s, R.mk, R.r.top.b.line))} <i>${am(R.r.top.b.odds)}</i>`, u: `${esc(bname(R.r.top.b.book))} · ${SPOT_MK[R.mk]} · ${esc(whenText(R.g))}`, open: `${R.g.id}|${R.mk}`, tip: `${R.r.say}. ${why}` });
       else { const any = rows.some((r) => r.g.model), g0 = rows.find((r) => r.g.modelWhy)?.g; T.push({ c: 'mdl off', k: 'My model\u2019s read', n: '–', t: esc(any ? 'My model agrees with the market on every game here.' : g0?.modelWhy || 'My model has no number for these games.'), u: '' }); }
     }
-    const html = T.map((x) => { const tag = x.open ? 'button' : 'div'; return `<article class="spot ${x.c}"${x.id ? ` id="${x.id}"` : ''}${x.tip ? ` title="${esc(x.tip)}"` : ''}><${tag}${x.open ? ` type="button" data-open="${esc(x.open)}"` : ''} class="spot-in"><span class="spot-k">${x.k}${x.badge ? `<em>${esc(x.badge)}</em>` : ''}</span><b class="spot-n">${x.n}</b><span class="spot-t">${x.t}</span><span class="spot-u">${x.u}</span></${tag}></article>`; }).join('');
+    const html = T.map((x) => { const tag = x.open ? 'button' : 'div'; return `<article class="spot ${x.c}"${x.id ? ` id="${x.id}"` : ''}${x.tip ? ` title="${esc(x.tip)}"` : ''}><${tag}${x.open ? ` type="button" data-open="${esc(x.open)}"` : ''} class="spot-in"><span class="spot-k">${x.k}${x.badge ? `<em>${esc(x.badge)}</em>` : ''}</span><b class="spot-n">${x.n}</b><span class="spot-l"><span class="spot-t">${x.t}</span>${x.u ? `<span class="spot-u">${x.u}</span>` : ''}</span></${tag}></article>`; }).join('');
     if (html !== spotShown) { spotShown = html; $('#spots').innerHTML = html; }
   }
   $('#spots').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (!b) return; const [id, mk] = b.dataset.open.split('|'); openGame(id, mk); });

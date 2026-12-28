@@ -1,5 +1,5 @@
-/* The live strip under the top bar: every game that is on, in any sport, on one stream (/api/live/stream).
-   Nothing here runs on a clock of its own. A card changes only when the server sends a changed row, and a score
+/* The live line under the top bar: every game that is on, in any sport, on one stream (/api/live/stream), one slim
+   pill each. Nothing here runs on a clock of its own. A pill changes only when the server sends a changed row, and a score
    lights up only when the score really changed. */
 (() => {
   const root = document.documentElement, bar = document.getElementById('tbn');
@@ -19,7 +19,9 @@
     let el = cards.get(r.key); const old = el?._r;
     if (!el) { el = document.createElement('a'); el.className = 'lv'; el.href = `/${r.sport}/`; cards.set(r.key, el); }
     el.className = `lv ${r.state}${r.hot ? ' hot' : ''}`; el.setAttribute('aria-label', label(r)); el.style.setProperty('--tc', r.home.color || 'var(--line)');
-    el.innerHTML = `<div class="lv-h"><span>${SPORT[r.sport] || ''}</span><span class="lv-c">${top(r)}</span></div>${team(r, 'away')}${team(r, 'home')}<div class="lv-x">${esc(line(r))}</div><div class="lv-l" title="${esc(r.last || '')}">${esc(r.last || '')}</div><div class="lv-e" aria-live="polite"></div>`;
+    // One slim pill a game: the clock, both scores, where the ball is. The last play is the pill's tooltip.
+    el.title = r.last || '';
+    el.innerHTML = `<span class="lv-c">${top(r)}</span>${team(r, 'away')}${team(r, 'home')}<span class="lv-x">${esc(line(r))}</span><span class="lv-g">${SPORT[r.sport] || ''}</span><div class="lv-e" aria-live="polite"></div>`;
     el._r = r;
     // A score that changed since the last paint rolls in; the card says what happened for as long as the server keeps the event.
     if (fresh && old && r.state !== 'pre') for (const sd of ['home', 'away']) if (Number(r[sd].score) !== Number(old[sd].score)) el.querySelector(`[data-sd="${sd}"] .lv-s`).classList.add('roll');

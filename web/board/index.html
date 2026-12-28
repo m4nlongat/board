@@ -12,23 +12,17 @@
 <body>
 <!--ui:nav-->
 
-<div class="tape" id="tape" hidden aria-label="Biggest moves since open"></div>
-
 <header class="hero">
-  <div class="hero-a">
-    <p class="eyebrow" id="eyebrow"><i class="pulse" aria-hidden="true"></i><b>Odds board</b><span id="status" aria-live="polite">Loading prices…</span></p>
-    <div class="feeds" id="feeds" aria-live="polite"></div>
-  </div>
-  <div class="hero-b">
-    <h1 class="sr" id="ptitle">Odds</h1>
-    <nav class="sports" id="sports" aria-label="Sport"></nav>
-    <dl class="stats" aria-label="On the board now">
-      <div><dd id="s-games" data-roll>–</dd><dt>games</dt></div>
-      <div><dd id="s-books" data-roll>–</dd><dt>books</dt></div>
-      <div><dd id="s-prices" data-roll>–</dd><dt>prices</dt></div>
-      <div title="The typical book's margin in this market: the median across the games on the board."><dd id="s-hold" data-roll>–</dd><dt>typical hold</dt></div>
-    </dl>
-  </div>
+  <h1 class="sr" id="ptitle">Odds</h1>
+  <nav class="sports" id="sports" aria-label="Sport"></nav>
+  <dl class="stats" aria-label="On the board now">
+    <div><dd id="s-games" data-roll>–</dd><dt>games</dt></div>
+    <div><dd id="s-books" data-roll>–</dd><dt>books</dt></div>
+    <div><dd id="s-prices" data-roll>–</dd><dt>prices</dt></div>
+    <div title="The typical book's margin in this market: the median across the games on the board."><dd id="s-hold" data-roll>–</dd><dt>typical hold</dt></div>
+  </dl>
+  <p class="eyebrow" id="eyebrow"><i class="pulse" aria-hidden="true"></i><span id="status" aria-live="polite">Loading prices…</span></p>
+  <div class="feeds" id="feeds" aria-live="polite"></div>
 </header>
 
 <section class="spots" id="spots" aria-label="What stands out right now"></section>
@@ -78,6 +72,7 @@
     </div>
     <div class="wrap" id="wrap"><table id="grid"></table></div>
   </div>
+  <div class="tape" id="tape" hidden aria-label="Biggest moves since open"></div>
   <p class="muted small keys">Click a game for every book, my model and a stake calculator. Keys: ↑ ↓ move between games, ← → move across books, Enter opens, Esc closes, / searches. Drag the board sideways to pan.</p>
 </main>
 <div class="scrim" id="scrim" hidden></div>
