@@ -49,16 +49,23 @@ function props(p) {
     <p class="note">A lean is how much more often one side came in than a fair price allows. It only counts when it is three standard errors wide, points the same way in both halves of the season, and paid at the best price.</p></section>
     ${calib(p.calibration, 'Props: when my fair price says a chance, does it happen that often?', (c) => `${Math.round(100 * c.from)}%+`)}`;
 }
+function posted(p) {
+  if (!p) return '';
+  const day = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const lead = !p.recorded ? 'Nothing is on record yet. The site notes the last number my model shows before each game starts, then grades it when the game ends.'
+    : `Recording began ${day(p.since)}. ${n0(p.recorded)} ${p.recorded === 1 ? 'game' : 'games'} noted, ${n0(p.settled)} finished${p.waiting ? `, ${n0(p.waiting)} still to finish` : ''}.${p.settled && p.settled < 50 ? ' Too few to read anything into yet.' : ''}`;
+  return `<section class="card sec live" id="live"><h2>Graded on what the site showed</h2><p class="lead">${esc(lead)}</p>${p.lines.length ? `<div class="scroll"><table class="rt"><tbody>${p.lines.map((l) => `<tr><td><b>${esc(l.label)}</b></td><td class="num mine">${esc(l.value)}</td><td>${esc(l.note)}</td></tr>`).join('')}</tbody></table></div>` : ''}<p class="note">The record above replays my model over past games. This one is kept as it happens: the number on the site when the game started, against the market number at that moment.</p></section>`;
+}
 function draw() {
   if (!D) return;
-  if (D.status !== 'OK') { app.innerHTML = `<section class="card sec"><p class="lead">${esc(D.why)}</p></section>${props(D.props)}`; return; }
+  if (D.status !== 'OK') { app.innerHTML = `<section class="card sec"><p class="lead">${esc(D.why)}</p></section>${posted(D.posted)}${props(D.props)}`; return; }
   const V = D.views[scope] || D.views.season, dials = V.markets.filter((m) => m.dial), win = V.markets.find((m) => m.calib);
   app.innerHTML = `<div class="bar"><div class="seg" role="tablist" aria-label="Games covered"><button role="tab" data-v="season" class="${scope === 'season' ? 'on' : ''}" aria-selected="${scope === 'season'}">This season</button>${D.views.all ? `<button role="tab" data-v="all" class="${scope === 'all' ? 'on' : ''}" aria-selected="${scope === 'all'}">Every tested season, ${D.seasons[0]} to ${D.seasons[1]}</button>` : ''}</div><span class="meta">${n0(V.games)} finished games · ${esc(V.from)} to ${esc(V.to)}</span><a class="jump" href="#props">Player props</a></div>
     <section class="card sec verdict"><h2>The short answer</h2><p class="lead">${esc(V.headline)}</p></section>
     <div class="grid">${V.markets.map(card).join('')}</div>
     ${dials.length ? `<section class="card sec sauce"><h2><i class="dm"></i>Secret sauce: the trust dial</h2><p class="lead">One number for how much to believe my model when it disagrees with the closing line.</p><div class="dials">${dials.map((m) => `<div>${dial(m)}${zone(m)}</div>`).join('')}</div></section>` : ''}
     ${win ? calib(win.calib, 'When my model gives its favourite a chance, does it win that often?', (c) => c.label) : ''}
-    ${trend(V.trend)}${recent(V.recent)}${props(D.props)}
+    ${trend(V.trend)}${recent(V.recent)}${posted(D.posted)}${props(D.props)}
     <section class="card sec"><details><summary>How this was graded</summary><ul>${D.how.map((h) => `<li>${esc(h)}</li>`).join('')}<li>Ranges are 90% ranges: what luck alone could do to a record this size.</li><li>None of this promises a profit. A record is what happened, not what will.</li></ul></details></section>`;
 }
 app.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== scope) { scope = b.dataset.v; draw(); } });
