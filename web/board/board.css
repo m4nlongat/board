@@ -145,6 +145,7 @@ button.spot-in:focus-visible{outline:2px solid var(--ux-gold);outline-offset:2px
 .chip.model{background:var(--gold);color:#1A1403}
 .chip.mine{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 .live{display:inline-flex;align-items:center;gap:5px;font:800 10px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lsc{display:block;margin-top:4px;font:700 13.5px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.01em}.lsc:empty{display:none}.card header .lsc,.dhead .lsc{display:inline;margin:0 0 0 7px}
 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 .mv{font:650 12px var(--mono)}
