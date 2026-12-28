@@ -9,12 +9,15 @@ import { createUi } from '../lib/ui.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ui = createUi({ root });
 
-test('the bar lists every page and lights exactly the one you are on', () => {
+test('the bar carries three pages, keeps the rest under More, and lights exactly one place', () => {
   for (const page of ['board', 'odds', 'edges', 'mybooks', 'props']) {
-    const h = ui.nav(page);
-    for (const href of ['/board', '/edges', '/mybooks', '/props']) assert.ok(h.includes(`href="${href}"`), `${page} links ${href}`);
-    assert.equal(h.match(/aria-current="page"/g).length, 1);
-    assert.match(h, new RegExp(`data-t="${page}" aria-current="page"><i class="tbn-m"`));
+    const h = ui.nav(page), tabs = h.slice(h.indexOf('<nav'), h.indexOf('<details')), menu = h.slice(h.indexOf('<details'), h.indexOf('</details>'));
+    assert.deepEqual([...tabs.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['odds', 'edges', 'props']);
+    assert.deepEqual([...menu.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['board', 'mybooks']);
+    for (const href of ['/board', '/edges', '/mybooks', '/props', '/nfl/']) assert.ok(h.includes(`href="${href}"`), `${page} links ${href}`);
+    assert.equal(h.match(/aria-current="page"/g).length, 1); assert.equal(h.match(/class="tbn-m"/g).length, 1);
+    if (['odds', 'edges', 'props'].includes(page)) assert.match(h, new RegExp(`data-t="${page}" aria-current="page"><i class="tbn-m"`));
+    else { assert.match(menu, new RegExp(`data-t="${page}" aria-current="page"`)); assert.match(menu, /<details class="tbn-more" data-on><summary><i class="tbn-m"/); }
   }
   assert.equal(ui.nav('account').match(/aria-current/g), null);   // a page outside the five lights none
 });
