@@ -12,46 +12,73 @@
 <body>
 <!--ui:nav-->
 
-<section class="phead">
-  <h1 id="ptitle">Odds</h1>
-  <nav class="seg" id="sports" aria-label="Sport"></nav>
-  <div class="feeds" id="feeds" aria-live="polite"></div>
-</section>
 <div class="tape" id="tape" hidden aria-label="Biggest moves since open"></div>
-<section class="bar">
-  <div class="seg small" id="markets" role="tablist" aria-label="Market">
-    <button data-m="s" role="tab">Spread</button><button data-m="t" role="tab">Total</button><button data-m="ml" role="tab">Moneyline</button>
+
+<header class="hero">
+  <div class="hero-a">
+    <p class="eyebrow" id="eyebrow"><i class="pulse" aria-hidden="true"></i><b>Odds board</b><span id="status" aria-live="polite">Loading prices…</span></p>
+    <div class="feeds" id="feeds" aria-live="polite"></div>
   </div>
-  <div class="seg small" id="sort" aria-label="Sort">
-    <button data-s="time">Start time</button><button data-s="edge">Best edge</button><button data-s="model">My model edge</button>
+  <div class="hero-b">
+    <h1 class="sr" id="ptitle">Odds</h1>
+    <nav class="sports" id="sports" aria-label="Sport"></nav>
+    <dl class="stats" aria-label="On the board now">
+      <div><dd id="s-games" data-roll>–</dd><dt>games</dt></div>
+      <div><dd id="s-books" data-roll>–</dd><dt>books</dt></div>
+      <div><dd id="s-prices" data-roll>–</dd><dt>prices</dt></div>
+      <div title="The typical book's margin in this market: the median across the games on the board."><dd id="s-hold" data-roll>–</dd><dt>typical hold</dt></div>
+    </dl>
   </div>
-  <div class="basew"><span>Measure against</span><div class="seg small" id="base" role="group" aria-label="Measure every price against">
-    <button data-b="fair" title="Each price's percentage is its expected return against the market's fair price (Pinnacle with the margin taken out).">Market fair</button><button data-b="model" title="Each price's percentage is its expected return if my model is right, at that book's own number.">My model</button>
-  </div></div>
-  <div class="pick" id="pick">
-    <button class="pickbtn" id="pickbtn" aria-expanded="false" aria-controls="pickpanel">My books: <b id="picklabel">All</b></button>
-    <div class="pickpanel" id="pickpanel" hidden>
-      <div class="presets" id="presets"></div>
-      <div class="booklist" id="booklist"></div>
-      <p class="muted small">Best price, edge, my model's value and arbitrage only count the books you pick. This is the same "My books" list as the classic boards, so a change here shows there too. The fair line always comes from Pinnacle.</p>
+</header>
+
+<section class="spots" id="spots" aria-label="What stands out right now"></section>
+
+<div class="dock" id="dock">
+  <section class="bar" aria-label="Board controls">
+    <div class="seg small" id="markets" role="tablist" aria-label="Market">
+      <button data-m="s" role="tab">Spread</button><button data-m="t" role="tab">Total</button><button data-m="ml" role="tab">Moneyline</button>
     </div>
+    <div class="grp"><span>Sort</span><div class="seg small" id="sort" aria-label="Sort">
+      <button data-s="time" title="Start time">Time</button><button data-s="edge" title="The best edge among your books first">Best edge</button><button data-s="model" title="The best value against my model first">Model edge</button>
+    </div></div>
+    <div class="grp"><span>Edge against</span><div class="seg small" id="base" role="group" aria-label="Measure every price against">
+      <button data-b="fair" title="Each price's percentage is its expected return against the market's fair price (Pinnacle with the margin taken out).">Fair</button><button data-b="model" title="Each price's percentage is its expected return if my model is right, at that book's own number.">My model</button>
+    </div></div>
+    <div class="pick" id="pick"><button class="pickbtn" id="pickbtn" aria-expanded="false" aria-controls="pickpanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.9 4 4.4.6-3.2 3 .8 4.4L8 11.5l-3.9 2.1.8-4.4-3.2-3 4.4-.6z" fill="currentColor"/></svg>My books: <b id="picklabel">All</b></button></div>
+    <button class="toggle" id="arbonly" aria-pressed="false">Arbs only <span id="arbn"></span></button>
+    <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Filter teams" autocomplete="off" spellcheck="false" aria-label="Filter teams"><kbd>/</kbd></label>
+    <button class="toggle keybtn" id="keybtn" aria-expanded="false" aria-controls="keypanel">Key</button>
+  </section>
+  <div class="pop pickpanel" id="pickpanel" hidden>
+    <div class="presets" id="presets"></div>
+    <div class="booklist" id="booklist"></div>
+    <p class="muted small">Best price, edge, my model's value and arbitrage only count the books you pick. This is the same "My books" list as the classic boards, so a change here shows there too. The fair line always comes from Pinnacle.</p>
   </div>
-  <button class="toggle" id="arbonly" aria-pressed="false">Arbs only <span id="arbn"></span></button>
-  <label class="search"><input id="q" type="search" placeholder="Filter teams" autocomplete="off" spellcheck="false"></label>
-</section>
+  <div class="pop keypanel" id="keypanel" hidden>
+    <ul class="legend">
+      <li><b class="chip best">-105</b>Best price among your books</li>
+      <li><b class="chip pos">+2.1%</b>Edge against the fair price</li>
+      <li><b class="chip arb">ARB</b>Guaranteed return across two books</li>
+      <li><b class="chip model">+6.5%</b>Value against my model</li>
+      <li><b class="chip mine">-3.5</b>My model's own number, not a book you can bet</li>
+      <li><b class="mv up">▲</b>Moved toward this side since open</li>
+      <li><span class="lampkey" aria-hidden="true"><i></i><i></i><i class="f"></i><i class="g"></i><i class="b"></i></span>Market: every lamp is one of your books, placed by its return against fair. Right of the line beats fair, the blue lamp is the best price, the gold diamond is my model's fair price.</li>
+      <li><i class="dot aging"></i>Aging price<i class="dot unverified"></i>Unconfirmed price. No dot means current.</li>
+    </ul>
+    <p class="muted small">Fair = Pinnacle no-vig, else the median no-vig across books at the same number.</p>
+  </div>
+</div>
 
 <main>
-  <div class="legend">
-    <span><i class="dot fresh"></i>Current</span><span><i class="dot aging"></i>Aging</span><span><i class="dot unverified"></i>Unconfirmed</span>
-    <span><b class="chip best">-105</b>Best price</span><span><b class="chip pos">+2.1%</b>Edge vs fair</span>
-    <span><b class="chip arb">ARB</b>Guaranteed return</span><span><b class="chip model">+6.5%</b>Value vs my model</span><span><b class="chip mine">-3.5</b>My model's own number, not a book you can bet</span><span><b class="mv up">▲</b>Moved toward since open</span>
-    <span class="muted">Fair = Pinnacle no-vig, else the median no-vig across books at the same number.</span>
-  </div>
-  <button class="banner" id="banner" hidden></button>
   <div class="cards" id="cards"></div>
-  <div class="wrap" id="wrap"><table id="grid" aria-describedby="status"></table></div>
-  <p class="status" id="status">Loading prices…</p>
-  <p class="muted small keys">Click a game for every book, my model and a stake calculator. Keys: ↑ ↓ move, Enter opens, Esc closes, / searches.</p>
+  <div class="board" id="board">
+    <div class="headbar">
+      <div class="headrail" id="headrail" aria-hidden="true"><div class="headrow" id="headrow"></div></div>
+      <button class="pan l" id="panl" aria-label="Earlier books" hidden>‹</button><button class="pan r" id="panr" aria-label="More books" hidden>›</button>
+    </div>
+    <div class="wrap" id="wrap"><table id="grid"></table></div>
+  </div>
+  <p class="muted small keys">Click a game for every book, my model and a stake calculator. Keys: ↑ ↓ move between games, ← → move across books, Enter opens, Esc closes, / searches. Drag the board sideways to pan.</p>
 </main>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden role="dialog" aria-modal="false" aria-labelledby="dtitle"></aside>
