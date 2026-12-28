@@ -141,7 +141,7 @@
     const d = st.data; if (!d) return;
     const mine = mineSet(), names = d.names || {};
     const have = new Set(d.books), missing = [...mine].filter((b) => !have.has(b));
-    $('#silent').innerHTML = missing.length ? `No prices from ${missing.map((b) => esc(names[b] || NV_NAME[b] || b)).join(', ')} for ${d.sport.toUpperCase()} right now. ${missing.some((b) => ['stn', 'boom', 'wynn', 'sp', 'wg', 'circa'].includes(b)) ? 'Nevada-only books arrive through the 4codds bridge; when it is not connected they are missing here.' : ''}` : '';
+    $('#silent').innerHTML = missing.length ? `No prices from ${missing.map((b) => esc(names[b] || NV_NAME[b] || b)).join(', ')} for ${d.sport.toUpperCase()} right now. ${missing.some((b) => ['stn', 'boom', 'wynn', 'sp', 'wg', 'circa'].includes(b)) ? 'No price feed carries Station or Boomer\'s, so they stay empty unless the optional browser bridge is running.' : ''}` : '';
     $('#games').innerHTML = d.games.length ? d.games.map((g) => gameHTML(g, mine, names)).join('') : '<p class="empty">No pregame spreads are posted yet for this sport.</p>';
     $('#note').innerHTML = `Basis: <b>${st.basis === 'model' ? 'my model' : 'market'}</b>. ` + (st.basis === 'market'
       ? 'Fair price is the sharp book\'s (Pinnacle, else Circa) two-way price at its own number with the margin removed, then spread across the other numbers with the favorite\'s margin history.'

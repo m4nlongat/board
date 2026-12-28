@@ -55,6 +55,18 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
 #tbn nav a{position:relative;display:inline-flex;align-items:center;padding:0 14px;text-decoration:none;color:var(--muted,var(--ink-2));font-size:14px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:color .15s;-webkit-tap-highlight-color:transparent}
 #tbn nav a:hover{color:var(--ink)}#tbn nav a[aria-current]{color:var(--ink)}
 /* the lamp over the tab you are on: a bright filament at the top edge and the light it throws */
+#tbn .tbn-more{position:relative;display:flex}
+#tbn .tbn-more summary{position:relative;display:inline-flex;align-items:center;padding:0 14px;color:var(--muted,var(--ink-2));font-size:14px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;list-style:none;user-select:none;transition:color .15s;-webkit-tap-highlight-color:transparent}
+#tbn .tbn-more summary::-webkit-details-marker{display:none}
+#tbn .tbn-more summary::after{content:"";margin:3px 0 0 7px;border:4px solid transparent;border-top-color:currentColor;border-bottom-width:0;transition:transform .2s}
+#tbn .tbn-more[open] summary::after{transform:rotate(180deg)}
+#tbn .tbn-more summary:hover,#tbn .tbn-more[open] summary,#tbn .tbn-more[data-on] summary{color:var(--ink)}
+#tbn .tbn-more summary:focus-visible{outline:2px solid var(--ux-gold);outline-offset:-3px;border-radius:9px}
+#tbn .tbn-more div{position:absolute;top:calc(100% + 6px);right:0;z-index:5;display:grid;gap:2px;min-width:190px;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--bg);box-shadow:0 22px 44px -20px rgb(0 0 0/.8)}
+#tbn .tbn-more div a{display:flex;height:40px;padding:0 12px;border-radius:9px;font-size:14px;color:var(--ink)}
+#tbn .tbn-more div a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#tbn .tbn-more div a[aria-current]{color:var(--ux-gold)}
+#tbn:has(.tbn-more[open]){z-index:60}
 #tbn .tbn-m{position:absolute;inset:0;pointer-events:none;view-transition-name:tbn-lamp;z-index:-1}
 #tbn .tbn-m::before{content:"";position:absolute;left:50%;top:-1px;width:34px;height:3px;margin-left:-17px;border-radius:0 0 4px 4px;background:var(--ux-gold);box-shadow:0 0 14px 1px color-mix(in srgb,var(--ux-gold) 75%,transparent)}
 #tbn .tbn-m::after{content:"";position:absolute;inset:0 2px;background:linear-gradient(180deg,color-mix(in srgb,var(--ux-gold) 30%,transparent),transparent 92%);clip-path:polygon(32% 0,68% 0,100% 100%,0 100%)}
@@ -71,7 +83,7 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
 @media (max-width:640px){
   #tbn{gap:2px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));height:52px}
   #tbn .tbn-b span{display:none}#tbn .tbn-b{margin-right:4px}
-  #tbn nav{flex:1;justify-content:space-between}#tbn nav a{padding:0 7px;font-size:13px;letter-spacing:-.015em}
+  #tbn nav{flex:1;justify-content:space-between}#tbn nav a,#tbn .tbn-more summary{padding:0 9px;font-size:13.5px;letter-spacing:-.015em}
   #tbn .tbn-r{gap:2px}#tbn .tbn-r a,#tbn #uiFx{display:none}#tbn .tbn-r button{width:34px;height:44px;border:0}
 }
 
