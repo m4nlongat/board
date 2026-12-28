@@ -16,9 +16,9 @@ html.has-live #lvr::before{content:"Live";color:var(--accent);text-shadow:0 0 14
 #lvr .lv-t em{display:none;width:5px;height:5px;border-radius:50%}#lvr .lv-t.ball em{display:block;background:var(--ux-gold);box-shadow:0 0 8px 1px color-mix(in srgb,var(--ux-gold) 70%,transparent)}
 #lvr .lv-s{font:700 13.5px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}#lvr .lv-s:empty{display:none}
 #lvr .lv-t.lead,#lvr .pre .lv-t{color:var(--ink)}
-#lvr .lv-x{max-width:190px;font-size:11.5px;font-weight:550;color:var(--muted);overflow:hidden;text-overflow:ellipsis}#lvr .lv-x:empty{display:none}
+#lvr .lv-x{max-width:190px;font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis}#lvr .lv-x:empty{display:none}
 #lvr .in .lv-x{color:var(--ink-2,var(--muted))}#lvr .hot .lv-x{color:var(--accent)}
-#lvr .lv-g{font:700 9px/1 var(--font);letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--muted) 75%,transparent)}
+#lvr .lv-g{font:700 10px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--muted) 75%,transparent)}
 #lvr .post{opacity:.78}
 /* a real score change: the number rolls in, a gold light crosses the pill, and the pill says what happened */
 #lvr .lv-e{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 12px;font:800 10.5px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:#1a1200;background:var(--ux-gold);overflow:hidden;text-overflow:ellipsis;transform:translateY(101%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}

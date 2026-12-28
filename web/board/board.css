@@ -55,6 +55,8 @@ header.hero{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:
 .feed{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:99px;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap}
 .feed b{color:var(--ink);font-weight:600}
 .feed em{font-style:normal}
+/* type: nothing on the page is set under 10px, and wherever numbers stack or tick they use the even-width digits */
+.feed em,.spot-t,.spot-u,.hold,.read>span,.tape,.stats dt{font-family:var(--mono)}
 /* on a laptop the feeds fold into one pill of lights, so the header stays one row; each light names its feed on hover */
 @media (min-width:761px) and (max-width:1599px){
   .feeds{flex-wrap:nowrap;align-items:center;gap:9px;height:22px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent)}
@@ -83,7 +85,7 @@ button.spot-in:focus-visible{outline:2px solid var(--ux-gold);outline-offset:-2p
 .spot.move .spot-n{color:var(--ink)}
 .spot.move .spot-n small{font-size:.55em;color:var(--good);vertical-align:.25em;margin-right:5px}
 .spot-n small{font:inherit}
-.spot-k{grid-area:1/2;display:flex;align-items:center;gap:7px;font:650 9.5px/1.2 var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden}
+.spot-k{grid-area:1/2;display:flex;align-items:center;gap:7px;font:650 10px/1.2 var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden}
 .spot-k em{font-style:normal;letter-spacing:0;text-transform:none;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
 .spot.say .spot-k em{display:none}
 .spot-l{grid-area:2/2;display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
@@ -91,7 +93,7 @@ button.spot-in:focus-visible{outline:2px solid var(--ux-gold);outline-offset:-2p
 .spot-t i{font:700 12.5px var(--mono);font-style:normal;color:var(--best);margin-left:2px}
 .spot.mdl .spot-t i{color:var(--gold)}
 .spot-u{flex:1 1 0;min-width:0;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.spot.say .spot-t,.spot.off .spot-t{font-weight:550;color:var(--ink-2)}
+.spot.say .spot-t,.spot.off .spot-t{font-weight:500;color:var(--ink-2)}
 .spot.off .spot-n{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 .spot.sk .spot-in>*{color:transparent;border-radius:6px;background:var(--fill);animation:sk 1.4s ease-in-out infinite alternate;justify-self:start}
 .spot.sk::before{display:none}
@@ -163,7 +165,7 @@ button.spot-in:focus-visible{outline:2px solid var(--ux-gold);outline-offset:-2p
 .mv.flat,.mv.none{color:var(--muted)}
 .ev.neg{color:var(--muted)!important;font-weight:500!important}
 .ev.mev{color:var(--gold)}
-.tag{font:650 9.5px var(--font);text-transform:uppercase;letter-spacing:.04em;padding:1px 5px;border-radius:4px;background:var(--best-bg);color:var(--best)}
+.tag{font:650 10px var(--font);text-transform:uppercase;letter-spacing:.04em;padding:1px 5px;border-radius:4px;background:var(--best-bg);color:var(--best)}
 .tag.mtag{background:var(--gold);color:#1A1403}
 
 /* ---------- the board ---------- */
@@ -175,7 +177,7 @@ main{padding:12px var(--pad) 40px}
 .headrow{display:flex;width:max-content;min-width:100%}
 .hc{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:36px;padding:4px 8px;text-align:center;font:650 11.5px/1.2 var(--font);letter-spacing:.02em;color:var(--muted);white-space:nowrap;position:relative;transition:color .12s}
 .hc.fill{flex:1 0 0;padding:0}
-.hc .sub{display:block;font:500 9.5px var(--font);letter-spacing:0;margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+.hc .sub{display:block;font:500 10px var(--font);letter-spacing:0;margin-top:1px;overflow:hidden;text-overflow:ellipsis}
 .hc.game{position:sticky;left:0;z-index:2;align-items:flex-start;padding-left:16px;background:var(--raise);border-right:1px solid var(--line);border-radius:15px 0 0 0;font:800 10.5px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .hc.splc{border-right:1px solid var(--line)}
 .hc.minec{color:var(--gold)}
@@ -211,7 +213,7 @@ td.splc{border-right:1px solid var(--line)}
 
 .g{display:grid;grid-template-columns:86px minmax(0,1fr);grid-template-rows:var(--rh) var(--rh);column-gap:10px;align-items:center;padding:0 12px 0 16px}
 .gt{grid-row:1/3;display:grid;gap:3px;align-content:center;justify-items:start;font-size:11px;line-height:1.15;color:var(--muted);min-width:0}
-.gt .when{font-weight:600;font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.gt .when{font-family:var(--mono);font-weight:600;font-size:11.5px;color:var(--ink-2);white-space:nowrap}
 .tm{display:flex;align-items:center;gap:8px;min-width:0}
 .ab{flex:none;min-width:40px;padding:3px 4px 2px;border-radius:6px;background:var(--fill);border:1px solid var(--line);font:800 10.5px/1 var(--display);letter-spacing:.03em;text-align:center;color:var(--ink)}
 .t{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -228,7 +230,7 @@ td.splc{border-right:1px solid var(--line)}
 .q.best.pos{box-shadow:inset 0 0 0 1.5px var(--best)}
 .q .ev{font-size:10.5px;color:var(--good);font-weight:650}
 td.bkc .q,.bchip .q{flex-wrap:wrap;align-content:center;gap:0 5px}
-td.bkc .q>.ev,.bchip .q>.ev{flex-basis:100%;text-align:center;font-size:9.5px;line-height:1}
+td.bkc .q>.ev,.bchip .q>.ev{flex-basis:100%;text-align:center;font-size:10px;line-height:1}
 .q .ev.mev{color:var(--gold)}
 .q .dot{position:absolute;top:3px;right:4px;width:5px;height:5px;box-shadow:none}
 .q.off .ln{color:var(--warn)}
@@ -238,9 +240,9 @@ td.bkc .q>.ev,.bchip .q>.ev{flex-basis:100%;text-align:center;font-size:9.5px;li
 .q.fairq .od{font-weight:650}
 .q.bestq,.q.mvq{flex-direction:column;gap:0;line-height:1.08}
 .q.bestq>span{display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.q.bestq small{display:block;font:600 9.5px/1.1 var(--font);color:var(--muted);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+.q.bestq small{display:block;font:600 10px/1.1 var(--font);color:var(--muted);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
 .q.bestq .ev.mev{font-size:10.5px;font-weight:600}
-.q.mvq small,.cmv small{font:500 9.5px/1.1 var(--mono);color:var(--muted)}
+.q.mvq small,.cmv small{font:500 10px/1.1 var(--mono);color:var(--muted)}
 td.arbcell .bestod{color:var(--good)!important}
 .q.mbest,.q.mbest.best{box-shadow:inset 0 0 0 1.5px var(--gold)}
 .q.mineq .od{color:var(--gold);font-weight:650}
@@ -270,7 +272,7 @@ td.arbcell .bestod{color:var(--good)!important}
 .read{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:0 14px 8px;padding:3px 9px 3px 4px;border-radius:99px;background:var(--raise);border:1px solid var(--line);font:500 11.5px/1.35 var(--font);color:var(--muted);cursor:pointer;max-width:calc(100% - 28px)}
 .read:hover{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
 .read:focus-visible{outline:2px solid var(--best);outline-offset:2px}
-.read .rtag{font:800 9px var(--display);letter-spacing:.08em;text-transform:uppercase;font-style:normal;padding:3px 8px 2px;border-radius:99px;background:color-mix(in srgb,var(--muted) 22%,transparent);color:var(--ink)}
+.read .rtag{font:800 10px var(--display);letter-spacing:.08em;text-transform:uppercase;font-style:normal;padding:3px 8px 2px;border-radius:99px;background:color-mix(in srgb,var(--muted) 22%,transparent);color:var(--ink)}
 .read.strong{background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 45%,transparent);color:var(--ink)}
 .read.strong .rtag{background:var(--gold);color:#1A1403}
 .read.lean{border-color:color-mix(in srgb,var(--gold) 30%,transparent);color:var(--ink)}
@@ -415,9 +417,9 @@ tr.readrow .read[aria-expanded="true"]>span{white-space:normal}
   .dhead{padding:16px 14px 12px}.dbar{padding:0 14px 12px}.dbody{padding:14px 14px 24px}
   .dhead .full{padding:0 10px}
   .trk{display:none}
-  .dtab{font-size:12px}.dtab td,.dtab th{padding:6px 4px}.dtab th{font-size:9px;letter-spacing:.03em}
+  .dtab{font-size:12px}.dtab td,.dtab th{padding:6px 4px}.dtab th{font-size:10px;letter-spacing:.02em}
   .dtab td:first-child{flex-wrap:wrap;white-space:normal;gap:3px 6px}
-  .dtab .tag{font-size:8.5px}
+  .dtab .tag{font-size:10px;padding:0 4px}
   .tixp{min-width:96px}
 }
 @media (max-width:640px){:root{--nav-h:52px}}
