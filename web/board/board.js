@@ -236,7 +236,9 @@
     // A price that beats the yardstick is tinted, deeper the more it beats it. A current price carries no dot; an aging or unconfirmed one does.
     return `<div class="q${isBest ? ' best' : ''}${isMBest ? ' mbest' : ''}${pos ? (vsM ? ' pos mpos' : ' pos') : ''}${q.suspect ? ' sus' : ''}${off ? ' off' : ''}"${pos ? ` style="--h:${Math.min(30, Math.round(8 + e * 6))}%"` : ''}${key ? ` data-px="${esc(key)}" data-v="${q.line ?? ''}|${q.odds}"` : ''} title="${esc(tip)}">${lab ? `<span class="ln">${esc(lab)}</span>` : ''}<span class="od">${am(q.odds)}</span>${q.suspect || wild ? '<span class="ev sus">?</span>' : e > 0 ? `<span class="ev${vsM ? ' mev' : ''}">+${e}%</span>` : ''}${fresh !== 'fresh' ? `<i class="dot ${fresh}"></i>` : ''}</div>`;
   }
-  const when = (g) => (g.state === 'in' ? '<span class="live">LIVE</span>' : esc(new Date(g.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })));
+  // A live game shows its clock and score from the live strip's stream (window.tbLive); until that arrives it says LIVE.
+  const liveParts = (id) => { const r = window.tbLive?.get(st.sport, id); return r && r.state === 'in' ? [r.clock || 'LIVE', `${r.away.score}\u2013${r.home.score}`, `${r.away.abbr} ${r.away.score}, ${r.home.abbr} ${r.home.score}`] : ['LIVE', '', '']; };
+  const when = (g) => (g.state === 'in' ? ((p) => `<span class="live" data-lv="${esc(g.id)}">${esc(p[0])}</span><b class="lsc" data-ls="${esc(g.id)}" title="${esc(p[2])}">${esc(p[1])}</b>`)(liveParts(g.id)) : esc(new Date(g.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })));
   // Measured against my model the Best column is the price that beats it by most, at whatever number that book hangs.
   const bestHtml = (v, s, g = null) => {
     if (st.base === 'model') { const mb = v.mbest?.[s]; if (!v.model) return `<small>${g?.model?.frozen ? 'pregame number, not measured live' : 'no number from my model'}</small>`; if (v.model.far) return '<small>my model is far off</small>'; return mb ? `${st.market !== 'ml' && mb.line != null ? `<span class="ln">${esc(qLab(st.market, s, mb.line))}</span> ` : ''}<span class="od bestod">${am(mb.odds)}</span> <span class="ev ${mb.mev > 0 ? 'mev' : 'neg'}">${mb.mev > 0 ? '+' : ''}${mb.mev}%</span><small>${esc(st.data.names[mb.book] || mb.book)}</small>` : '–'; }
@@ -502,6 +504,8 @@
   $('#q').addEventListener('input', (e) => { st.q = e.target.value; render(); });
   phone.addEventListener('change', render);
   addEventListener('hashchange', () => { const before = st.sport; readHash(); if (st.sport !== before) { closeGame(); connect(); } });
+  // The live strip's stream carries the score and clock; a live game's row shows them the moment they change.
+  document.addEventListener('tb:live', () => { for (const el of document.querySelectorAll('[data-lv]')) { const p = liveParts(el.dataset.lv), sc = el.nextElementSibling; if (el.textContent !== p[0]) el.textContent = p[0]; if (sc?.dataset.ls && sc.textContent !== p[1]) { sc.textContent = p[1]; sc.title = p[2]; } } });
   setInterval(() => { if (st.data && Date.now() - st.gotAt > 40e3) $('#status').textContent = `No update for ${ago(Date.now() - st.gotAt)}; reconnecting…`; }, 5000);
   readHash(); tabs(); connect();
 })();

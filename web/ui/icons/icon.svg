@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="THE.BOARD">
+<defs>
+<linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171C2B"/><stop offset="1" stop-color="#07080C"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5B301" stop-opacity=".62"/><stop offset="1" stop-color="#F5B301" stop-opacity="0"/></linearGradient>
+<radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD76A" stop-opacity=".55"/><stop offset="1" stop-color="#F5B301" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#n)"/>
+<path d="M196 104 H316 L452 452 H60 Z" fill="url(#c)"/>
+<ellipse cx="256" cy="100" rx="150" ry="46" fill="url(#g)"/>
+<rect x="176" y="86" width="160" height="26" rx="13" fill="#FFC72E"/>
+<g>
+<rect x="126" y="186" width="150" height="48" rx="15" fill="#F5F5F7"/><rect x="298" y="186" width="88" height="48" rx="15" fill="#F5F5F7" fill-opacity=".5"/>
+<rect x="126" y="258" width="150" height="48" rx="15" fill="#F5F5F7"/><rect x="298" y="258" width="88" height="48" rx="15" fill="#FF453A"/>
+<rect x="126" y="330" width="150" height="48" rx="15" fill="#F5F5F7" fill-opacity=".5"/><rect x="298" y="330" width="88" height="48" rx="15" fill="#F5F5F7" fill-opacity=".5"/>
+</g>
+</svg>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News · THE.BOARD</title>
+<meta name="description" content="Injury reports, headlines and roster moves for NFL, NCAAF, NHL and MLB, read from the sources and shown the moment they change.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="stylesheet" href="/board/board.css">
+<link rel="stylesheet" href="/news/news.css">
+<!--ui:head-->
+</head>
+<body>
+<!--ui:nav-->
+
+<main class="nw">
+  <section class="hero">
+    <div><h1>The wire, <em>as the reports change</em></h1>
+    <p>Injury reports, headlines and roster moves, read straight from the sources. When a player's status changes, the change gets its own line. Each line shows when the source posted it and how long it took to reach this page.</p></div>
+    <div class="src" id="src" aria-live="polite"></div>
+  </section>
+  <div class="nb">
+    <nav class="seg" id="sports" aria-label="Sport"></nav>
+    <nav class="seg" id="kinds" aria-label="Kind"></nav>
+    <button type="button" class="tog" id="today" aria-pressed="false"><i></i>Playing soon</button>
+  </div>
+  <ol id="feed" class="wl" aria-live="polite"><li class="empty">Reading the reports…</li></ol>
+</main>
+<script type="module" src="/news/news.js"></script>
+</body>
+</html>
