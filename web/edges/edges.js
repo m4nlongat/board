@@ -239,6 +239,7 @@
     const fair = fairPrice(r.probability), floor = floorPrice(r), isSaved = c.saved.has(g.key), stake = Number(load('tb_edgesStake')) || 100;
     const href = `/api/opportunities/go?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(r.version)}&state=nv`;
     const notes = [];
+    if (r.kept && Number.isFinite(r.kept.kept)) { const k = r.kept, hi = k.band[1] > 5 ? `${k.band[0]}% or more` : `${k.band[0]} to ${k.band[1]}%`; notes.push(`<p class="nt kp"><b>Edges like it kept ${money(k.kept)}</b> per $100 at the closing price. ${k.from === 'live' ? `That is ${k.n.toLocaleString('en-US')} edges this page showed at ${hi}, graded when each game started` : `That is ${k.n.toLocaleString('en-US')} prices at ${hi} in the later half of this season, from SportsGameOdds history. Those first prices carry no time, so the figure runs high until the site's own record takes over`}${k.range ? ` (range ${money(k.range[0])} to ${money(k.range[1])})` : ''}.</p>`); }
     if (r.refMovedAt) notes.push(`<p class="nt lt">${SHARP[r.references[0]?.book] || 'The sharp book'} moved toward this side at ${clockOf(r.refMovedAt)}. ${esc(r.bookName)} has not changed its price since.</p>`);
     if (r.twoWay) notes.push(`<p class="nt">The other side also looks good: ${esc(r.twoWay.label)} at ${esc(r.twoWay.bookName || r.twoWay.book)} ${am(r.twoWay.odds)}. The books disagree with each other, so this is not a lean either way.</p>`);
     if (r.beforeCommission) notes.push('<p class="nt">Exchange price, before any commission your account pays on wins.</p>');
