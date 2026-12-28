@@ -1,9 +1,9 @@
 /* The live line (web/ui/live.js). One slim pill a game: the clock, both scores, where the ball is. */
-#lvr{display:flex;align-items:center;gap:6px;height:40px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent),transparent 32%),color-mix(in srgb,var(--surface) 55%,transparent);font-family:var(--font,"Geist",system-ui,sans-serif)}
+#lvr{display:flex;align-items:center;gap:6px;height:40px;overflow-x:auto;scrollbar-width:none;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent),transparent 32%),color-mix(in srgb,var(--surface) 55%,transparent);font-family:var(--font,"Geist",system-ui,sans-serif)}
 #lvr::-webkit-scrollbar{display:none}#lvr[hidden]{display:none}
 #lvr::before{content:"Next";flex:none;margin-right:6px;font:800 10px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 html.has-live #lvr::before{content:"Live";color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
-#lvr .lv{position:relative;flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:9px;height:28px;padding:0 12px 0 13px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+#lvr .lv{position:relative;flex:none;display:flex;align-items:center;gap:9px;height:28px;padding:0 12px 0 13px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
 #lvr .lv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc);opacity:.9}
 #lvr .lv.in{border-color:color-mix(in srgb,var(--accent) 26%,var(--line));box-shadow:0 0 18px -8px var(--accent)}
 #lvr .lv:hover{border-color:color-mix(in srgb,var(--ux-gold) 55%,var(--line));transform:translateY(-1px)}

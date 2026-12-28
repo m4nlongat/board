@@ -53,3 +53,19 @@ test('every font file the stylesheet names exists', () => {
   assert.ok(files.length >= 3);
   for (const f of files) assert.ok(fs.existsSync(path.join(root, 'web/ui/fonts', f)), f);
 });
+
+test('the odds page is slim: one header row, a 26px line a team, the move tape under the board', () => {
+  const html = fs.readFileSync(path.join(root, 'web/board/index.html'), 'utf8'), css = fs.readFileSync(path.join(root, 'web/board/board.css'), 'utf8'), js = fs.readFileSync(path.join(root, 'web/board/board.js'), 'utf8');
+  const head = html.slice(html.indexOf('<header class="hero">'), html.indexOf('</header>'));
+  for (const id of ['sports', 's-games', 's-books', 's-prices', 's-hold', 'status', 'feeds']) assert.ok(head.includes(`id="${id}"`), id);
+  assert.ok(html.indexOf('id="tape"') > html.indexOf('id="grid"'));
+  assert.match(css, /:root\{[^}]*--rh:26px/);
+  assert.match(css, /\nheader\.hero\{display:flex/);
+  assert.match(js, /class="spot-l"><span class="spot-t">/);
+});
+
+test('the slim header is the odds page\'s alone: the other pages keep their own', () => {
+  const css = fs.readFileSync(path.join(root, 'web/board/board.css'), 'utf8');
+  assert.match(css, /\n\.hero\{display:grid;gap:14px;padding:22px var\(--pad\) 4px\}/);
+  for (const page of ['props', 'mybooks', 'news', 'performance']) assert.ok(fs.readFileSync(path.join(root, `web/${page}/index.html`), 'utf8').includes('<section class="hero">'), page);
+});
