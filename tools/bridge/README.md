@@ -16,3 +16,10 @@ To stop: close the Terminal window (or the Brave window).
   `ingestUrl` can be one URL (with `ingestToken`) or a list of `{ "url": ..., "token": ... }` entries, one per board,
   each with that board's `INGEST_TOKEN` variable. The bridge feeds every board in the list.
 - To start automatically at login: System Settings → General → Login Items → add `start-board-bridge.command`.
+
+## Phone: the bookmark
+Open `https://<your board>/api/ingest/bookmark?token=<INGEST_TOKEN>` on the phone. The page offers two bookmarks:
+- **Short** (about 280 characters): loads the relay from the board (`/api/ingest/bridge.js`, which answers only to the
+  token) into the 4codds tab. Use this one.
+- **Long** (about 7,400 characters): the whole relay inside the bookmark. Use it if the short one alerts "did not load":
+  a page can refuse a script from another site, and a browser can refuse to save a bookmark this long.
