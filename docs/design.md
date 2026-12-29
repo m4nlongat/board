@@ -54,6 +54,14 @@ Up to 760px wide the site drops the website bar and takes the shape of an app. W
 - **Pressed things press in** (a 3% shrink), taps do not select text or flash, and a page arrives with a short rise while the tab bar stays put (a view transition named `tbb`).
 - **Installed to the home screen** it runs standalone, with the theme colour set for dark and light and no pull-down bounce over the bars.
 
+## Type
+
+Three families, each with one job: Archivo Wide for headings and short labels, Geist for words, and Geist Num for digits. Geist Num holds only the ten digits and every one is the same width, so a column of prices lines up and a number that ticks does not shift the text beside it. Anything that is mostly numbers (prices, lines, start times, a game's hold, the live clock and down, the feed ages) is set in it; the letters in that text fall back to Geist.
+
+- **Nothing is under 10px.** The smallest labels (the book under a best price, "from +6.5", the edge under a book's price, the Lean and Strong tags, the sport on a live score) were 9px and 9.5px. `tests/ui.test.js` holds the floor for the odds page, the live line and props.
+- **A negative number has a true minus sign**, not a hyphen. The hyphen is 5px wide at the price size and the plus is 7px, so "-115" over "+104" sat ragged; the minus is as wide as the plus. `web/board/board.js` formats every signed number through `sg`, and `mn` fixes the sentences the server writes. Attributes keep the raw numbers. Props already did this.
+- **A half-point prop says "At least 1" and "None"** in its best price, not "1+", which ran into the price as "1++150".
+
 ## Turning it off
 The switch in the bar (saved as `ui.fx`) and the device's reduced-motion setting both stop everything that moves:
 flashes become a still tint, and the board of lights becomes a still pattern.

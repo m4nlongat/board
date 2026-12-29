@@ -93,3 +93,22 @@ test('the phone shell: tab bar fixed to the bottom with the safe area, sheets ab
   assert.match(css, /\n#tbn \.tbn-i,#tbn \.tbn-t\{display:none\}/);   // a desktop bar stays words only
   assert.ok(phone.includes('@media (max-width:760px)'));
 });
+
+test('type: nothing on the odds page, the live line or props is set under 10px', () => {
+  for (const f of ['web/board/board.css', 'web/ui/live.css', 'web/props/props.css']) {
+    const css = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of css.matchAll(/font(?:-size)?:[^;}]*?(\d*\.?\d+)px/g)) assert.ok(+m[1] >= 10, `${f}: ${m[0]}`);
+  }
+});
+
+test('type: negative numbers on the odds page use a true minus sign, in text only', () => {
+  const js = fs.readFileSync(path.join(root, 'web/board/board.js'), 'utf8');
+  const src = ['mn', 'mnH', 'sg', 'am', 'ln'].map((n) => js.match(new RegExp(`\\n  const ${n} = [^\\n]+`))[0]).join('');
+  const { mn, mnH, am, ln } = new Function(`${src}\nreturn { mn, mnH, am, ln };`)();
+  assert.equal(am(-115), '\u2212115'); assert.equal(am(104), '+104'); assert.equal(am(null), '');
+  assert.equal(ln(-7.5), '\u22127.5'); assert.equal(ln(0), 'PK'); assert.equal(ln(3), '+3');
+  assert.equal(mn('Detroit Lions -7.5 at -110, from -.5'), 'Detroit Lions \u22127.5 at \u2212110, from \u2212.5');
+  assert.equal(mn('49ers-Rams 20-17, 2025-12-28, 4-3 run'), '49ers-Rams 20-17, 2025-12-28, 4-3 run');   // scores, dates and names keep their hyphens
+  assert.equal(mnH('<a data-open="g-1|s" data-v="-7.5|-110"><b>-7.5</b> -110</a>'), '<a data-open="g-1|s" data-v="-7.5|-110"><b>\u22127.5</b> \u2212110</a>');
+  assert.ok(!/> 0 \? '\+' : ''\}/.test(js), 'every signed number goes through sg');
+});

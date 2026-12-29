@@ -14,8 +14,13 @@
   const MKT = { s: 'spread', t: 'total', ml: 'moneyline' };
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const am = (x) => (x == null ? '' : x > 0 ? `+${x}` : `${x}`);
-  const ln = (x) => (x == null ? '' : x > 0 ? `+${x}` : x === 0 ? 'PK' : `${x}`);
+  // Negative numbers are set with a true minus sign, which is as wide as the plus, so stacked prices line up. `mn` fixes
+  // a string of text, `mnH` the text inside a piece of markup (never its attributes, which hold the raw numbers).
+  const mn = (t) => String(t).replace(/(^|[^\w.,:/\u2212-])-(?=\.?\d)/g, '$1\u2212');
+  const mnH = (h) => String(h).replace(/(^|>)([^<]+)/g, (m, a, t) => a + mn(t));
+  const sg = (x) => mn(x > 0 ? `+${x}` : `${x}`);
+  const am = (x) => (x == null ? '' : sg(x));
+  const ln = (x) => (x == null ? '' : x === 0 ? 'PK' : sg(x));
   const dec = (a) => (a > 0 ? 1 + a / 100 : 1 + 100 / -a);
   const r2 = (x) => Math.round(x * 100) / 100;
   const ago = (ms) => (ms == null ? 'n/a' : ms < 1000 ? 'now' : ms < 60e3 ? `${Math.round(ms / 1000)}s` : ms < 3600e3 ? `${Math.round(ms / 60e3)}m` : `${Math.round(ms / 3600e3)}h`);
@@ -125,7 +130,7 @@
     if (v.model.far) return `${modelSay(g)} My model is more than 15 points of win chance away from the sharp market, which usually means it is missing news (injuries, opt-outs, a bowl roster), so no price is called value.`;
     const b = v.mbest[s];
     return `${modelSay(g)} My model's number ${modelLine(v, s, mk)}; at the market number ${sideName(g, s)} ${sideLine(v, s, mk) || 'ML'} is fair at ${am(v.model.fair[s])} (${v.model.p[s]}%). ` +
-      (b ? (b.mev > 0 ? `Best against my model among your books: ${bname(b.book)} ${qLab(mk, s, b.line)} ${am(b.odds)}, +${b.mev}% expected return.` : `No book you picked beats my model on this side (best ${b.mev}%).`) : '');
+      (b ? (b.mev > 0 ? `Best against my model among your books: ${bname(b.book)} ${qLab(mk, s, b.line)} ${am(b.odds)}, +${b.mev}% expected return.` : `No book you picked beats my model on this side (best ${sg(b.mev)}%).`) : '');
   }
 
   // The model's read on one game and market, in words. Strong means one thing: the rule that was tested (a predicted move
@@ -150,7 +155,7 @@
     return { tier: 'lean', label: 'Lean', top, odd, say: `${sideName(g, top.s)} ${qLab(mk, top.s, top.b.line) || 'ML'} ${am(top.b.odds)} at ${bname(top.b.book)} is +${top.b.mev}% against my model${odd ? '. Unusually far from the market: check for news.' : ''}` };
   }
   const readOpen = (g) => st.readOpen.has(`${g.id}|${st.market}`);
-  const readStrip = (g, v) => { const r = readOf(g, v); if (!r) return ''; const on = readOpen(g); return `<button type="button" class="read ${r.tier}" data-read="${esc(g.id)}" aria-expanded="${on}"><i class="rtag">${r.label}</i><span>${esc(r.say)}</span><b aria-hidden="true">${on ? '▴' : '▾'}</b></button>`; };
+  const readStrip = (g, v) => { const r = readOf(g, v); if (!r) return ''; const on = readOpen(g); return `<button type="button" class="read ${r.tier}" data-read="${esc(g.id)}" aria-expanded="${on}"><i class="rtag">${r.label}</i><span>${mn(esc(r.say))}</span><b aria-hidden="true">${on ? '▴' : '▾'}</b></button>`; };
   function readDetail(g, v) {
     const r = readOf(g, v); if (!r || !readOpen(g)) return '';
     const sides = sidesShown(), rec = v.model.record;
@@ -219,7 +224,7 @@
     const el = $('#tape'), top = L.slice(0, 18), sig = st.sport + JSON.stringify(top); if (sig === tapeSig) return; tapeSig = sig;
     el.hidden = top.length < 4; if (el.hidden) { el.innerHTML = ''; return; }
     const run = (hide) => `<div class="run"${hide ? ' aria-hidden="true"' : ''}>${top.map((x) => `<a href="#${st.sport}" data-tape="${esc(x.id)}|${x.mk}"${hide ? ' tabindex="-1"' : ''} title="${esc(x.k)}, since open"><b>${esc(x.t)}</b><s>${esc(x.from)}</s><i>${esc(x.to)}</i><u>▲ ${esc(x.u)}</u></a>`).join('')}</div>`;
-    el.innerHTML = `<span class="tl">Moved most<small>since open</small></span><div class="win"><div class="reel" style="--n:${top.length}">${run()}${run(true)}</div></div>`;
+    el.innerHTML = `<span class="tl">Moved most<small>since open</small></span><div class="win"><div class="reel" style="--n:${top.length}">${mnH(run())}${mnH(run(true))}</div></div>`;
   }
   $('#tape').addEventListener('click', (e) => { const a = e.target.closest('[data-tape]'); if (!a) return; e.preventDefault(); const [id, mk] = a.dataset.tape.split('|'); openGame(id, mk); });
 
@@ -232,7 +237,7 @@
     const fresh = (q.fresh || 'unverified').toLowerCase();
     // What the cell's percentage is measured against: the market's fair price, or my model when that is switched on.
     const vsM = st.base === 'model', e = vsM ? (m.model && !m.model.far ? q.mev : null) : q.ev, wild = vsM && e > 15, pos = e > 0 && !q.suspect && !wild;
-    const tip = `${wild ? 'More than 15% against my model: a different number or a stale price far more often than value · ' : ''}${q.suspect ? 'Suspect: far off fair, likely stale or suspended · ' : ''}${SRC[q.src] || q.src || 'feed'} · ${fresh}${q.age != null ? ` · ${ago(q.age)} old` : ''}${q.ev != null ? ` · ${q.ev > 0 ? '+' : ''}${q.ev}% vs fair` : ''}${q.mev != null ? ` · ${q.mev > 0 ? '+' : ''}${q.mev}% vs my model` : ''}${isMBest ? ' · best against my model' : ''}${off ? ' · different number' : ''}`;
+    const tip = `${wild ? 'More than 15% against my model: a different number or a stale price far more often than value · ' : ''}${q.suspect ? 'Suspect: far off fair, likely stale or suspended · ' : ''}${SRC[q.src] || q.src || 'feed'} · ${fresh}${q.age != null ? ` · ${ago(q.age)} old` : ''}${q.ev != null ? ` · ${sg(q.ev)}% vs fair` : ''}${q.mev != null ? ` · ${sg(q.mev)}% vs my model` : ''}${isMBest ? ' · best against my model' : ''}${off ? ' · different number' : ''}`;
     // A price that beats the yardstick is tinted, deeper the more it beats it. A current price carries no dot; an aging or unconfirmed one does.
     return `<div class="q${isBest ? ' best' : ''}${isMBest ? ' mbest' : ''}${pos ? (vsM ? ' pos mpos' : ' pos') : ''}${q.suspect ? ' sus' : ''}${off ? ' off' : ''}"${pos ? ` style="--h:${Math.min(30, Math.round(8 + e * 6))}%"` : ''}${key ? ` data-px="${esc(key)}" data-v="${q.line ?? ''}|${q.odds}"` : ''} title="${esc(tip)}">${lab ? `<span class="ln">${esc(lab)}</span>` : ''}<span class="od">${am(q.odds)}</span>${q.suspect || wild ? '<span class="ev sus">?</span>' : e > 0 ? `<span class="ev${vsM ? ' mev' : ''}">+${e}%</span>` : ''}${fresh !== 'fresh' ? `<i class="dot ${fresh}"></i>` : ''}</div>`;
   }
@@ -241,8 +246,8 @@
   const when = (g) => (g.state === 'in' ? ((p) => `<span class="live" data-lv="${esc(g.id)}">${esc(p[0])}</span><b class="lsc" data-ls="${esc(g.id)}" title="${esc(p[2])}">${esc(p[1])}</b>`)(liveParts(g.id)) : esc(new Date(g.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })));
   // Measured against my model the Best column is the price that beats it by most, at whatever number that book hangs.
   const bestHtml = (v, s, g = null) => {
-    if (st.base === 'model') { const mb = v.mbest?.[s]; if (!v.model) return `<small>${g?.model?.frozen ? 'pregame number, not measured live' : 'no number from my model'}</small>`; if (v.model.far) return '<small>my model is far off</small>'; return mb ? `${st.market !== 'ml' && mb.line != null ? `<span class="ln">${esc(qLab(st.market, s, mb.line))}</span> ` : ''}<span class="od bestod">${am(mb.odds)}</span> <span class="ev ${mb.mev > 0 ? 'mev' : 'neg'}">${mb.mev > 0 ? '+' : ''}${mb.mev}%</span><small>${esc(st.data.names[mb.book] || mb.book)}</small>` : '–'; }
-    const b = v.best[s]; return b ? `<span class="od bestod">${am(b.odds)}</span>${b.ev != null ? ` <span class="ev ${b.ev > 0 ? '' : 'neg'}">${b.ev > 0 ? '+' : ''}${b.ev}%</span>` : ''}<small>${esc(st.data.names[b.book] || b.book)}</small>` : '–'; };
+    if (st.base === 'model') { const mb = v.mbest?.[s]; if (!v.model) return `<small>${g?.model?.frozen ? 'pregame number, not measured live' : 'no number from my model'}</small>`; if (v.model.far) return '<small>my model is far off</small>'; return mb ? `${st.market !== 'ml' && mb.line != null ? `<span class="ln">${esc(qLab(st.market, s, mb.line))}</span> ` : ''}<span class="od bestod">${am(mb.odds)}</span> <span class="ev ${mb.mev > 0 ? 'mev' : 'neg'}">${sg(mb.mev)}%</span><small>${esc(st.data.names[mb.book] || mb.book)}</small>` : '–'; }
+    const b = v.best[s]; return b ? `<span class="od bestod">${am(b.odds)}</span>${b.ev != null ? ` <span class="ev ${b.ev > 0 ? '' : 'neg'}">${sg(b.ev)}%</span>` : ''}<small>${esc(st.data.names[b.book] || b.book)}</small>` : '–'; };
 
   /* ---------- the market in lamps ---------- */
   // One lamp per book, stacked in a column by its expected return against fair (each column half a percent wide), on
@@ -261,7 +266,7 @@
     for (let i = 0; i < nb; i++) { const k = Math.min(LAMP.max, cnt[i]), x = 2 + i * LAMP.px; for (let j = 0; j < k; j++) { const d = `M${x} ${base - 3 - j * 4}h3v3h-3z`; if (i === bb && j === k - 1) top = d; else if (i >= zero) lit += d; else dim += d; } }
     const fx = 2 + zero * LAMP.px - 0.5, mf = v.model && !v.model.far ? v.model.fair?.[s] : null;
     const mx = mf != null ? r2(2 + lampAt((dec(mf) / dec(v.fair[s]) - 1) * 100) * nb * LAMP.px) : null;
-    const tip = `${n} of your books at ${sideLine(v, s, mk) || 'this price'}${off ? `, ${off} more at another number` : ''}. Each lamp is one book, placed by its return against the fair price ${am(v.fair[s])}: right of the line beats fair.${b ? ` Best: ${bname(b.book)} ${am(b.odds)}${b.ev != null ? ` (${b.ev > 0 ? '+' : ''}${b.ev}%)` : ''}.` : ''}${mx != null ? ` Gold diamond: my model's fair price, ${am(mf)}.` : ''}`;
+    const tip = `${n} of your books at ${sideLine(v, s, mk) || 'this price'}${off ? `, ${off} more at another number` : ''}. Each lamp is one book, placed by its return against the fair price ${am(v.fair[s])}: right of the line beats fair.${b ? ` Best: ${bname(b.book)} ${am(b.odds)}${b.ev != null ? ` (${sg(b.ev)}%)` : ''}.` : ''}${mx != null ? ` Gold diamond: my model's fair price, ${am(mf)}.` : ''}`;
     return `<div class="q lmq" title="${esc(tip)}"><svg class="lm" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path class="f" d="M${fx} 1V${H - 1}"/>${dim ? `<path class="a" d="${dim}"/>` : ''}${lit ? `<path class="g" d="${lit}"/>` : ''}${top ? `<path class="b" d="${top}"/>` : ''}${mx != null ? `<path class="d" d="M${mx} 0l3.2 3.2-3.2 3.2-3.2-3.2z"/>` : ''}</svg></div>`;
   }
 
@@ -296,7 +301,7 @@
       else { const any = rows.some((r) => r.g.model), g0 = rows.find((r) => r.g.modelWhy)?.g; T.push({ c: 'mdl off', k: 'My model\u2019s read', n: '–', t: esc(any ? 'My model agrees with the market on every game here.' : g0?.modelWhy || 'My model has no number for these games.'), u: '' }); }
     }
     const html = T.map((x) => { const tag = x.open ? 'button' : 'div'; return `<article class="spot ${x.c}"${x.id ? ` id="${x.id}"` : ''}${x.tip ? ` title="${esc(x.tip)}"` : ''}><${tag}${x.open ? ` type="button" data-open="${esc(x.open)}"` : ''} class="spot-in"><span class="spot-k">${x.k}${x.badge ? `<em>${esc(x.badge)}</em>` : ''}</span><b class="spot-n">${x.n}</b><span class="spot-l"><span class="spot-t">${x.t}</span>${x.u ? `<span class="spot-u">${x.u}</span>` : ''}</span></${tag}></article>`; }).join('');
-    if (html !== spotShown) { spotShown = html; $('#spots').innerHTML = html; }
+    if (html !== spotShown) { spotShown = html; $('#spots').innerHTML = mnH(html); }
   }
   $('#spots').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (!b) return; const [id, mk] = b.dataset.open.split('|'); openGame(id, mk); });
 
@@ -421,13 +426,13 @@
       const sum = [v.fair ? `fair ${am(v.fair[s])}` : null, v.model ? `model ${esc(modelLine(v, s, mk))}, fair here ${am(v.model.fair[s])}` : null, `<span title="${esc(x.tip)}">move ${x.html.replace(/<\/?small>/g, ' ')}</span>`, split(g, s, mk) ? `<span title="${esc(splitTip(g, s, mk))}">tickets ${split(g, s, mk).tix ?? '–'}% · money ${split(g, s, mk).money ?? '–'}%</span>` : null].filter(Boolean).join(' · ');
       const say = !v.model ? '' : v.model.far ? `<p class="verdict">My model is far from the sharp market here (more than 15 points of win chance), which usually means missing news, so no price is called value.</p>` : mb && mb.mev > 0
         ? `<p class="verdict good"><b>${esc(bname(mb.book))} ${esc(qLab(mk, s, mb.line))} ${am(mb.odds)}</b> is the best price against my model: +${mb.mev}% expected return${b && b.book !== mb.book ? `, ahead of the best raw price (${esc(bname(b.book))} ${am(b.odds)})` : ''}.</p>`
-        : `<p class="verdict">None of your books beats my model on ${esc(sideName(g, s))}${mb ? ` (closest: ${esc(bname(mb.book))} ${mb.mev}%)` : ''}.</p>`;
+        : `<p class="verdict">None of your books beats my model on ${esc(sideName(g, s))}${mb ? ` (closest: ${esc(bname(mb.book))} ${sg(mb.mev)}%)` : ''}.</p>`;
       // The best price among your books as a ticket stub: the price, whose it is, and what the stake wins.
       const stub = b ? `<div class="tixp" title="${esc(`${money(stake)} on ${bname(b.book)} ${am(b.odds)} wins ${money(stake * (dec(b.odds) - 1))}`)}"><b>${am(b.odds)}</b><small>${esc(bname(b.book))}</small><em>${money(stake)} wins ${money(stake * (dec(b.odds) - 1))}</em></div>` : '';
       return `<section class="dside"><div class="tix"><div><h3>${esc(sideName(g, s))}${sideLine(v, s, mk) ? ` <span>${esc(sideLine(v, s, mk))}</span>` : ''}</h3><p class="sum">${sum}</p></div>${stub}</div>${say}
         <table class="dtab"><thead><tr><th>Book</th><th>Line</th><th>Price</th><th>vs fair</th>${v.model ? '<th>vs my model</th>' : ''}<th>Updated</th></tr></thead><tbody>${mineRow(s)}${rows.map(({ bk, q, at }) => {
           const fresh = (q.fresh || 'unverified').toLowerCase(), isB = b && b.book === bk && at, isM = mb && mb.book === bk && mb.mev > 0, evOn = q.ev != null && at;
-          return `<tr class="${isB ? 'best' : ''}${isM ? ' mbest' : ''}${q.suspect ? ' sus' : ''}${at ? '' : ' off'}"><td>${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(bname(bk))}${isM ? ' <span class="tag mtag">best vs my model</span>' : isB ? ' <span class="tag">best price</span>' : ''}</td><td>${esc(qLab(mk, s, q.line)) || 'ML'}</td><td class="od">${am(q.odds)}</td><td class="${q.ev > 0 ? 'pos' : 'neg'}">${evOn ? `<i class="trk"><b style="--x:${Math.round(lampAt(q.ev) * 100)}%"></b></i>${q.ev > 0 ? '+' : ''}${q.ev}%` : '–'}</td>${v.model ? `<td class="${q.mev > 0 ? 'pos' : 'neg'}">${q.mev == null ? '–' : `${q.mev > 0 ? '+' : ''}${q.mev}%`}</td>` : ''}<td><i class="dot ${fresh}"></i>${q.age != null ? ago(q.age) : fresh}</td></tr>`;
+          return `<tr class="${isB ? 'best' : ''}${isM ? ' mbest' : ''}${q.suspect ? ' sus' : ''}${at ? '' : ' off'}"><td>${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(bname(bk))}${isM ? ' <span class="tag mtag">best vs my model</span>' : isB ? ' <span class="tag">best price</span>' : ''}</td><td>${esc(qLab(mk, s, q.line)) || 'ML'}</td><td class="od">${am(q.odds)}</td><td class="${q.ev > 0 ? 'pos' : 'neg'}">${evOn ? `<i class="trk"><b style="--x:${Math.round(lampAt(q.ev) * 100)}%"></b></i>${sg(q.ev)}%` : '–'}</td>${v.model ? `<td class="${q.mev > 0 ? 'pos' : 'neg'}">${q.mev == null ? '–' : `${sg(q.mev)}%`}</td>` : ''}<td><i class="dot ${fresh}"></i>${q.age != null ? ago(q.age) : fresh}</td></tr>`;
         }).join('')}</tbody></table></section>`;
     };
     let arb = '';
