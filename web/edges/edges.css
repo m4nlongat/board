@@ -110,3 +110,22 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .panel tr.mine th{color:var(--gold)}.panel tr.mine td{color:var(--gold)}.panel tr.mine td:last-child{color:var(--ink-3);font:500 12px var(--font)}
 .axis i.mine{position:absolute;top:22px;bottom:0;width:0;border-left:1.5px dashed var(--gold)}.axis i.mine span{position:absolute;top:-2px;left:5px;white-space:nowrap;font:600 11px var(--font);color:var(--gold)}
 .axis i.mine span.l{left:auto;right:5px}
+
+/* the row opens the bet; the price beside it goes in the slip */
+.hd,.list li:not(.empty){display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;gap:0}
+.hd{grid-template-columns:84px minmax(0,1fr) 150px 92px 104px;gap:16px;padding:0 14px 8px 18px}.hd span:nth-child(4),.hd span:nth-child(5){text-align:right}
+.row{grid-template-columns:84px minmax(0,1fr) 150px 92px;padding:11px 16px 11px 18px;min-height:68px}
+.list{border:0;border-radius:var(--r)}.list li:has([aria-current]),.list li:not(.empty):hover{background:var(--raise)}.row:hover{background:none}
+.add{padding-right:14px}.add .pxb{display:grid;width:100%;min-height:46px;gap:3px;place-content:center;font-size:16px;font-weight:700}.add small{font:500 11px/1 var(--mono);color:var(--ink-3)}.add .pxb[aria-pressed=true] small{color:inherit}
+.v b{font-size:19px}.v i{display:none}.k{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;align-items:center}.k .bdg{grid-row:1/3;width:30px;height:30px;border-radius:9px;font-size:11px}
+.pp{flex-wrap:wrap}.pp .add2{order:9;flex:1 0 100%;min-height:48px;background:var(--money);color:var(--money-ink);font-family:var(--font);font-size:15px}.pp .add2[aria-pressed=true]{background:var(--fill);color:var(--ink)}.pp .add2[aria-pressed=true]::before{content:"✓"}
+.panel{border:0;border-radius:var(--r)}.seg{border:0;border-radius:13px}.seg button{border-radius:10px}.search input,.ctl{border-radius:13px;border-color:transparent;background:var(--fill)}.quick button,.min{border-color:transparent;background:var(--fill)}
+@media (min-width:901px){.ed .bar{padding-bottom:0}.tabs{margin-top:4px;margin-bottom:12px}.status{min-height:40px;padding:4px 0}}
+@media (max-width:640px){
+  .bar h1{display:none}.bar .live{display:none}.nums{margin:0;flex:1;justify-content:space-between}.nums div{display:flex;align-items:baseline;gap:7px}.nums div:last-child{display:flex}.nums dd{font-size:14px}
+  #f-market,.pop,.line2 .ctl.sel{display:none!important}.tabs{margin:0 0 10px}
+  .list li:not(.empty){grid-template-columns:minmax(0,1fr) 96px}.row{grid-template-columns:62px minmax(0,1fr);gap:3px 10px;padding:12px 10px 12px 14px}.row .v{grid-area:1/1/3/2;align-self:center;text-align:left}.v b{font-size:17px}.row .b{grid-area:1/2}.row .k{grid-area:2/2;display:flex;gap:7px;margin-top:4px}.k .bdg{width:20px;height:20px;border-radius:6px;font-size:10px}.row .k small{display:none}.row .k b{font-size:12.5px;color:var(--ink-2)}
+  .b em:not(.lv):not(.nw){display:none}.add{padding-right:12px}
+}
+.hd{grid-template-columns:84px minmax(0,1fr) 150px 92px 90px}
+@media (max-width:640px){.ed .hd,.hd{display:none}.status{display:flex;flex-flow:row wrap;justify-content:space-between;gap:4px 12px}}

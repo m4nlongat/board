@@ -186,3 +186,31 @@ button.so:hover{background:var(--raise)}button.so:focus-visible{outline:2px soli
 /* my model as a book on team and game points: one pinned row in the lamp colour, left out of every average */
 .bt tr.minerow td{background:var(--gold-bg);color:var(--gold)}
 .bt tr.minerow td.nb{color:var(--muted);font-family:var(--font);font-size:11px}
+
+/* ---------- a player row: face, last ten, chance, line; the price beside it goes in the slip ---------- */
+.face{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--fill);overflow:hidden}.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;background:var(--raise)}.face i{font:700 12px/1 var(--font);font-style:normal;color:var(--muted)}.face.big{width:64px;height:64px}.face.big i{font-size:18px}
+.prw{display:grid;grid-template-columns:minmax(0,1fr) 132px;align-items:center;gap:12px;padding-right:14px;border-top:1px solid var(--line)}.prw:hover{background:var(--raise)}.prw:has(.pr[aria-current=true]){background:var(--raise);box-shadow:inset 3px 0 0 var(--ink)}
+.prw .pr,.prw button.so{border:0;background:none!important;box-shadow:none}
+.sh,.prw .pr{grid-template-columns:38px minmax(96px,1.1fr) 84px minmax(90px,1fr) 48px;gap:12px}.prw .pr{padding:10px 0 10px 14px}
+.sh{grid-template-columns:minmax(146px,1.1fr) 84px minmax(90px,1fr) 48px 132px;padding-left:14px;padding-right:14px}.hxh{font-size:11.5px;color:var(--muted)}
+.hx{display:grid;gap:5px}.hx small{font:500 11.5px/1 var(--mono);color:var(--muted);white-space:nowrap}.hx small b{color:var(--ink);font-weight:650}.hx .hs i{width:5px;height:14px}
+.pxb.bp{display:grid;grid-template-columns:1fr auto;gap:4px 8px;width:100%;min-height:48px;padding:7px 11px;text-align:left}.pxb.bp>b{font:650 14px/1.15 var(--mono);white-space:nowrap}.pxb.bp>b em{font:600 12px/1.2 var(--font);font-style:normal;color:var(--ink-2)}.pxb.bp small{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0;max-width:none;font:500 11.5px/1 var(--font);color:var(--muted)}.pxb.bp small span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pxb.bp .bdg{width:16px;height:16px;border-radius:5px;font-size:10px;letter-spacing:-.08em}.pxb.bp[aria-pressed=true] :is(em,small){color:inherit}
+.sow .pxb.bp{justify-items:start}.prw button.so{grid-template-columns:38px minmax(0,1fr) 84px 120px 70px;padding:10px 0 10px 14px;gap:4px 14px}
+.dh{align-items:center}.card,.detail{border:0;border-radius:var(--r)}.pp .hero p{display:none}
+.hb{padding:12px 18px 4px}.hbt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hbt button{display:grid;gap:3px;padding:9px 4px;border:0;border-radius:12px;background:var(--fill);color:var(--muted);font:500 12px/1 var(--font);cursor:pointer}.hbt b{font:700 18px/1 var(--mono)}.hbt .up{color:var(--money)}.hbt .dn{color:var(--loss)}.hbt [aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.hbc{position:relative;display:flex;gap:6px;height:168px;margin-top:14px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}.hbg{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}.hbg i{position:relative;display:block;border-radius:5px 5px 2px 2px;background:var(--loss);font-style:normal;transition:height .18s,background .18s}.hbg i.w{background:var(--money)}.hbg i.p,.hbg i.na{background:var(--muted)}.hbg em{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:700 11px/1 var(--mono);color:#0A0B0F}.hbg i:is(.na) em,.hbg i[style*="height:2.0%"] em,.hbg i[style*="height:2%"] em{bottom:6px;color:var(--ink)}
+.hbg{height:calc(100% - 20px);align-self:flex-start;position:relative}.hbg small{position:absolute;left:0;right:0;bottom:-19px;text-align:center;font:500 10px/1 var(--font);color:var(--muted);overflow:hidden}.hbc.n20{gap:3px}.hbc.n20 :is(em,small){display:none}
+.hbl{position:absolute;left:0;right:0;top:0;bottom:20px;pointer-events:none}.hbl u{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);text-decoration:none}.hbl b{position:absolute;right:-6px;top:-12px;padding:5px 8px;border-radius:9px;background:var(--ink);color:var(--surface);font:700 12px/1 var(--mono)}
+.side{border:0;border-radius:16px;padding:12px}.side.over,.side.under{border-top:0}.side .sadd{width:100%;min-height:44px;margin:4px 0 6px;border:0;background:var(--fill-2);font-size:15px}.side .sadd b{font:700 15px/1 var(--mono);color:inherit}.side .sadd[aria-pressed=true]{background:var(--money)}.side button[data-add]{min-height:36px;border:0;background:none;color:var(--muted)}
+.bt .pc{border:0;background:none;color:inherit;font:inherit;padding:5px 7px;margin:-5px -7px;border-radius:8px;cursor:pointer}.bt .pc:hover{background:var(--fill-2)}.bt .pc[aria-pressed=true]{background:var(--money);color:var(--money-ink)}
+@media (min-width:861px) and (max-width:1180px){.prw .pr{grid-template-columns:38px minmax(96px,1fr) 84px 48px}.prw .ch,.sh .ax{display:none}.sh{grid-template-columns:minmax(146px,1fr) 84px 48px 132px}}
+@media (max-width:860px){
+  .pp .hero h1{display:none}.sh{display:block}.sh>:not(h2):not(.lean){display:none}.prw{grid-template-columns:minmax(0,1fr) 124px;gap:10px;padding-right:12px}
+  .prw .pr{grid-template-columns:38px minmax(0,1fr);grid-template-areas:"f who" "f hx";gap:6px 10px;padding:12px 0 12px 12px}.prw .pr .face{grid-area:f}.prw .pr .hx{grid-area:hx;display:flex;align-items:center;gap:8px}.prw .pr :is(.ch,.r),.prw .pr .ch{display:none}.prw .pr .hx.none{display:none}
+  .prw button.so{grid-template-columns:38px minmax(0,1fr);gap:6px 10px;padding:12px 0 12px 12px}.prw .so>:is(.hit,.g){display:none}.prw .so .face{grid-row:1/3}.prw .so .hx{grid-column:2;display:flex;align-items:center;gap:8px}
+}
+.prw{grid-template-columns:minmax(0,1fr) 146px}.sh{grid-template-columns:minmax(146px,1.1fr) 84px minmax(90px,1fr) 48px 146px}.how{margin:14px 2px}
+@media (min-width:861px) and (max-width:1180px){.sh{grid-template-columns:minmax(146px,1fr) 84px 48px 146px}}
+@media (max-width:860px){.prw{grid-template-columns:minmax(0,1fr) 138px}}
+@media (max-width:860px){main.pp .hero{padding-top:12px;padding-bottom:8px}.pxb.bp{padding:7px 9px;column-gap:4px}.pxb.bp>b em{font-size:11.5px;letter-spacing:-.01em}}
+@media (max-width:860px){.prw .hx .hs i{width:4px}.prw .hx .hs{gap:2px}}

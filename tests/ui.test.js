@@ -9,14 +9,14 @@ import { createUi } from '../lib/ui.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ui = createUi({ root });
 
-test('the bar carries three pages, keeps the rest under More, and lights exactly one place', () => {
-  for (const page of ['board', 'odds', 'edges', 'mybooks', 'props', 'performance', 'news']) {
+test('the bar carries four pages, keeps the rest under More, and lights exactly one place', () => {
+  for (const page of ['board', 'odds', 'edges', 'mybooks', 'props', 'bets', 'performance', 'news']) {
     const h = ui.nav(page), tabs = h.slice(h.indexOf('<nav'), h.indexOf('<details')), menu = h.slice(h.indexOf('<details'), h.indexOf('</details>'));
-    assert.deepEqual([...tabs.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['odds', 'edges', 'props']);
+    assert.deepEqual([...tabs.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['odds', 'edges', 'props', 'bets']);
     assert.deepEqual([...menu.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['news', 'performance', 'board', 'mybooks']);
     for (const href of ['/board', '/edges', '/mybooks', '/props', '/nfl/', '/performance', '/news']) assert.ok(h.includes(`href="${href}"`), `${page} links ${href}`);
     assert.equal(h.match(/aria-current="page"/g).length, 1); assert.equal(h.match(/class="tbn-m"/g).length, 1);
-    if (['odds', 'edges', 'props'].includes(page)) assert.match(h, new RegExp(`data-t="${page}" aria-current="page"><i class="tbn-m"`));
+    if (['odds', 'edges', 'props', 'bets'].includes(page)) assert.match(h, new RegExp(`data-t="${page}" aria-current="page"><i class="tbn-m"`));
     else { assert.match(menu, new RegExp(`data-t="${page}" aria-current="page"`)); assert.match(menu, /<details class="tbn-more" data-on><summary><i class="tbn-m"/); }
   }
   assert.equal(ui.nav('account').match(/aria-current/g), null);   // a page outside the five lights none
@@ -71,9 +71,9 @@ test('the slim header is the odds page\'s alone: the other pages keep their own'
 });
 
 test('the bar is an app on a phone: an icon and a label for every place, the page title, and the home-screen meta', () => {
-  for (const page of ['odds', 'edges', 'props', 'news', 'performance', 'board', 'mybooks']) {
+  for (const page of ['odds', 'edges', 'props', 'bets', 'news', 'performance', 'board', 'mybooks']) {
     const h = ui.nav(page);
-    assert.equal(h.match(/class="tbn-i"/g).length, 8, `${page}: four tabs and four menu entries each carry an icon`);
+    assert.equal(h.match(/class="tbn-i"/g).length, 9, `${page}: five tabs and four menu entries each carry an icon`);
     assert.equal(h.match(/<span class="tbn-t"/g).length, 1);
   }
   assert.match(ui.nav('edges'), /<span class="tbn-t" aria-hidden="true">Edges<\/span>/);
@@ -111,4 +111,10 @@ test('type: negative numbers on the odds page use a true minus sign, in text onl
   assert.equal(mn('49ers-Rams 20-17, 2025-12-28, 4-3 run'), '49ers-Rams 20-17, 2025-12-28, 4-3 run');   // scores, dates and names keep their hyphens
   assert.equal(mnH('<a data-open="g-1|s" data-v="-7.5|-110"><b>-7.5</b> -110</a>'), '<a data-open="g-1|s" data-v="-7.5|-110"><b>\u22127.5</b> \u2212110</a>');
   assert.ok(!/> 0 \? '\+' : ''\}/.test(js), 'every signed number goes through sg');
+});
+
+test('the game drawer opens above its own backdrop on a phone', () => {
+  const css = fs.readFileSync(new URL('../web/ui/ui.css', import.meta.url), 'utf8');
+  const z = (sel) => Number(css.match(new RegExp(`html\\.ui \\${sel}\\{z-index:(\\d+)`))[1]);
+  assert.ok(z('.drawer') > z('.scrim'));
 });

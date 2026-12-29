@@ -431,3 +431,18 @@ tr.readrow .read[aria-expanded="true"]>span{white-space:normal}
   .sports a,.sports a.on span,.sports a.on::after,.eyebrow .pulse::after,.live::before,.spot,.spot.sk .spot-in>*,.drawer{animation:none!important;transition:none!important}
 }
 html.ux-still :is(.sports a,.sports a.on span,.sports a.on::after,.eyebrow .pulse::after,.live::before,.spot,.spot.sk .spot-in>*,.drawer){animation:none!important;transition:none!important}
+
+/* ---------- prices go in the slip ---------- */
+.q[data-tap]{cursor:pointer}.q[data-tap]:hover{box-shadow:inset 0 0 0 1.5px var(--line-2);border-radius:7px}
+.q.inslip,.q.inslip:hover{background:var(--money)!important;box-shadow:none;border-radius:7px}.q.inslip,.q.inslip *{color:var(--money-ink)!important}
+.board{border-radius:var(--r)}
+/* ---------- phone: both teams against every market ---------- */
+.card.gc{margin-bottom:10px;border:0;border-radius:var(--r);padding:10px 12px 0;box-shadow:none;content-visibility:auto;contain-intrinsic-size:auto 158px}
+.gc header,.gr{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),74px);gap:6px;align-items:center}
+.card.gc header{padding:0 0 6px;border:0;background:none}.gc header i{font:500 11px/1 var(--font);font-style:normal;text-align:center;color:var(--muted)}.gc header .when{font-size:12px;white-space:nowrap}
+.gr+.gr{margin-top:6px}.gn{position:relative;min-width:0;padding-right:4px}.gn b{display:block;font:750 16px/1.15 var(--display)}.gn small{display:block;margin-top:2px;font-size:11px;line-height:1.2;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gn strong{position:absolute;right:6px;top:0;font:700 17px/1.1 var(--mono)}
+.gx{position:relative;display:grid;align-content:center;justify-items:start;gap:3px;height:46px;padding:0 6px 0 8px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:500 11.5px/1 var(--mono);font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .12s,background .15s}.gx:active{transform:scale(.95)}.gx span{color:var(--ink-2)}.gx>b{font:700 14px/1 var(--mono)}.gx.pos>b{color:var(--money)}.gx .bdg{position:absolute;right:5px;top:5px;width:16px;height:16px;border-radius:5px;font-size:10px;letter-spacing:-.08em}.gx.none{place-content:center;color:var(--muted)}
+.gx[aria-pressed=true]{background:var(--money)}.gx[aria-pressed=true] :is(b,span:not(.bdg)){color:var(--money-ink)}
+.gm2{display:flex;justify-content:space-between;align-items:center;padding:9px 0 10px;font-size:12px;color:var(--muted)}.gm2 b{font-size:17px;line-height:1}.arbcard .gm2 span{color:var(--money);font-weight:600}
+@media (max-width:760px){header.hero .stats,#spots,.spots,#markets{display:none!important}}
+@media (max-width:760px){.gc .gx{min-width:0}#status{font-size:11px;white-space:nowrap}}

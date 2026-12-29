@@ -1,48 +1,33 @@
-/* The shared look of every page: self-hosted type, one palette, one top bar, and the light effects.
+/* The shared look of every page: self-hosted type, one palette, one top bar, one soft light at the top of the page.
    Pages of ours carry html.ui and take their colours from here. The classic boards keep their own tokens and only
-   pick up the bar, the headings and the effects. Everything that moves stops under prefers-reduced-motion. */
+   pick up the bar and the headings. One meaning a colour: green is value, won, and the main action; red is lost; gold
+   is where you are. Everything that moves stops under prefers-reduced-motion. */
 @font-face{font-family:"Geist";src:url(/ui/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Geist with every digit the same width: numbers line up in columns and do not shift when they change. */
 @font-face{font-family:"Geist Num";src:url(/ui/fonts/geist-num.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+30-39}
 @font-face{font-family:"Archivo Wide";src:url(/ui/fonts/archivo-wide.woff2) format("woff2");font-weight:560 800;font-display:swap}
-@property --lamp{syntax:"<number>";inherits:true;initial-value:1}
 
-:root{--ux-dot:255 255 255;--ux-dot-a:.13;--ux-spark:255 200 70;--display:"Archivo Wide","Geist",ui-sans-serif,system-ui,sans-serif;--lamp-a:255 226 168;--lamp-b:122 170 255;--lamp-k:.15;--ux-glow:rgb(255 236 200/.075);--ux-up:48 209 123;--ux-dn:255 69 58;--ux-ln:92 157 255;--ux-gold:#F5B301;--ux-ease:cubic-bezier(.2,.8,.2,1)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--ux-dot:16 24 40;--ux-dot-a:.16;--ux-spark:214 140 0;--lamp-a:255 205 110;--lamp-b:120 165 255;--lamp-k:.2;--ux-glow:rgb(40 70 130/.05);--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}}
-:root[data-theme="light"]{--ux-dot:16 24 40;--ux-dot-a:.16;--ux-spark:214 140 0;--lamp-a:255 205 110;--lamp-b:120 165 255;--lamp-k:.2;--ux-glow:rgb(40 70 130/.05);--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}
+
+:root{--display:"Archivo Wide","Geist",ui-sans-serif,system-ui,sans-serif;--glow:rgb(70 104 214/.2);--glow-2:rgb(48 209 123/.07);--ux-up:48 209 123;--ux-dn:255 69 58;--ux-ln:92 157 255;--ux-gold:#F5B301;--ux-ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--glow:rgb(90 130 240/.15);--glow-2:rgb(48 209 123/.08);--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}}
+:root[data-theme="light"]{--glow:rgb(90 130 240/.15);--glow-2:rgb(48 209 123/.08);--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}
 
 html.ui{color-scheme:dark;--font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Num","Geist",ui-sans-serif,system-ui,sans-serif;
-  --bg:#0B0D12;--surface:#12151C;--raise:#181C25;--ink:#F2F5FA;--ink-2:#B6BDCA;--ink-3:#8A93A6;--muted:#8A93A6;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.18);--fill:rgba(255,255,255,.055);--on:#2A303D;
+  --r:20px;--r-s:12px;--bg:#0A0B0F;--surface:#14161D;--raise:#1C1F28;--ink:#F4F6FA;--ink-2:#B8BECB;--ink-3:#8C94A6;--muted:#8C94A6;--line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.16);--fill:rgba(255,255,255,.055);--fill-2:rgba(255,255,255,.1);--on:#2A2E3A;
   --accent:#FF453A;--good:#30D17B;--good-bg:rgba(48,209,123,.13);--win:#30D17B;--win-fill:rgba(48,209,123,.13);--warn:#F5B83D;--warn-fill:rgba(245,184,61,.14);
   --best:#5C9DFF;--best-bg:rgba(92,157,255,.16);--sharp:#5C9DFF;--gold:#F5B301;--gold-bg:rgba(245,179,1,.14);--lift:0 1px 2px rgba(0,0,0,.4),0 20px 44px -24px rgba(0,0,0,.8)}
 @media (prefers-color-scheme:light){html.ui:not([data-theme="dark"]){color-scheme:light;
-  --bg:#F4F5F7;--surface:#FFFFFF;--raise:#F7F8FA;--ink:#0F1523;--ink-2:#424C5E;--ink-3:#5D6678;--muted:#5D6678;--line:rgba(16,24,40,.09);--line-2:rgba(16,24,40,.2);--fill:rgba(16,24,40,.05);--on:#FFFFFF;
+  --fill-2:rgba(16,24,40,.09);--bg:#F4F5F7;--surface:#FFFFFF;--raise:#F7F8FA;--ink:#0F1523;--ink-2:#424C5E;--ink-3:#5D6678;--muted:#5D6678;--line:rgba(16,24,40,.09);--line-2:rgba(16,24,40,.2);--fill:rgba(16,24,40,.05);--on:#FFFFFF;
   --accent:#DC2626;--good:#12894B;--good-bg:rgba(18,137,75,.1);--win:#12753F;--win-fill:rgba(18,117,63,.1);--warn:#8F5F00;--warn-fill:rgba(184,134,11,.13);
   --best:#1F63D6;--best-bg:rgba(31,99,214,.1);--sharp:#1F63D6;--gold:#9A6A00;--gold-bg:rgba(233,175,20,.18);--lift:0 1px 2px rgba(16,27,47,.05),0 16px 40px -24px rgba(16,27,47,.35)}}
 html.ui[data-theme="light"]{color-scheme:light;
-  --bg:#F4F5F7;--surface:#FFFFFF;--raise:#F7F8FA;--ink:#0F1523;--ink-2:#424C5E;--ink-3:#5D6678;--muted:#5D6678;--line:rgba(16,24,40,.09);--line-2:rgba(16,24,40,.2);--fill:rgba(16,24,40,.05);--on:#FFFFFF;
+  --fill-2:rgba(16,24,40,.09);--bg:#F4F5F7;--surface:#FFFFFF;--raise:#F7F8FA;--ink:#0F1523;--ink-2:#424C5E;--ink-3:#5D6678;--muted:#5D6678;--line:rgba(16,24,40,.09);--line-2:rgba(16,24,40,.2);--fill:rgba(16,24,40,.05);--on:#FFFFFF;
   --accent:#DC2626;--good:#12894B;--good-bg:rgba(18,137,75,.1);--win:#12753F;--win-fill:rgba(18,117,63,.1);--warn:#8F5F00;--warn-fill:rgba(184,134,11,.13);
   --best:#1F63D6;--best-bg:rgba(31,99,214,.1);--sharp:#1F63D6;--gold:#9A6A00;--gold-bg:rgba(233,175,20,.18);--lift:0 1px 2px rgba(16,27,47,.05),0 16px 40px -24px rgba(16,27,47,.35)}
 
-/* ---------- floodlights: two lamps above the page, the same on every tab ---------- */
-html body{background-image:
-  radial-gradient(760px 420px at 6% -120px,rgb(var(--lamp-a)/calc(var(--lamp)*var(--lamp-k))),transparent 72%),
-  radial-gradient(900px 460px at 96% -150px,rgb(var(--lamp-b)/calc(var(--lamp)*var(--lamp-k))),transparent 72%)!important;background-repeat:no-repeat!important}
+/* ---------- one soft light at the top of the page, still, the same on every tab ---------- */
+html body{background-image:radial-gradient(70% 340px at 50% -90px,var(--glow),transparent 100%),radial-gradient(38% 220px at 84% -70px,var(--glow-2),transparent 100%)!important;background-repeat:no-repeat!important}
 html{background-color:var(--bg)}html body{background-color:transparent!important}
-/* the lamps of the board, and the beams of four floodlights swaying slowly over the top of the page (ui.js adds both) */
-#ux-led,#ux-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#ux-led{z-index:-1}#ux-fx{z-index:2147483000}
-#ux-sky{position:absolute;inset:0 0 auto;height:620px;overflow:hidden;z-index:-1;pointer-events:none}
-#ux-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,var(--bg) 92%)}
-/* small layers and no masks: a rotating layer this size costs nothing to composite, a masked one drops frames without a GPU */
-#ux-sky i{position:absolute;top:-60px;width:320px;height:700px;margin:0 -160px;transform-origin:50% 0;opacity:calc(var(--lamp)*var(--lamp-k)*1.5);
-  background:conic-gradient(from 180deg at 50% 0,transparent -9deg,rgb(var(--lamp-a)/.9) 0deg,transparent 9deg);animation:ux-sway 17s ease-in-out infinite alternate;will-change:transform}
-#ux-sky i:nth-child(1){left:2%;--r0:-36deg;--r1:-20deg}#ux-sky i:nth-child(2){left:11%;--r0:-10deg;--r1:-24deg;animation-duration:23s;opacity:calc(var(--lamp)*var(--lamp-k)*.9)}
-#ux-sky i:nth-child(3),#ux-sky i:nth-child(4){background:conic-gradient(from 180deg at 50% 0,transparent -9deg,rgb(var(--lamp-b)/.9) 0deg,transparent 9deg)}
-#ux-sky i:nth-child(3){left:98%;--r0:37deg;--r1:20deg;animation-duration:20s}#ux-sky i:nth-child(4){left:89%;--r0:9deg;--r1:25deg;animation-duration:26s;opacity:calc(var(--lamp)*var(--lamp-k)*.9)}
-@keyframes ux-sway{from{transform:rotate(var(--r0))}to{transform:rotate(var(--r1))}}
-@media (max-width:640px){#ux-sky i:nth-child(2),#ux-sky i:nth-child(4){display:none}}
-html.ux-warm body{animation:ux-warm 1.5s ease-out both}
-@keyframes ux-warm{0%{--lamp:0}12%{--lamp:.55}20%{--lamp:.3}100%{--lamp:1}}
 
 /* ---------- the top bar ---------- */
 #tbn{position:sticky;top:0;z-index:40;display:flex;align-items:stretch;gap:22px;height:56px;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));box-sizing:border-box;
@@ -54,7 +39,7 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
 #tbn nav{display:flex;margin:0;padding:0;background:none;border:0;position:static;height:auto;gap:0}
 #tbn nav a{position:relative;display:inline-flex;align-items:center;padding:0 14px;text-decoration:none;color:var(--muted,var(--ink-2));font-size:14px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:color .15s;-webkit-tap-highlight-color:transparent}
 #tbn nav a:hover{color:var(--ink)}#tbn nav a[aria-current]{color:var(--ink)}
-/* the lamp over the tab you are on: a bright filament at the top edge and the light it throws */
+/* a short line in the lamp colour under the tab you are on */
 #tbn .tbn-more{position:relative;display:flex}
 #tbn .tbn-more summary{position:relative;display:inline-flex;align-items:center;padding:0 14px;color:var(--muted,var(--ink-2));font-size:14px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;list-style:none;user-select:none;transition:color .15s;-webkit-tap-highlight-color:transparent}
 #tbn .tbn-more summary::-webkit-details-marker{display:none}
@@ -68,17 +53,15 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
 #tbn .tbn-more div a[aria-current]{color:var(--ux-gold)}
 #tbn:has(.tbn-more[open]){z-index:60}
 #tbn .tbn-m{position:absolute;inset:0;pointer-events:none;view-transition-name:tbn-lamp;z-index:-1}
-#tbn .tbn-m::before{content:"";position:absolute;left:50%;top:-1px;width:34px;height:3px;margin-left:-17px;border-radius:0 0 4px 4px;background:var(--ux-gold);box-shadow:0 0 14px 1px color-mix(in srgb,var(--ux-gold) 75%,transparent)}
-#tbn .tbn-m::after{content:"";position:absolute;inset:0 2px;background:linear-gradient(180deg,color-mix(in srgb,var(--ux-gold) 30%,transparent),transparent 92%);clip-path:polygon(32% 0,68% 0,100% 100%,0 100%)}
-#tbn.beat .tbn-m::after{animation:ux-beat .9s ease-out}#tbn.beat .tbn-m::before{animation:ux-beat .9s ease-out}
+#tbn .tbn-m::before{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--ux-gold)}
+#tbn.beat .tbn-m::before{animation:ux-beat .9s ease-out}
 @keyframes ux-beat{0%{filter:brightness(2.1) saturate(1.3)}100%{filter:none}}
 #tbn .tbn-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 #tbn .tbn-r a{display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13px}
 #tbn .tbn-r button{width:36px;height:36px;min-width:0;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;transition:background .15s,transform .3s var(--ux-ease)}
 #tbn .tbn-r button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}#tbn .tbn-r button:active{transform:scale(.9)}#tbn .tbn-r svg{width:17px;height:17px;display:block}
-#tbn #uiFx[aria-pressed=false]{color:var(--muted,var(--ink-3))}#tbn #uiFx[aria-pressed=true]{color:var(--ux-gold)}#tbn #uiFx[aria-pressed=true] svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ux-gold) 70%,transparent))}
-#tbn::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ux-gold) 70%,transparent) 30%,color-mix(in srgb,var(--accent) 60%,transparent) 70%,transparent);opacity:0;transition:opacity .3s}
-#tbn.up{box-shadow:0 14px 34px -22px rgb(0 0 0/.75)}#tbn.up::after{opacity:1}
+#tbn #uiFx[aria-pressed=false]{color:var(--muted,var(--ink-3))}
+#tbn.up{box-shadow:0 14px 34px -26px rgb(0 0 0/.75)}
 #tbn a:focus-visible,#tbn button:focus-visible{outline:2px solid var(--ux-gold);outline-offset:-3px;border-radius:9px}
 @media (max-width:640px){
   #tbn{gap:2px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));height:52px}
@@ -101,17 +84,17 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
   #tbn .tbn-b{margin:0;gap:0}#tbn .tbn-b svg{width:30px;height:30px}
   #tbn .tbn-t{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:780 19px/1 var(--display);letter-spacing:-.015em;color:var(--ink)}
   #tbn .tbn-r{margin-left:0}#tbn .tbn-r button{width:40px;height:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent)}
-  /* the tab bar: four places, one thumb, the lamp over the one you are on */
-  #tbn nav{position:fixed;left:0;right:0;bottom:0;z-index:50;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  /* the tab bar: five places, one thumb, the lamp over the one you are on */
+  #tbn nav{position:fixed;left:0;right:0;bottom:0;z-index:50;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
     background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line);flex:none;justify-content:normal;view-transition-name:tbb}
   #tbn .tbn-more{display:block;height:var(--tabbar);position:static}
   #tbn nav>a,#tbn .tbn-more summary{height:var(--tabbar);width:100%;padding:0;flex-direction:column;justify-content:center;gap:3px;font-size:10.5px;font-weight:650;letter-spacing:.01em;color:var(--muted);transition:color .15s}
   #tbn .tbn-more summary::after{display:none}
   #tbn nav .tbn-i,#tbn .tbn-more .tbn-i{display:block;width:25px;height:25px;transition:transform .18s var(--ux-ease),filter .2s}
-  #tbn nav a[aria-current],#tbn .tbn-more[data-on] summary,#tbn .tbn-more[open] summary{color:var(--ux-gold)}
-  #tbn nav a[aria-current] .tbn-i,#tbn .tbn-more[data-on] summary .tbn-i{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--ux-gold) 60%,transparent))}
+  #tbn nav a[aria-current],#tbn .tbn-more[data-on] summary,#tbn .tbn-more[open] summary{color:var(--ink)}
+  #tbn nav a[aria-current] .tbn-i,#tbn .tbn-more[data-on] summary .tbn-i{color:var(--ux-gold)}
   #tbn nav>a:active .tbn-i,#tbn .tbn-more summary:active .tbn-i{transform:scale(.82)}
-  #tbn .tbn-m{inset:0 14%}#tbn .tbn-m::after{inset:0 0;opacity:.7}
+  #tbn .tbn-m{display:none}
   /* More is a sheet that rises over the bar, with the page dimmed behind it */
   #tbn .tbn-more[open]::before{content:"";position:fixed;inset:0;z-index:-1;background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:app-fade .2s ease-out}
   #tbn .tbn-more div{position:fixed;top:auto;right:10px;left:10px;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 10px);min-width:0;padding:8px;border-radius:22px;gap:2px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 -10px 50px -12px rgb(0 0 0/.7);animation:app-sheet .26s var(--ux-ease)}
@@ -120,7 +103,7 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
   #tbn .tbn-more div a[aria-current]{background:color-mix(in srgb,var(--ux-gold) 12%,transparent)}#tbn .tbn-more div a[aria-current] .tbn-i{color:var(--ux-gold)}
   #tbn .tbn-more div a:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
   /* sheets that belong to a page rise over the bar; things that float above the page sit above the bar */
-  html.ui .detail.open,html.ui .panel{z-index:55}html.ui .scrim{z-index:54}
+  html.ui .detail.open,html.ui .panel{z-index:55}html.ui .scrim{z-index:54}html.ui .drawer{z-index:55}
   html.ui .toast,html.ui .dock{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 12px)}
   /* a page's own title is already in the bar, so its big tagline shrinks to a line of context */
   html.ui .hero{margin-top:0}
@@ -146,15 +129,8 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
 html.ui h1,html.ui h2,html body :is(.board-heading,.view-h,.head,.portfolio-head) h1,html body .nh-headline,html body .nh-headline h1,html body #nh-title{font-family:var(--display);letter-spacing:-.02em}
 html body,html body :is(button,input,select,textarea),#tbn{text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
 html.ui h1{font-weight:740;font-size:clamp(27px,3.1vw,38px);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
-html.ui h1 em{font-style:normal;color:var(--ink);background:linear-gradient(100deg,var(--ux-gold),#FF7A45 60%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+html.ui h1 em{font-style:normal;color:var(--ink-3)}
 html.ui h2{font-weight:680;letter-spacing:-.015em}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  html.ui h1,html body :is(.board-heading,.view-h) h1,html body #nh-title{background:linear-gradient(100deg,var(--ink) 43%,var(--ux-gold) 48%,#fff 50%,var(--ux-gold) 52%,var(--ink) 57%) 100% 0/340% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-    animation:ux-rise .7s var(--ux-ease) both,ux-sheen 1.5s .35s cubic-bezier(.3,0,.2,1) both}
-  html.ui h1 em,html.ui .op-hero h1 span{-webkit-text-fill-color:transparent}
-}
-@keyframes ux-sheen{from{background-position:100% 0}to{background-position:0 0}}
-@keyframes ux-rise{from{opacity:0;transform:translateY(14px);filter:blur(10px)}}
 @media (forced-colors:active){html body h1{-webkit-text-fill-color:currentColor!important;background:none!important}}
 html body :is(.board-heading,.view-h) h1{font-weight:740!important;font-size:30px!important;letter-spacing:-.025em!important}
 html body .nh-headline,html body .nh-headline h1,html body #nh-title{font-weight:740!important;letter-spacing:-.025em!important}
@@ -183,9 +159,6 @@ html.ui .seg :is(a,button){position:relative;z-index:0}
 html.ui .seg :is(.on,[aria-pressed=true]){background:none!important;box-shadow:none!important;color:var(--ink)}
 html.ui .seg :is(.on,[aria-pressed=true])::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;background:var(--on);box-shadow:0 1px 2px rgb(0 0 0/.22),0 0 0 1px var(--line)}
 
-/* ---------- pointer light on cards ---------- */
-.ux-gl{background-image:radial-gradient(280px circle at var(--mx,50%) var(--my,0),var(--ux-glow),transparent 72%)!important}
-
 /* ---------- a price that just changed ---------- */
 .ux-f{position:relative;isolation:isolate;--c:var(--ux-ln);overflow:hidden}
 .ux-f.up{--c:var(--ux-up)}.ux-f.dn{--c:var(--ux-dn)}
@@ -200,25 +173,12 @@ html.ui .seg :is(.on,[aria-pressed=true])::before{content:"";position:absolute;i
 .ux-roll.down .ux-dg>span{--s:-1}
 @keyframes ux-out{to{transform:translateY(calc(var(--s,1)*-110%));opacity:0}}@keyframes ux-in{from{transform:translateY(calc(var(--s,1)*110%));opacity:0}}
 
-/* ---------- small cards lean toward the pointer ---------- */
-.ux-tl{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transition:transform .08s linear;will-change:transform}
-html.ui :is(.gchip,.pf,.side,.bchip),.op-metrics>div{transition:transform .5s var(--ux-ease)}
-
-/* ---------- a light that travels round the edge of what matters most ---------- */
-@property --ux-a{syntax:"<angle>";inherits:false;initial-value:0deg}
-html.ui #banner{position:relative;--orb:var(--ux-up)}
-html.ui #banner::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
-  background:conic-gradient(from var(--ux-a),transparent 0 68%,rgb(var(--orb)/0) 72%,rgb(var(--orb)/.95) 86%,#fff 89%,rgb(var(--orb)/0) 93%,transparent);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ux-orbit 6s linear infinite}
-@keyframes ux-orbit{to{--ux-a:360deg}}
 
 /* ---------- live, arbitrage ---------- */
 html body #xsport #livePill:not(.stale) .dot{background:rgb(var(--ux-up));position:relative}
 html body #xsport #livePill:not(.stale) .dot::after{content:"";display:block;position:absolute;inset:-1px;border-radius:50%;border:1.5px solid rgb(var(--ux-up));animation:ux-ping 2.6s ease-out infinite}
 @keyframes ux-ping{0%{transform:scale(.8);opacity:.9}70%,100%{transform:scale(3.2);opacity:0}}
 html.ui .live:not(#live){position:relative}
-.chip.arb:not(.unconf){background:linear-gradient(100deg,var(--good) 40%,color-mix(in srgb,var(--good) 45%,#fff) 50%,var(--good) 60%) 120% 0/260% 100%;animation:ux-shine 4.5s ease-in-out infinite}
-@keyframes ux-shine{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 
 /* ---------- moving between tabs, and changing theme ---------- */
 @view-transition{navigation:auto}
@@ -234,7 +194,7 @@ html.ux-vt::view-transition-new(root){animation:ux-iris .6s cubic-bezier(.3,0,.2
 html.ui:has(.op-shell){--op-bg:var(--bg);--op-surface:var(--surface);--op-line:var(--line);--op-ink:var(--ink);--op-muted:var(--muted);--op-accent:var(--gold);--op-green:var(--good);--op-radius:16px}html.ui body:has(.op-shell){font-family:var(--font)}
 html.ui .op-shell{padding-top:34px}html.ui .op-eyebrow,html.ui .eyebrow{font:600 11.5px var(--mono);letter-spacing:.06em;color:var(--gold)}
 html.ui .op-hero h1,html.ui .intro h1{font-size:clamp(30px,4.6vw,54px);line-height:1.02;margin-bottom:16px}
-html.ui .op-hero h1 span{background:linear-gradient(100deg,var(--ux-gold),#FF7A45 60%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+html.ui .op-hero h1 span{color:var(--ink-3)}
 html.ui .op-metrics strong,html.ui .op-price,html.ui .op-edge,html.ui .op-range output{font-family:var(--mono);font-weight:700;letter-spacing:-.04em}
 html.ui .op-metrics{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}html.ui .op-map-panel{background:var(--op-surface)}
 html.ui .op-action{border-radius:10px;background:var(--ink);color:var(--bg)}html.ui .op-action[aria-disabled=true]{background:var(--fill);color:var(--muted)}
@@ -253,25 +213,23 @@ html.ui .board-notifications{--panel:var(--surface);--text:var(--ink);--bg:var(-
 /* ---------- effects off: the device asks for less motion, or the switch in the bar is off ---------- */
 @media (prefers-reduced-motion:reduce){
   @view-transition{navigation:none}
-  html.ux-warm body,#tbn *,.ux-f::after,.ux-dg>span,.chip.arb:not(.unconf),#ux-sky i,html body h1,html.ui #banner::after,#livePill .dot::after,.reel{animation:none!important;transition:none!important}
-  .ux-f::after,.ux-dg>.o,html.ui #banner::after{display:none}.ux-f::before{animation:none;opacity:.5}.ux-tl{transform:none}
+  #tbn *,.ux-f::after,.ux-dg>span,html body h1,#livePill .dot::after,.reel{animation:none!important;transition:none!important}
+  .ux-f::after,.ux-dg>.o{display:none}.ux-f::before{animation:none;opacity:.5}
 }
-html.ux-still.ux-warm body,html.ux-still #tbn *,html.ux-still .ux-f::after,html.ux-still .ux-dg>span,html.ux-still .chip.arb:not(.unconf),html.ux-still #ux-sky i,html.ux-still body h1,html.ux-still #banner::after,html.ux-still #livePill .dot::after{animation:none!important;transition:none!important}
-html.ux-still .ux-f::after,html.ux-still .ux-dg>.o,html.ux-still #banner::after{display:none}html.ux-still .ux-f::before{animation:none;opacity:.5}html.ux-still .ux-tl{transform:none}
+html.ux-still #tbn *,html.ux-still .ux-f::after,html.ux-still .ux-dg>span,html.ux-still body h1,html.ux-still #livePill .dot::after{animation:none!important;transition:none!important}
+html.ux-still .ux-f::after,html.ux-still .ux-dg>.o{display:none}html.ux-still .ux-f::before{animation:none;opacity:.5}
 html.ux-still .live.on i{animation:none}
 
-/* The signature: one gold lamp mark, the same on every page. A diamond leads every "My model" label, a short gold tick
-   sits under every page title, and selection and scrollbars take the lamp colour. Nothing here moves. */
-html.ui h1{background:linear-gradient(90deg,var(--ux-gold),color-mix(in srgb,var(--ux-gold) 0%,transparent)) 0 100%/44px 3px no-repeat;padding-bottom:9px;-webkit-text-fill-color:currentColor}   /* the tick replaces the sheen's background, so the text takes its own colour again */
+/* The signature: a diamond in the lamp colour leads every "My model" label. Selection takes it too; scrollbars stay quiet. */
 html.ui ::selection{background:color-mix(in srgb,var(--ux-gold) 38%,transparent);color:inherit}
-:where(html.ui) *{scrollbar-color:color-mix(in srgb,var(--ux-gold) 42%,transparent) transparent}
-html.ui :is(thead th.minec,.mine h3,tr.minerow .bk,.bt tr.minerow td:first-child,.panel tr.mine th)::before{content:"◆";display:inline-block;margin-right:6px;font-size:.62em;vertical-align:.18em;color:var(--ux-gold);text-shadow:0 0 9px color-mix(in srgb,var(--ux-gold) 70%,transparent)}
+:where(html.ui) *{scrollbar-color:var(--line-2) transparent}
+html.ui :is(thead th.minec,.mine h3,tr.minerow .bk,.bt tr.minerow td:first-child,.panel tr.mine th)::before{content:"◆";display:inline-block;margin-right:6px;font-size:.62em;vertical-align:.18em;color:var(--ux-gold)}
 html.ui :is(td.minec,tr.minerow td,.dtab tr.mine td,.panel tr.mine :is(th,td)){background-image:linear-gradient(90deg,color-mix(in srgb,var(--ux-gold) 9%,transparent),transparent 85%)}
-html.ui .bchip.mine{box-shadow:0 0 0 1px color-mix(in srgb,var(--ux-gold) 30%,transparent),0 6px 18px -10px var(--ux-gold)}
+html.ui .bchip.mine{box-shadow:0 0 0 1px color-mix(in srgb,var(--ux-gold) 30%,transparent)}
 
-/* The spotlight: the table row under the pointer, or holding keyboard focus, lights with a faint wash of the lamp
-   colour. Drawn as a background image so a cell keeps its own colour underneath. Follows the pointer only. */
-:where(html.ui) tbody tr:is(:hover,:focus-within)>*{background-image:linear-gradient(color-mix(in srgb,var(--ux-gold) 10%,transparent),color-mix(in srgb,var(--ux-gold) 10%,transparent))}
+/* The table row under the pointer, or holding keyboard focus, lifts a shade. Drawn as a background image so a cell keeps
+   its own colour underneath. */
+:where(html.ui) tbody tr:is(:hover,:focus-within)>*{background-image:linear-gradient(var(--fill),var(--fill))}
 /* The classic boards are not html.ui pages, so they carry the same mark through their own selectors: the diamond
    on the Model column, lamp-coloured selection and scrollbars, and the spotlight. Their title is not on screen. */
 html:not(.ui) ::selection{background:#F5B30161;color:inherit}

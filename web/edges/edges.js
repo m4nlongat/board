@@ -8,6 +8,7 @@
   const SOON_MS = 3 * 3600e3;
   const decimal = (a) => (a > 0 ? 1 + a / 100 : 1 + 100 / -a);
   const am = (x) => (x == null ? '—' : (x > 0 ? '+' : '') + String(x).replace('-', '−'));
+  const evp = (v) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(1)}%`;
   const money = (v) => (v < 0 ? '−$' : '+$') + Math.abs(v).toFixed(2);
   // American price for a chance, rounded to the side that pays more, so a break-even is never one cent too generous.
   function breakEven(p) { if (!(p > 0 && p < 1)) return null; const v = Math.ceil(p >= 0.5 ? (-100 * p) / (1 - p) - 1e-9 : (100 * (1 - p)) / p - 1e-9); return v > -100 && v < 100 ? 100 : v === -100 ? 100 : v; }
@@ -68,7 +69,7 @@
     model: ['My model agrees', (r) => agrees(r)],
     saved: ['Saved', (r, c) => c.saved.has(betKey(r))],
   };
-  const MINS = [[0, 'Any value'], [1, '$1 or more'], [2, '$2 or more'], [5, '$5 or more']];
+  const MINS = [[0, 'Any value'], [1, '1% or more'], [2, '2% or more'], [5, '5% or more']];
   // skip: leave one filter out, to count what each choice would show with everything else still on.
   function passes(r, f, c, skip) {
     if (c.hidden.has(betKey(r))) return false;
@@ -157,7 +158,7 @@
     const opt = (v, label, count, on, attr) => `<button type="button" ${attr}="${v}" aria-pressed="${on}"${!count && !on && v ? ' class="nil"' : ''}>${label}${v ? `<i>${count}</i>` : ''}</button>`;
     html($('f-sport'), opt('', 'All sports', 0, !f.sport, 'data-sport') + Object.keys(SPORTS).map((k) => opt(k, SPORTS[k], n('sport', (r) => r.sport === k), f.sport === k, 'data-sport')).join(''));
     html($('f-market'), opt('', 'All bets', 0, !f.market, 'data-market') + Object.keys(MARKETS).map((k) => opt(k, MARKETS[k], n('market', (r) => r.market === k), f.market === k, 'data-market')).join(''));
-    html($('quick'), Object.entries(QUICK).map(([k, [label, test]]) => { const on = f.quick.includes(k), x = k === 'saved' ? c.saved.size : n(k, (r) => test(r, c)); return `<button type="button" data-quick="${k}" aria-pressed="${on}"${!x && !on ? ' class="nil"' : ''}>${label}<i>${x}</i></button>`; }).join('') + `<label class="min"><select id="min" aria-label="Minimum value per $100">${MINS.map(([v, l]) => `<option value="${v}"${f.min === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`);
+    html($('quick'), Object.entries(QUICK).map(([k, [label, test]]) => { const on = f.quick.includes(k), x = k === 'saved' ? c.saved.size : n(k, (r) => test(r, c)); return !x && !on ? '' : `<button type="button" data-quick="${k}" aria-pressed="${on}"${!x && !on ? ' class="nil"' : ''}>${label}<i>${x}</i></button>`; }).join('') + `<label class="min"><select id="min" aria-label="Minimum value per $100">${MINS.map(([v, l]) => `<option value="${v}"${f.min === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`);
     // Books, with how many bets each would leave.
     const per = {}; for (const r of all) if (passes(r, f, c, 'books')) (per[r.book] ||= new Set()).add(betKey(r)); for (const b of f.books) per[b] ||= new Set();
     const list = Object.keys(per).sort((a, b) => c.mine.has(b) - c.mine.has(a) || per[b].size - per[a].size || a.localeCompare(b));
@@ -165,7 +166,7 @@
     html($('books-menu'), (list.length ? list.map((b) => `<label><input type="checkbox" value="${esc(b)}"${f.books.includes(b) ? ' checked' : ''}><span>${esc(bookName(b))}</span>${c.mine.has(b) ? '<em>Mine</em>' : ''}<i>${per[b].size}</i></label>`).join('') : '<p>No book has a bet in this view.</p>') + `<div class="mfoot">${f.books.length ? '<button type="button" data-clear="books">Show all books</button>' : ''}<a href="/mybooks">Choose my books</a></div>`);
     // What is on, each removable in one press.
     const on = []; const chip = (k, t) => on.push(`<button type="button" class="on" data-clear="${k}" aria-label="Remove filter: ${esc(t)}">${esc(t)}${ICON.x}</button>`);
-    if (f.q) chip('q', c.query.read.join(' · ') || f.q); if (f.sport) chip('sport', SPORTS[f.sport]); if (f.market) chip('market', MARKETS[f.market]); for (const b of f.books) chip('book:' + b, bookName(b)); if (f.min) chip('min', `$${f.min} or more`); for (const k of f.quick) chip('quick:' + k, QUICK[k][0]);
+    if (f.q) chip('q', c.query.read.join(' · ') || f.q); if (f.sport) chip('sport', SPORTS[f.sport]); if (f.market) chip('market', MARKETS[f.market]); for (const b of f.books) chip('book:' + b, bookName(b)); if (f.min) chip('min', `${f.min}% or more`); for (const k of f.quick) chip('quick:' + k, QUICK[k][0]);
     const total = group(all.filter((r) => !c.hidden.has(betKey(r)))).length, hid = new Set(all.map(betKey).filter((k) => c.hidden.has(k))).size;
     html($('status'), `<span><b>${shown}</b>${on.length ? ` of ${total}` : ''} bet${(on.length ? total : shown) === 1 ? '' : 's'}</span>${on.join('')}${on.length > 1 ? '<button type="button" class="txt" data-clear="all">Clear all</button>' : ''}<span class="end">${hid ? `<button type="button" class="txt" data-clear="hidden">${hid} hidden, show</button>` : ''}${held ? `<span title="Pinnacle and Circa price the same number differently enough that the bet beats one but not the other.">${held} held back: Pinnacle and Circa disagree</span>` : ''}</span>`);
   }
@@ -176,11 +177,14 @@
     const r = g.lead, more = g.rows.length - 1, t = tier(r.evPct), was = seen.get(g.key);
     const tags = [r.live ? '<em class="lv">Live</em>' : '', was?.fresh > now() ? '<em class="nw">New</em>' : '', r.refMovedAt ? '<em class="lt">Late</em>' : '', agrees(r) ? `<em class="mm" title="The price also pays on my model's number: it would need ${am(r.model.fair)}.">My model agrees</em>` : '', c.saved.has(g.key) ? '<em class="sv">Saved</em>' : ''].join('');
     const both = r.references.length > 1;
-    return `<span class="v ${t}"><b>${money(r.evPct)}</b><i style="width:${Math.max(6, Math.round((r.evPct / max) * 100))}%"></i></span>`
+    return `<span class="v ${t}"><b>${evp(r.evPct)}</b><i style="width:${Math.max(6, Math.round((r.evPct / max) * 100))}%"></i></span>`
       + `<span class="b"><b>${esc(r.label)}${tags}</b><small><u>${SPORTS[r.sport]}</u>${esc(r.away)} at ${esc(r.home)}</small></span>`
-      + `<span class="k"><b>${esc(r.bookName || r.book)}</b><small><s class="${both ? 'two' : ''}" title="${both ? 'Beats Pinnacle and Circa' : `Beats ${SHARP[r.references[0]?.book] || 'the sharp book'}`}"></s>${more ? `+${more} more book${more === 1 ? '' : 's'}` : 'Only here'}</small></span>`
-      + `<span class="p"><span data-px="e|${esc(g.key)}" data-v="${esc(r.book)}|${r.odds}">${am(r.odds)}</span></span><span class="w">${esc(starts(r))}</span>`;
+      + `<span class="k">${window.TB.badge(r.book, r.bookName)}<b>${esc(r.bookName || r.book)}</b><small><s class="${both ? 'two' : ''}" title="${both ? 'Beats Pinnacle and Circa' : `Beats ${SHARP[r.references[0]?.book] || 'the sharp book'}`}"></s>${more ? `+${more} more book${more === 1 ? '' : 's'}` : 'Only here'}</small></span>`
+      + `<span class="w">${esc(starts(r))}</span>`;
   }
+  // The price is a button of its own: it puts the bet in the slip. The rest of the row opens the details.
+  const slipOf = (r) => ({ sport: r.sport, gid: r.gameId, mkt: r.market, side: r.side, line: r.line, odds: r.odds, book: r.book, bookName: r.bookName, label: r.label, matchup: `${r.away} @ ${r.home}`, start: r.start, p: r.probability });
+  const addHtml = (g) => { const r = g.lead; return `<button type="button" class="pxb" ${window.TB.attr(slipOf(r))} aria-label="${esc(r.label)}, ${am(r.odds)} at ${esc(r.bookName || r.book)}, add to slip"><span data-px="e|${esc(g.key)}" data-v="${esc(r.book)}|${r.odds}">${am(r.odds)}</span><small>fair ${am(fairPrice(r.probability))}</small></button>`; };
   function paint() {
     const c = ctx(), all = current(), t = c.now;
     let list = sortGroups(group(all.filter((r) => passes(r, f, c))), f.sort);
@@ -194,8 +198,8 @@
     const ul = $('list'), have = new Map([...ul.children].map((li) => [li.dataset.key, li])); let prev = null;
     for (const g of list) {
       let li = have.get(g.key); have.delete(g.key);
-      if (!li) { li = document.createElement('li'); li.dataset.key = g.key; li.innerHTML = '<button type="button" class="row"></button>'; }
-      const b = li.firstChild; html(b, rowHtml(g, c, max));
+      if (!li) { li = document.createElement('li'); li.dataset.key = g.key; li.innerHTML = '<button type="button" class="row"></button><span class="add"></span>'; }
+      const b = li.firstChild; html(b, rowHtml(g, c, max)); html(li.lastChild, addHtml(g));
       if (g.key === sel) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       const next = prev ? prev.nextSibling : ul.firstChild; if (next !== li) ul.insertBefore(li, next); prev = li;
     }
@@ -204,14 +208,14 @@
     paintGone(c, all);
     if (!list.length) emptyState(all, c); else ul.classList.remove('none');
     const best = list.length ? Math.max(...list.map((g) => g.lead.evPct)) : null;
-    $('n-bets').textContent = list.length; $('n-best').textContent = best == null ? '—' : money(best); ages(list);
+    $('n-bets').textContent = list.length; $('n-best').textContent = best == null ? '—' : evp(best); ages(list);
     paintPanel(list, all, c); first = false;
   }
   function ages(list) { const a = list.map((g) => now() - checkedAt(g.lead)).sort((x, y) => x - y); $('n-age').textContent = a.length ? `${ago(a[a.length >> 1])} ago` : '—'; }
   // Nothing left: say which filter is responsible and offer the one that brings the most back.
   function emptyState(all, c) {
     const ul = $('list'); ul.classList.add('none');
-    const tries = [['sport', f.sport && SPORTS[f.sport]], ['market', f.market && MARKETS[f.market]], ['books', f.books.length && 'the book filter'], ['min', f.min && `$${f.min} or more`], ['q', f.q && 'the search'], ...f.quick.map((k) => [k, QUICK[k][0]])].filter((x) => x[1])
+    const tries = [['sport', f.sport && SPORTS[f.sport]], ['market', f.market && MARKETS[f.market]], ['books', f.books.length && 'the book filter'], ['min', f.min && `${f.min}% or more`], ['q', f.q && 'the search'], ...f.quick.map((k) => [k, QUICK[k][0]])].filter((x) => x[1])
       .map(([k, label]) => ({ k, label, n: group(all.filter((r) => passes(r, f, c, k))).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
     const any = f.sport || f.market || f.books.length || f.min || f.q || f.quick.length, clear = (k) => (QUICK[k] ? 'quick:' + k : k);
     const s = !any ? '<b>Nothing beats the sharp price right now.</b><p>Books agree with Pinnacle on every game being watched. This page stays connected and a bet appears here the moment a price breaks away.</p>'
@@ -246,8 +250,8 @@
     const focus = box.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') || document.activeElement.id : null;
     const changed = html(box, `${head(g, isSaved)}
 <div class="pt"><p class="pm">${SPORTS[r.sport]} · ${esc(r.away)} at ${esc(r.home)}</p><h2>${esc(r.label)}</h2><p class="pw" id="pw"></p></div>
-<div class="pp"><div><span class="big">${am(r.odds)}</span><span class="at">${esc(r.bookName || r.book)}</span></div>${r.handoff ? `<a class="go" href="${esc(href)}" target="_blank" rel="noopener">Open ${esc(r.bookName || r.book)} ↗</a>` : `<a class="go" href="/${r.sport}/">${SPORTS[r.sport]} board ›</a>`}</div>
-<dl class="facts"><div><dt>Value per $100</dt><dd class="g">${money(r.evPct)}</dd></div><div><dt>Fair price</dt><dd>${am(fair)}</dd></div><div title="Past this price the bet no longer beats every way of removing the sharp book’s fee."><dt>Worth it down to</dt><dd>${am(floor)}</dd></div></dl>
+<div class="pp"><button type="button" class="pxb add2" ${window.TB.attr(slipOf(r))}>Add to slip</button><div><span class="big">${am(r.odds)}</span><span class="at">${esc(r.bookName || r.book)}</span></div>${r.handoff ? `<a class="go" href="${esc(href)}" target="_blank" rel="noopener">Open ${esc(r.bookName || r.book)} ↗</a>` : `<a class="go" href="/${r.sport}/">${SPORTS[r.sport]} board ›</a>`}</div>
+<dl class="facts"><div><dt>Value</dt><dd class="g">${evp(r.evPct)}</dd></div><div><dt>Fair price</dt><dd>${am(fair)}</dd></div><div title="Past this price the bet no longer beats every way of removing the sharp book’s fee."><dt>Worth it down to</dt><dd>${am(floor)}</dd></div></dl>
 <div id="strip"></div>${notes.join('')}
 <div class="sharp"><h3>Sharp books</h3>${r.references.map((x) => `<p><b>${SHARP[x.book] || esc(x.book)}</b><span>${am(x.odds)}</span><span>${money(x.evLow)} at worst</span></p>`).join('')}<p class="sub">${(r.probability * 100).toFixed(1)}% chance to win${r.references.length > 1 ? '. Both agree.' : '. One sharp price at this number.'}</p></div>
 ${mineBlock(r)}

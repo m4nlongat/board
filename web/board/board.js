@@ -228,10 +228,22 @@
   }
   $('#tape').addEventListener('click', (e) => { const a = e.target.closest('[data-tape]'); if (!a) return; e.preventDefault(); const [id, mk] = a.dataset.tape.split('|'); openGame(id, mk); });
 
+  /* ---------- the slip ---------- */
+  // Any price is a tap into the bet slip. A key is game|market|book|side.
+  function slipItem(key) {
+    const [gid, mk, bk, s] = key.split('|'), g = st.data?.games.find((x) => String(x.id) === gid), m = g?.markets[mk], q = m?.quotes[bk]?.[s]; if (!q || q.suspect || g.state === 'post') return null;
+    const team = s === 'home' ? g.home : g.away, fair = m.fair?.[s], same = mk === 'ml' || atNumber(m, q, s);
+    return { sport: st.sport, gid, mkt: mk, side: s, line: mk === 'ml' ? null : q.line, odds: q.odds, book: bk, bookName: st.data.names[bk] || bk, label: mk === 't' ? `${s === 'over' ? 'Over' : 'Under'} ${q.line}` : mk === 's' ? `${team} ${ln(q.line)}` : `${team} to win`, matchup: `${g.away} @ ${g.home}`, start: g.start, p: fair != null && same ? 1 / dec(fair) : null };
+  }
+  const slipHas = (key) => { if (!window.TB?.slip.items().length) return false; const b = slipItem(key); return !!b && window.TB.slip.has(b); };
+  const slipTap = (e) => { const n = e.target.closest('[data-tap]'); if (!n) return false; const b = slipItem(n.dataset.tap); if (!b) return false; window.TB.slip.toggle(b, n); return true; };
+  addEventListener('tb:slip', () => render());
+
   /* ---------- render ---------- */
   const isMB = (v, s, bk) => !!(v.mbest?.[s] && v.mbest[s].book === bk && v.mbest[s].mev > 0);
   function quoteCell(m, q, side, isBest, isMBest = false, key = null) {
     if (!q) return `<div class="q none">–</div>`;
+    const inSlip = key && slipHas(key);
     const off = !atNumber(m, q, side);
     const lab = st.market === 't' ? `${side === 'over' ? 'o' : 'u'}${q.line}` : st.market === 's' ? ln(q.line) : '';
     const fresh = (q.fresh || 'unverified').toLowerCase();
@@ -239,7 +251,7 @@
     const vsM = st.base === 'model', e = vsM ? (m.model && !m.model.far ? q.mev : null) : q.ev, wild = vsM && e > 15, pos = e > 0 && !q.suspect && !wild;
     const tip = `${wild ? 'More than 15% against my model: a different number or a stale price far more often than value · ' : ''}${q.suspect ? 'Suspect: far off fair, likely stale or suspended · ' : ''}${SRC[q.src] || q.src || 'feed'} · ${fresh}${q.age != null ? ` · ${ago(q.age)} old` : ''}${q.ev != null ? ` · ${sg(q.ev)}% vs fair` : ''}${q.mev != null ? ` · ${sg(q.mev)}% vs my model` : ''}${isMBest ? ' · best against my model' : ''}${off ? ' · different number' : ''}`;
     // A price that beats the yardstick is tinted, deeper the more it beats it. A current price carries no dot; an aging or unconfirmed one does.
-    return `<div class="q${isBest ? ' best' : ''}${isMBest ? ' mbest' : ''}${pos ? (vsM ? ' pos mpos' : ' pos') : ''}${q.suspect ? ' sus' : ''}${off ? ' off' : ''}"${pos ? ` style="--h:${Math.min(30, Math.round(8 + e * 6))}%"` : ''}${key ? ` data-px="${esc(key)}" data-v="${q.line ?? ''}|${q.odds}"` : ''} title="${esc(tip)}">${lab ? `<span class="ln">${esc(lab)}</span>` : ''}<span class="od">${am(q.odds)}</span>${q.suspect || wild ? '<span class="ev sus">?</span>' : e > 0 ? `<span class="ev${vsM ? ' mev' : ''}">+${e}%</span>` : ''}${fresh !== 'fresh' ? `<i class="dot ${fresh}"></i>` : ''}</div>`;
+    return `<div class="q${isBest ? ' best' : ''}${isMBest ? ' mbest' : ''}${pos ? (vsM ? ' pos mpos' : ' pos') : ''}${q.suspect ? ' sus' : ''}${off ? ' off' : ''}${inSlip ? ' inslip' : ''}"${pos ? ` style="--h:${Math.min(30, Math.round(8 + e * 6))}%"` : ''}${key ? ` data-tap="${esc(key)}" data-px="${esc(key)}" data-v="${q.line ?? ''}|${q.odds}"` : ''} title="${esc(tip)}">${lab ? `<span class="ln">${esc(lab)}</span>` : ''}<span class="od">${am(q.odds)}</span>${q.suspect || wild ? '<span class="ev sus">?</span>' : e > 0 ? `<span class="ev${vsM ? ' mev' : ''}">+${e}%</span>` : ''}${fresh !== 'fresh' ? `<i class="dot ${fresh}"></i>` : ''}</div>`;
   }
   // A live game shows its clock and score from the live strip's stream (window.tbLive); until that arrives it says LIVE.
   const liveParts = (id) => { const r = window.tbLive?.get(st.sport, id); return r && r.state === 'in' ? [r.clock || 'LIVE', `${r.away.score}\u2013${r.home.score}`, `${r.away.abbr} ${r.away.score}, ${r.home.abbr} ${r.home.score}`] : ['LIVE', '', '']; };
@@ -335,7 +347,7 @@
     put('#s-games', String(d.games.length)); put('#s-books', String(d.books.filter(allowed).length)); put('#s-prices', prices.toLocaleString()); put('#s-hold', mid == null ? '–' : `${mid.toFixed(1)}%`);
     $('#eyebrow').classList.add('on'); $('#status').textContent = `Updated ${new Date(d.at).toLocaleTimeString()}`;
     $('#board').classList.toggle('is-empty', !!empty);
-    if (phone.matches) { $('#grid').innerHTML = ''; $('#cards').innerHTML = empty ? `<p class="empty">${empty}</p>` : list.map((r) => card(r, books)).join(''); drawer(); return; }
+    if (phone.matches) { $('#grid').innerHTML = ''; $('#cards').innerHTML = empty ? `<p class="empty">${empty}</p>` : list.map(card).join(''); drawer(); return; }
     $('#cards').innerHTML = '';
     if (empty) { $('#grid').style.width = ''; $('#grid').innerHTML = `<tbody><tr><td class="empty">${empty}</td></tr></tbody>`; drawer(); return; }
     const sides = sidesShown();
@@ -353,7 +365,7 @@
       if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="lampc">${blank}</td><td class="bestc">${blank}</td>${mineTd(g, null)}<td class="movec">${blank}</td><td class="splc">${splCell(g)}</td>${books.map(() => `<td class="bkc">${blank}</td>`).join('')}<td class="fill"></td></tr>`;
       const fair = `<td class="fair" title="${esc(v.fairFrom ? `Fair from ${v.fairFrom === 'pin' ? 'Pinnacle' : v.fairFrom === 'circa' ? 'Circa' : v.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => v.fair ? `<div class="q fairq">${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span>` : ''}<span class="od">${am(v.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`;
       const lamp = `<td class="lampc"><div class="c">${sides.map((s) => lamps(g, v, s)).join('')}</div></td>`;
-      const best = `<td class="bestc${v.arb ? ' arbcell' : ''}" title="${esc(v.arb ? arbTip(g, v) : '')}"><div class="c">${sides.map((s) => `<div class="q bestq${st.base === 'model' ? (v.mbest?.[s]?.mev > 0 ? ' pos mpos' : '') : v.best[s]?.ev > 0 ? ' pos' : ''}"><span>${bestHtml(v, s, g)}</span></div>`).join('')}</div></td>`;
+      const best = `<td class="bestc${v.arb ? ' arbcell' : ''}" title="${esc(v.arb ? arbTip(g, v) : '')}"><div class="c">${sides.map((s) => `<div class="q bestq${st.base !== 'model' && v.best[s] && slipHas(`${g.id}|${st.market}|${v.best[s].book}|${s}`) ? ' inslip' : ''}${st.base === 'model' ? (v.mbest?.[s]?.mev > 0 ? ' pos mpos' : '') : v.best[s]?.ev > 0 ? ' pos' : ''}"${st.base !== 'model' && v.best[s] ? ` data-tap="${esc(`${g.id}|${st.market}|${v.best[s].book}|${s}`)}"` : ''}><span>${bestHtml(v, s, g)}</span></div>`).join('')}</div></td>`;
       const mv = `<td class="movec"><div class="c">${sides.map((s) => { const x = move(v, s); return `<div class="q mvq" title="${esc(x.tip)}">${x.html}</div>`; }).join('')}</div></td>`;
       const cells = books.map((bk) => { const Q = v.quotes[bk] || {}; return `<td class="bkc"><div class="c">${sides.map((s) => quoteCell(v, Q[s], s, v.best[s] && Q[s] && Q[s].odds === v.best[s].odds && atNumber(v, Q[s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div></td>`; }).join('');
       const rowHtml = `<tr ${rowAttr} class="${v.arb ? 'arbrow' : ''}${String(g.id) === st.focus ? ' focus' : ''}${String(g.id) === st.open?.gid ? ' opened' : ''}">${gameCell}${fair}${lamp}${best}${mineTd(g, v)}${mv}<td class="splc">${splCell(g)}</td>${cells}<td class="fill"></td></tr>`;
@@ -376,20 +388,17 @@
     return `<span class="spt" title="Tickets">${x.tix ?? '–'}%</span><span class="spm${big ? ' big' : ''}" title="Money">${x.money ?? '–'}%</span><i class="sb${big ? ' big' : ''}" style="--m:${Math.max(0, Math.min(100, +x.money || 0))}%"></i>`;
   }
 
-  // Phone: one card per game. Each side gets its fair price, your best price and the move, then the market in lamps
-  // and the public split; under them your books, best first.
-  function card({ g, v }, books) {
-    const sides = sidesShown();
-    const head = `<header><span class="when">${when(g)}</span>${v?.hold != null ? `<span class="hold" title="Median book margin at this number">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</header>`;
-    const attr = `data-gid="${esc(g.id)}" tabindex="-1"`;
-    if (!v) return `<article class="card" ${attr}>${head}<p class="muted">${esc(g.away)} at ${esc(g.home)}: no ${MKT[st.market]} yet.</p>${g.model?.post?.[st.market] ? `<div class="bchips"><div class="bchip mine"><span class="bn"><i class="sw"></i>My model</span>${sides.map((s) => mineCell(g, null, s)).join('')}</div></div>` : ''}</article>`;
-    const team = (s) => { if (st.market === 't') return `<b>${esc(sideName(g, s))}</b>${s === 'over' ? `<small>${esc(g.away)} at ${esc(g.home)}</small>` : ''}`; const ab = s === 'home' ? g.homeAbbr : g.awayAbbr; return ab ? `<b>${esc(ab)}</b><small>${esc(sideName(g, s))}</small>` : `<b>${esc(sideName(g, s))}</b>`; };
-    const line = (s) => { const x = move(v, s); return `<div class="crow"><div class="team">${team(s)}</div><div class="cfair">${v.fair ? `${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span> ` : ''}${am(v.fair[s])}` : '–'}<small>fair</small></div><div class="cbest">${bestHtml(v, s, g)}</div><div class="cmv" title="${esc(x.tip)}">${x.html}</div><div class="cx">${lamps(g, v, s)}${split(g, s) ? `<div class="cspl" title="${esc(splitTip(g, s))}"><small>tickets · money</small>${splitHtml(g, s)}</div>` : ''}</div></div>`; };
-    const ranked = books.filter((bk) => v.quotes[bk]).sort((a, b) => { const qa = v.quotes[a][sides[0]], qb = v.quotes[b][sides[0]]; return (qb && atNumber(v, qb, sides[0]) ? dec(qb.odds) : 0) - (qa && atNumber(v, qa, sides[0]) ? dec(qa.odds) : 0); });
-    const chips = ranked.map((bk) => `<div class="bchip"><span class="bn">${st.data.colors?.[bk] ? `<i class="sw" style="background:${esc(st.data.colors[bk])}"></i>` : ''}${esc(st.data.names[bk] || bk)}</span>${sides.map((s) => quoteCell(v, v.quotes[bk][s], s, v.best[s] && v.quotes[bk][s] && v.quotes[bk][s].odds === v.best[s].odds && atNumber(v, v.quotes[bk][s], s), isMB(v, s, bk), `${g.id}|${st.market}|${bk}|${s}`)).join('')}</div>`).join('');
-    const mrow = `${readStrip(g, v)}${readDetail(g, v)}`;
-    const mine = `<div class="bchip mine" title="${esc(g.model ? 'My model as a book: its own number and its price with no margin. Not a price you can bet.' : g.modelWhy || '')}"><span class="bn"><i class="sw"></i>My model</span>${g.model ? sides.map((s) => mineCell(g, v, s)).join('') : `<span class="why">${esc(g.modelWhy || 'No number for this game.')}</span>`}</div>`;
-    return `<article class="card${v.arb ? ' arbcard' : ''}${String(g.id) === st.focus ? ' focus' : ''}" ${attr}>${head}${sides.map(line).join('')}${mrow}<div class="bchips">${mine}${chips}</div><div class="cmore">Every book, my model and a stake calculator ›</div></article>`;
+  // Phone: one card per game, both teams against every market at once. Each cell is the best price among your books and
+  // goes in the slip; the rest of the card opens the game.
+  function card({ g, all }) {
+    const mks = ['s', 't', 'ml'].filter((k) => all[k]), arb = Object.values(all).some((v) => v?.arb);
+    const cell = (mk, s) => {
+      const v = all[mk], b = v?.best[s]; if (!b) return '<span class="gx none">\u2013</span>';
+      const key = `${g.id}|${mk}|${b.book}|${s}`, L = mk === 't' ? `${s === 'over' ? 'o' : 'u'}${b.line ?? v.line}` : mk === 's' ? sideLine(v, s, mk) : '', on = slipHas(key);
+      return `<button type="button" class="gx${b.ev > 0 ? ' pos' : ''}" data-tap="${esc(key)}" aria-pressed="${on}" aria-label="${esc(`${mk === 't' ? '' : sideName(g, s)} ${L} ${am(b.odds)} at ${st.data.names[b.book] || b.book}`.trim())}">${L ? `<span>${esc(L)}</span>` : ''}<b data-px="${esc(key)}" data-v="${v.line ?? ''}|${b.odds}">${am(b.odds)}</b>${window.TB ? window.TB.badge(b.book, st.data.names[b.book]) : ''}</button>`;
+    };
+    const live = window.tbLive?.get(st.sport, g.id), team = (s) => { const ab = s === 'home' ? g.homeAbbr : g.awayAbbr, nm = s === 'home' ? g.home : g.away; return `<div class="gn"><b>${esc(ab || nm)}</b>${ab ? `<small>${esc(nm)}</small>` : ''}${live && live.state === 'in' ? `<strong>${esc(String(live[s].score))}</strong>` : ''}</div>`; };
+    return `<article class="card gc${arb ? ' arbcard' : ''}${String(g.id) === st.focus ? ' focus' : ''}" data-gid="${esc(g.id)}" tabindex="-1" style="--n:${mks.length || 1}"><header><span class="when">${when(g)}</span>${mks.map((k) => `<i>${{ s: 'Spread', t: 'Total', ml: 'Winner' }[k]}</i>`).join('')}</header>${mks.length ? [['away', 'over'], ['home', 'under']].map(([s, o]) => `<div class="gr">${team(s)}${mks.map((k) => cell(k, k === 't' ? o : s)).join('')}</div>`).join('') : `<p class="muted">${esc(g.away)} at ${esc(g.home)}: no prices yet.</p>`}<div class="gm2"><span>${arb ? 'Two books cover both sides at a profit' : 'Every book, my model and movement'}</span><b aria-hidden="true">\u203a</b></div></article>`;
   }
 
   /* ---------- game drawer: every book for one game, the model, movement and a stake calculator ---------- */
@@ -454,7 +463,7 @@
     if (!t) return false;
     const k = `${t.dataset.read}|${st.market}`; st.readOpen.has(k) ? st.readOpen.delete(k) : st.readOpen.add(k); render(); return true;
   };
-  const pickRow = (e) => { if (readClick(e)) return; if (e.target.closest('a,button,input,label')) return; const r = e.target.closest('[data-gid]'); if (r) openGame(r.dataset.gid); };
+  const pickRow = (e) => { if (readClick(e) || slipTap(e)) return; if (e.target.closest('a,button,input,label')) return; const r = e.target.closest('[data-gid]'); if (r) openGame(r.dataset.gid); };
   $('#grid').addEventListener('click', pickRow);
   // The column under the pointer lights its heading in the rail, so a price far down the board still says whose it is.
   let lit = -1; const light = (i) => { if (i === lit) return; lit = i; [...$('#headrow').children].forEach((t, n) => t.classList.toggle('at', n === i)); };

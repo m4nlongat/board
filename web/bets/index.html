@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bets · THE.BOARD</title>
+<meta name="description" content="The bets you track: profit, return, record and a calendar, graded from final scores and box scores.">
+<meta name="theme-color" content="#0A0B0F">
+<link rel="stylesheet" href="/board/board.css">
+<link rel="stylesheet" href="/bets/bets.css">
+<!--ui:head-->
+</head>
+<body>
+<!--ui:nav-->
+<main class="bt">
+  <section class="hero"><h1>Bets</h1><div class="b-seg" id="range" role="group" aria-label="Period"></div></section>
+  <div id="empty" hidden></div>
+  <div id="sum" class="b-sum" hidden>
+    <section class="b-card b-profit"><div id="nums"></div><div id="line"></div></section>
+    <section class="b-card b-cal" id="cal"></section>
+  </div>
+  <div id="tools" class="b-tools" hidden><div class="b-seg" id="show" role="group" aria-label="Which bets"></div><span id="risk"></span></div>
+  <div id="list"></div>
+</main>
+<script type="module" src="/bets/bets.js"></script>
+</body>
+</html>

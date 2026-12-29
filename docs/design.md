@@ -79,3 +79,11 @@ again.
 
 Measured on one CPU core with no graphics chip while recording the screen: the Odds page drew 3 to 9 frames a second with effects on and 55 to 61
 with them off. On eight cores it holds 48 or more with effects on and they stay on.
+
+## The slip, and the pages around it
+
+Every price is a tap into one bet slip (`web/ui/slip.js`). Pages render a bet with `TB.attr({...})` and the slip handles the click; the Odds board, with thousands of cells, uses a short `data-tap` key instead. The slip re-reads prices from every book, and a parlay is offered only when one book posts every leg and the legs are different games in one sport.
+
+- One meaning per colour: green is value, a win or the main action; red is a loss; gold is the brand and the selected place.
+- Book badges, price buttons and the last-ten strip are the same component on every page.
+- `/bets` shows only bets the visitor tracked. Game bets grade from final scores and player bets from the game log (`lib/tracked.js`, `lib/form.js`).
