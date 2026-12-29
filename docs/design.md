@@ -43,6 +43,17 @@ The games are the page, so everything above them is kept to two short rows (`web
 `.hero` in `board.css` is shared by Props, My Books, News and Performance, so the slim row is `header.hero` and the
 plain rule stays as those pages need it; `tests/ui.test.js` holds both.
 
+## On a phone it is an app
+
+Up to 760px wide the site drops the website bar and takes the shape of an app. Wider than that nothing changes: the top bar with the lamp stays, because the sticky bars on Props, News and Edges sit at fixed offsets below it.
+
+- **A title bar on top:** the mark, the name of the page you are on, the theme switch. The page's own headline shrinks to a line of context under it, since the bar already says where you are.
+- **A tab bar under the thumb:** Odds, Edges, Props and More, each with a line icon, fixed to the bottom and padded for the home indicator (`env(safe-area-inset-bottom)`). The lamp moves to the active tab and its icon glows.
+- **More is a sheet** that rises over the bar with the page dimmed behind it, one row per page with its icon, and the page you are on is lit.
+- **Sheets sit above the bar:** the player detail on Props and the panel on Edges rise over it (z-index 55); the toast and the stake bar sit above it.
+- **Pressed things press in** (a 3% shrink), taps do not select text or flash, and a page arrives with a short rise while the tab bar stays put (a view transition named `tbb`).
+- **Installed to the home screen** it runs standalone, with the theme colour set for dark and light and no pull-down bounce over the bars.
+
 ## Turning it off
 The switch in the bar (saved as `ui.fx`) and the device's reduced-motion setting both stop everything that moves:
 flashes become a still tint, and the board of lights becomes a still pattern.

@@ -69,3 +69,27 @@ test('the slim header is the odds page\'s alone: the other pages keep their own'
   assert.match(css, /\n\.hero\{display:grid;gap:14px;padding:22px var\(--pad\) 4px\}/);
   for (const page of ['props', 'mybooks', 'news', 'performance']) assert.ok(fs.readFileSync(path.join(root, `web/${page}/index.html`), 'utf8').includes('<section class="hero">'), page);
 });
+
+test('the bar is an app on a phone: an icon and a label for every place, the page title, and the home-screen meta', () => {
+  for (const page of ['odds', 'edges', 'props', 'news', 'performance', 'board', 'mybooks']) {
+    const h = ui.nav(page);
+    assert.equal(h.match(/class="tbn-i"/g).length, 8, `${page}: four tabs and four menu entries each carry an icon`);
+    assert.equal(h.match(/<span class="tbn-t"/g).length, 1);
+  }
+  assert.match(ui.nav('edges'), /<span class="tbn-t" aria-hidden="true">Edges<\/span>/);
+  assert.match(ui.nav('mybooks'), /<span class="tbn-t" aria-hidden="true">My Books<\/span>/);
+  const head = ui.head();
+  for (const m of ['mobile-web-app-capable', 'apple-mobile-web-app-capable']) assert.ok(head.includes(`name="${m}"`), m);
+  assert.equal(head.match(/name="theme-color"/g).length, 2);
+});
+
+test('the phone shell: tab bar fixed to the bottom with the safe area, sheets above it, desktop bar untouched', () => {
+  const css = fs.readFileSync(path.join(root, 'web/ui/ui.css'), 'utf8');
+  const phone = css.slice(css.indexOf('on a phone it is an app'), css.indexOf('/* ---------- headings'));
+  assert.match(phone, /#tbn nav\{position:fixed;left:0;right:0;bottom:0/);
+  assert.match(phone, /env\(safe-area-inset-bottom/);
+  assert.match(phone, /\.tbn-more div\{position:fixed/);
+  assert.match(phone, /\.detail\.open,html\.ui \.panel\{z-index:55\}/);
+  assert.match(css, /\n#tbn \.tbn-i,#tbn \.tbn-t\{display:none\}/);   // a desktop bar stays words only
+  assert.ok(phone.includes('@media (max-width:760px)'));
+});

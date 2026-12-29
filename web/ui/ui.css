@@ -87,6 +87,61 @@ html.ux-warm body{animation:ux-warm 1.5s ease-out both}
   #tbn .tbn-r{gap:2px}#tbn .tbn-r a,#tbn #uiFx{display:none}#tbn .tbn-r button{width:34px;height:44px;border:0}
 }
 
+/* ---------- on a phone it is an app: a title bar on top, the tabs under the thumb ---------- */
+#tbn .tbn-i,#tbn .tbn-t{display:none}
+@media (max-width:760px){
+  :root{--tabbar:58px}
+  html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  html.ui body{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px))}
+  html.ui :is(#tbn,button,summary,[role=button],[role=tab],.seg,.chips,nav){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  html.ui :is(a,button,summary,select,label,[role=button],[role=tab]){touch-action:manipulation}
+  /* the title bar: the mark, where you are, the theme switch */
+  #tbn{gap:10px;height:52px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));align-items:center;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+  #tbn::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--line)}
+  #tbn .tbn-b{margin:0;gap:0}#tbn .tbn-b svg{width:30px;height:30px}
+  #tbn .tbn-t{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:780 19px/1 var(--display);letter-spacing:-.015em;color:var(--ink)}
+  #tbn .tbn-r{margin-left:0}#tbn .tbn-r button{width:40px;height:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+  /* the tab bar: four places, one thumb, the lamp over the one you are on */
+  #tbn nav{position:fixed;left:0;right:0;bottom:0;z-index:50;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line);flex:none;justify-content:normal;view-transition-name:tbb}
+  #tbn .tbn-more{display:block;height:var(--tabbar);position:static}
+  #tbn nav>a,#tbn .tbn-more summary{height:var(--tabbar);width:100%;padding:0;flex-direction:column;justify-content:center;gap:3px;font-size:10.5px;font-weight:650;letter-spacing:.01em;color:var(--muted);transition:color .15s}
+  #tbn .tbn-more summary::after{display:none}
+  #tbn nav .tbn-i,#tbn .tbn-more .tbn-i{display:block;width:25px;height:25px;transition:transform .18s var(--ux-ease),filter .2s}
+  #tbn nav a[aria-current],#tbn .tbn-more[data-on] summary,#tbn .tbn-more[open] summary{color:var(--ux-gold)}
+  #tbn nav a[aria-current] .tbn-i,#tbn .tbn-more[data-on] summary .tbn-i{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--ux-gold) 60%,transparent))}
+  #tbn nav>a:active .tbn-i,#tbn .tbn-more summary:active .tbn-i{transform:scale(.82)}
+  #tbn .tbn-m{inset:0 14%}#tbn .tbn-m::after{inset:0 0;opacity:.7}
+  /* More is a sheet that rises over the bar, with the page dimmed behind it */
+  #tbn .tbn-more[open]::before{content:"";position:fixed;inset:0;z-index:-1;background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:app-fade .2s ease-out}
+  #tbn .tbn-more div{position:fixed;top:auto;right:10px;left:10px;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 10px);min-width:0;padding:8px;border-radius:22px;gap:2px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 -10px 50px -12px rgb(0 0 0/.7);animation:app-sheet .26s var(--ux-ease)}
+  #tbn .tbn-more div a{height:54px;padding:0 14px;gap:14px;align-items:center;border-radius:15px;font-size:16px;font-weight:600;color:var(--ink)}
+  #tbn .tbn-more div a .tbn-i{display:block;width:23px;height:23px;color:var(--muted)}
+  #tbn .tbn-more div a[aria-current]{background:color-mix(in srgb,var(--ux-gold) 12%,transparent)}#tbn .tbn-more div a[aria-current] .tbn-i{color:var(--ux-gold)}
+  #tbn .tbn-more div a:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  /* sheets that belong to a page rise over the bar; things that float above the page sit above the bar */
+  html.ui .detail.open,html.ui .panel{z-index:55}html.ui .scrim{z-index:54}
+  html.ui .toast,html.ui .dock{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 12px)}
+  /* a page's own title is already in the bar, so its big tagline shrinks to a line of context */
+  html.ui .hero{margin-top:0}
+  html.ui .hero h1{font-size:25px!important;line-height:1.08;margin-bottom:6px}
+  html.ui .hero p{font-size:13.5px!important;line-height:1.45}
+  html.ui .nw{padding-top:12px}html.ui .nw .hero{gap:12px}
+  html.ui .dh .close{width:36px!important;height:36px!important;margin:-2px 0 0 auto!important;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);display:grid;place-items:center}html.ui .dh .close svg{width:16px;height:16px}
+  /* pressed things press in */
+  html.ui :is(button,summary,[role=button],[role=tab],.seg>*,.chips>*):not(:disabled):active{transform:scale(.97);transition:transform .07s}
+  /* a page arrives the way a screen does, and the tab bar stays where it is */
+  ::view-transition-old(root){animation:app-out .12s ease-in both}
+  ::view-transition-new(root){animation:app-in .26s cubic-bezier(.2,.8,.2,1) both}
+  ::view-transition-group(tbb){animation:none}
+}
+@keyframes app-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes app-out{to{opacity:0}}
+@keyframes app-fade{from{opacity:0}}
+@keyframes app-sheet{from{opacity:0;transform:translateY(18px) scale(.98)}}
+/* installed to the home screen: no rubber-band over the bars, no text selection on controls */
+@media (display-mode:standalone){html,body{overscroll-behavior-y:contain}}
+
 /* ---------- headings ---------- */
 html.ui h1,html.ui h2,html body :is(.board-heading,.view-h,.head,.portfolio-head) h1,html body .nh-headline,html body .nh-headline h1,html body #nh-title{font-family:var(--display);letter-spacing:-.02em}
 html body,html body :is(button,input,select,textarea),#tbn{text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
