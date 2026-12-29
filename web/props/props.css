@@ -209,3 +209,8 @@ button.so:hover{background:var(--raise)}button.so:focus-visible{outline:2px soli
   .prw .pr{grid-template-columns:38px minmax(0,1fr);grid-template-areas:"f who" "f hx";gap:6px 10px;padding:12px 0 12px 12px}.prw .pr .face{grid-area:f}.prw .pr .hx{grid-area:hx;display:flex;align-items:center;gap:8px}.prw .pr :is(.ch,.r),.prw .pr .ch{display:none}.prw .pr .hx.none{display:none}
   .prw button.so{grid-template-columns:38px minmax(0,1fr);gap:6px 10px;padding:12px 0 12px 12px}.prw .so>:is(.hit,.g){display:none}.prw .so .face{grid-row:1/3}.prw .so .hx{grid-column:2;display:flex;align-items:center;gap:8px}
 }
+.prw{grid-template-columns:minmax(0,1fr) 146px}.sh{grid-template-columns:minmax(146px,1.1fr) 84px minmax(90px,1fr) 48px 146px}.how{margin:14px 2px}
+@media (min-width:861px) and (max-width:1180px){.sh{grid-template-columns:minmax(146px,1fr) 84px 48px 146px}}
+@media (max-width:860px){.prw{grid-template-columns:minmax(0,1fr) 138px}}
+@media (max-width:860px){main.pp .hero{padding-top:12px;padding-bottom:8px}.pxb.bp{padding:7px 9px;column-gap:4px}.pxb.bp>b em{font-size:11.5px;letter-spacing:-.01em}}
+@media (max-width:860px){.prw .hx .hs i{width:4px}.prw .hx .hs{gap:2px}}

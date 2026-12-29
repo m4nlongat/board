@@ -103,7 +103,7 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
   #tbn .tbn-more div a[aria-current]{background:color-mix(in srgb,var(--ux-gold) 12%,transparent)}#tbn .tbn-more div a[aria-current] .tbn-i{color:var(--ux-gold)}
   #tbn .tbn-more div a:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
   /* sheets that belong to a page rise over the bar; things that float above the page sit above the bar */
-  html.ui .detail.open,html.ui .panel{z-index:55}html.ui .scrim{z-index:54}
+  html.ui .detail.open,html.ui .panel{z-index:55}html.ui .scrim{z-index:54}html.ui .drawer{z-index:55}
   html.ui .toast,html.ui .dock{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 12px)}
   /* a page's own title is already in the bar, so its big tagline shrinks to a line of context */
   html.ui .hero{margin-top:0}

@@ -127,3 +127,5 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
   .list li:not(.empty){grid-template-columns:minmax(0,1fr) 96px}.row{grid-template-columns:62px minmax(0,1fr);gap:3px 10px;padding:12px 10px 12px 14px}.row .v{grid-area:1/1/3/2;align-self:center;text-align:left}.v b{font-size:17px}.row .b{grid-area:1/2}.row .k{grid-area:2/2;display:flex;gap:7px;margin-top:4px}.k .bdg{width:20px;height:20px;border-radius:6px;font-size:10px}.row .k small{display:none}.row .k b{font-size:12.5px;color:var(--ink-2)}
   .b em:not(.lv):not(.nw){display:none}.add{padding-right:12px}
 }
+.hd{grid-template-columns:84px minmax(0,1fr) 150px 92px 90px}
+@media (max-width:640px){.ed .hd,.hd{display:none}.status{display:flex;flex-flow:row wrap;justify-content:space-between;gap:4px 12px}}

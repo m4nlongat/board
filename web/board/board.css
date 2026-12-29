@@ -445,3 +445,4 @@ html.ux-still :is(.sports a,.sports a.on span,.sports a.on::after,.eyebrow .puls
 .gx[aria-pressed=true]{background:var(--money)}.gx[aria-pressed=true] :is(b,span:not(.bdg)){color:var(--money-ink)}
 .gm2{display:flex;justify-content:space-between;align-items:center;padding:9px 0 10px;font-size:12px;color:var(--muted)}.gm2 b{font-size:17px;line-height:1}.arbcard .gm2 span{color:var(--money);font-weight:600}
 @media (max-width:760px){header.hero .stats,#spots,.spots,#markets{display:none!important}}
+@media (max-width:760px){.gc .gx{min-width:0}#status{font-size:11px;white-space:nowrap}}
