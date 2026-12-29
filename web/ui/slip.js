@@ -46,7 +46,7 @@
   let doc = load(KEY, {}); if (!Array.isArray(doc.items)) doc = { items: [], mode: 'single' };
   doc.items = doc.items.map(clean).filter(Boolean);
   const books = new Map();   // key -> every book's price at the bet's number, best first; null while loading
-  const keep = () => save(KEY, { items: doc.items, mode: doc.mode, pstake: doc.pstake, pbook: doc.pbook });
+  const keep = () => { save(KEY, { items: doc.items, mode: doc.mode, pstake: doc.pstake, pbook: doc.pbook }); dispatchEvent(new CustomEvent('tb:slip')); };
   const lastStake = () => { const n = Number(load('tb.stake', 25)); return n > 0 ? n : 25; };
   const find = (b) => doc.items.find((x) => keyOf(x) === keyOf(b));
   const same = (a, b) => a && b && keyOf(a) === keyOf(b) && a.book === b.book && a.line === (saneNum(b.line));
