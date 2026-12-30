@@ -16,7 +16,7 @@ const RES = { won: 'Won', lost: 'Lost', push: 'Push', void: 'Void', open: 'Open'
 const S = { bets: null, per: PERIODS.some(([k]) => k === keep.get('tb.bets.per')) ? keep.get('tb.bets.per') : 'all', f: { league: [], book: [], type: [], result: [], grade: [], band: [], beat: false }, day: null, month: null, open: null, view: 'bets', dim: 'league', cal: false, sheet: null, pts: [], sum: null, mine: [], inPer: [], sig: '', i: null };
 
 const cash = (n, sign) => `${n < 0 ? '\u2212' : sign && n > 0 ? '+' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const short = (n) => { const a = Math.abs(n); return `$${a >= 1000 ? `${(a / 1000).toFixed(a >= 10000 ? 0 : 1)}k` : a >= 100 || a % 1 === 0 ? Math.round(a) : a.toFixed(1)}`; };
+const short = (n) => { const a = Math.abs(n); return `$${a >= 1000 ? `${(a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '')}k` : a >= 100 ? Math.round(a) : a.toFixed(1).replace(/\.0$/, '')}`; };
 const pct = (n) => (n == null ? '\u2013' : `${n < 0 ? '\u2212' : n > 0 ? '+' : ''}${Math.abs(n).toFixed(Math.abs(n) >= 1000 ? 0 : 2)}%`);
 const cls = (n) => (n > 0 ? 'up' : n < 0 ? 'dn' : '');
 const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -57,21 +57,21 @@ function title(l) {
   if (pick && (l.mkt === 's' || l.mkt === 'rl' || l.mkt === 'h1s') && num(l)) return [`${pick} ${num(l)}`, st.MARKET[l.mkt]];
   return [l.label || st.MARKET[l.mkt] || 'Bet', ''];
 }
-const name = ([a, m]) => `${esc(a)}${m ? `<i class="dot">\u00b7</i>${esc(m)}` : ''}`;
+const name = ([a, m]) => `${esc(a)}${m ? `<i class="t-sep">\u00b7</i>${esc(m)}` : ''}`;
 const md = (t) => new Date(t).toLocaleDateString([], { month: 'numeric', day: 'numeric' });
 const whenTxt = (t) => { const d = new Date(t), today = d.toDateString() === new Date().toDateString(); return `${today ? 'Today' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`; };
 function sub(l, sport) {
   const t = ab(l), d = Date.parse(l.start || ''), day = Number.isFinite(d) ? md(d) : '', lv = l.mkt === 'prop' ? null : window.tbLive?.get(sport, l.gid), pair = t ? `${t.away} @ ${t.home}` : l.matchup || '';
-  const sc = (a, h) => (t ? `${esc(t.away)}${logo(l.al, 'sm')}<b>${esc(a)}</b><i>\u2013</i><b>${esc(h)}</b>${logo(l.hl, 'sm')}${esc(t.home)}` : `<b>${esc(a)}</b><i>\u2013</i><b>${esc(h)}</b>`);
+  const sc = (a, h) => (t ? `${esc(t.away)} ${logo(l.al, 'sm')}<b>${esc(a)}</b><i>\u2013</i><b>${esc(h)}</b> ${logo(l.hl, 'sm')}${esc(t.home)}` : `<b>${esc(a)}</b><i>\u2013</i><b>${esc(h)}</b>`);
   if (l.final) return `${sc(l.final.a, l.final.h)}<i>\u00b7</i>Final ${day}`;
   if (l.got != null) return `Finished with <b>${esc(l.got)}</b><i>\u00b7</i>${esc(pair)}<i>\u00b7</i>${day}`;
   if (lv && lv.state === 'in') return `<u class="t-live">Live</u>${sc(lv.away.score, lv.home.score)}${lv.clock ? `<i>\u00b7</i>${esc(lv.clock)}` : ''}`;
-  if (l.state && l.state !== 'open') return `${esc(pair)}${day ? `<i>\u00b7</i>${day}` : ''}`;
+  if (l.state && l.state !== 'open') return `${l.state === 'void' ? 'Void<i>\u00b7</i>' : l.state === 'push' ? 'Push<i>\u00b7</i>' : ''}${esc(pair)}${day ? `<i>\u00b7</i>${day}` : ''}`;
   return `${esc(pair)}${Number.isFinite(d) ? `<i>\u00b7</i>${d <= Date.now() ? 'In play' : esc(whenTxt(d))}` : ''}`;
 }
 function legsSay(b) {
-  const n = (k) => b.legs.filter((l) => (k === 'open' ? !l.state || l.state === 'open' : k === 'push' ? l.state === 'push' || l.state === 'void' : l.state === k)).length, out = [];
-  if (n('won')) out.push(plural(n('won'), 'win')); if (n('lost')) out.push(plural(n('lost'), 'loss', 'losses')); if (n('push')) out.push(plural(n('push'), 'push', 'pushes')); if (n('open')) out.push(`${n('open')} open`);
+  const n = (k) => b.legs.filter((l) => (k === 'open' ? !l.state || l.state === 'open' : l.state === k)).length, out = [];
+  if (n('won')) out.push(plural(n('won'), 'win')); if (n('lost')) out.push(plural(n('lost'), 'loss', 'losses')); if (n('push')) out.push(plural(n('push'), 'push', 'pushes')); if (n('void')) out.push(`${n('void')} void`); if (n('open')) out.push(`${n('open')} open`);
   return `${out.join(', ')}<i>\u00b7</i>${esc(st.LEAGUE[b.sport] || '')}`;
 }
 const fairAm = (p) => am(Math.round(p >= 0.5 ? -100 * p / (1 - p) : 100 * (1 - p) / p));

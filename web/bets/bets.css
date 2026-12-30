@@ -4,7 +4,7 @@
 .bt{max-width:1080px;margin:0 auto;padding:22px max(20px,env(safe-area-inset-right)) 110px max(20px,env(safe-area-inset-left));font-family:var(--font)}
 :where(.bt,.t-sheet) button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bt [hidden],.t-sheet[hidden],.t-scrim[hidden]{display:none!important}
-.bt .up{color:var(--money)}.bt .dn{color:var(--loss)}
+:is(.bt,.t-sheet) .up{color:var(--money)}:is(.bt,.t-sheet) .dn{color:var(--loss)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* ---------- the period is the title ---------- */
 .t-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
@@ -109,11 +109,11 @@
 .t-w{min-width:0}
 .t-w>b{display:flex;align-items:center;min-width:0;font-size:15px;font-weight:650;line-height:1.25}
 .t-w>b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.t-w .dot{margin:0 .38em;font-style:normal;color:var(--ink-3)}
+.t-w .t-sep{margin:0 .38em;font-style:normal;color:var(--ink-3)}
 .t-w .b-g{flex:none;vertical-align:0}
 .t-sub{display:block;margin-top:4px;color:var(--ink-3);font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-sub b{color:var(--ink-2);font:600 12.5px/1 var(--mono);font-variant-numeric:tabular-nums}
-.t-sub .lg{display:inline-block;width:14px;height:14px;margin:0 4px;border-radius:0;background:none;vertical-align:-3px}
+.t-sub .lg{display:inline-block;width:14px;height:14px;margin:0 4px 0 0;border-radius:0;background:none;vertical-align:-3px}
 .t-live{margin-right:7px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--accent,var(--ux-gold)) 18%,transparent);color:var(--accent,var(--ux-gold));font-size:10.5px;font-weight:700;letter-spacing:.05em;text-decoration:none;text-transform:uppercase}
 .t-r{text-align:right;white-space:nowrap}
 .t-r b{display:block;font:650 15px/1.25 var(--mono);font-variant-numeric:tabular-nums}
@@ -258,4 +258,6 @@ html.ux-still :is(.t-plot .fg,.t-menu,.t-sheet,.t-scrim){animation:none}html.ux-
   .t-list,.t-brk{margin-inline:-20px;border-radius:0;background:none;box-shadow:none}.t-row{gap:12px;padding:13px 20px}.t-x{display:none}
   .t-mk.n2>i,.t-mk.n3>i,.t-mk>em{box-shadow:0 0 0 2px var(--bg)}
   .t-legs{padding-inline:20px}.t-nums{margin-inline:20px}.b-why,.t-when,.b-act{padding-inline:20px}.t-day{margin:22px 0 6px}.t-brk button{padding-inline:20px}.t-bv{min-width:76px}
+  .t-row>.t-w>b{align-items:flex-start}.t-row>.t-w>b>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}.t-row>.t-w .b-g{margin-top:1px}
+  .b-act span{flex:1 1 100%}.b-act button{flex:1 1 0;padding:0 8px}
   .t-sheet{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:calc(100dvh - 60px);border-radius:26px 26px 0 0;animation-name:ad-up}}

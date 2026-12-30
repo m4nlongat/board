@@ -95,4 +95,4 @@ Every price is a tap into one bet slip (`web/ui/slip.js`). Pages render a bet wi
 
 - One meaning per colour: green is value, a win or the main action; red is a loss; gold is the brand and the selected place.
 - Book badges, price buttons and the last-ten strip are the same component on every page.
-- `/bets` shows only bets the visitor tracked. Game bets grade from final scores and player bets from the game log (`lib/tracked.js`, `lib/form.js`).
+- `/bets` shows only bets the visitor tracked, as a tracker: profit, return, record, a profit line, filters, breakdowns and a calendar (`docs/tracker.md`). Game bets grade from final scores and player bets from the game log (`lib/tracked.js`, `lib/form.js`).
