@@ -192,7 +192,7 @@
   function say(text, back2, link) { undo = back2 || null; toastEl.innerHTML = `<span>${esc(text)}</span>${back2 ? '<button type="button" data-sl="undo">Undo</button>' : ''}${link || ''}`; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 5000); }
 
   /* ---------- saving ---------- */
-  const leg = (b, book, odds) => ({ gid: b.gid, mkt: b.mkt, side: b.side, line: b.line, odds, book, label: b.label, matchup: b.matchup, start: b.start, ...(b.mkt === 'prop' ? { who: b.who, stat: b.stat, name: b.name } : {}) });
+  const leg = (b, book, odds) => ({ gid: b.gid, mkt: b.mkt, side: b.side, line: b.line, odds, book, label: b.label, matchup: b.matchup, start: b.start, ...(b.p > 0 && b.p < 1 ? { p: b.p } : {}), ...(b.mkt === 'prop' ? { who: b.who, stat: b.stat, name: b.name } : {}) });
   const post = (sport, body) => fetch(`/${sport}/api/bets`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Could not save that bet.'); });
   async function track() {
     if (busy) return; busy = true; note = ''; nums(); let done = 0, last = 0;

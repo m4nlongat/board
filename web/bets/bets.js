@@ -1,4 +1,7 @@
-// The Bets page: this device's tracked bets, their profit over time, a month of days, and a result for each.
+// The Bets page: this device's tracked bets, their profit over time, a month of days, a grade for each price and a
+// result for each bet. Quick pick (add.js) adds bets from a picture or a typed line.
+import { ticketGrade, ticketChance, average } from './grade.js';
+import { openAdd, gcls, evTxt } from './add.js';
 const $ = (s) => document.querySelector(s), TB = window.TB, { esc, am, badge } = TB;
 const SP = { nfl: 'NFL', ncaaf: 'NCAAF', nhl: 'NHL', mlb: 'MLB' }, MK = { s: 'Spread', t: 'Total', ml: 'Moneyline', rl: 'Run line', f5: 'First five', tt: 'Team total', h1s: '1st half spread', h1t: '1st half total', prop: 'Player' };
 const S = { bets: null, range: 'all', show: 'all', day: null, month: null, open: null };
@@ -15,10 +18,10 @@ async function load() {
 }
 function draw() {
   const has = S.bets.length > 0; $('#empty').hidden = has; $('#sum').hidden = $('#tools').hidden = $('#range').hidden = !has;
-  if (!has) { $('#list').innerHTML = ''; $('#empty').innerHTML = `<div class="b-none"><b>No bets yet</b><p>Tap any price on the site to put it in your slip, then track it. Your profit, record and calendar build up here, graded from the final scores.</p><div><a class="b-go" href="/edges">See today's edges</a><a class="b-alt" href="/board">Browse the odds</a></div></div>`; return; }
+  if (!has) { $('#list').innerHTML = ''; $('#empty').innerHTML = `<div class="b-none"><b>No bets yet</b><p>Add a slip you already placed with Quick pick above, or tap any price on the site to put it in your slip. Your profit, record and price grades build up here, settled from the final scores.</p><div><a class="b-go" href="/edges">See today's edges</a><a class="b-alt" href="/board">Browse the odds</a></div></div>`; return; }
   seg('#range', [['7', '7 days'], ['30', '30 days'], ['all', 'All time']], S.range); seg('#show', [['all', 'All'], ['open', 'Open'], ['done', 'Settled']], S.show);
-  const mine = S.bets.filter(inRange), set = mine.filter(done).sort((a, b) => at(a) - at(b)), net = set.reduce((s, b) => s + (b.net || 0), 0), risk = set.filter((b) => b.status === 'won' || b.status === 'lost').reduce((s, b) => s + b.stake, 0), n = (k) => set.filter((b) => b.status === k).length, op = S.bets.filter((b) => !done(b));
-  $('#nums').innerHTML = `<small>Profit</small><strong class="${cls(net)}">${cash(net, true)}</strong><dl><div><dt>Return</dt><dd class="${cls(net)}">${risk ? `${net < 0 ? '\u2212' : net > 0 ? '+' : ''}${Math.abs(net / risk * 100).toFixed(1)}%` : '\u2013'}</dd></div><div><dt>Record</dt><dd>${n('won')}-${n('lost')}${n('push') + n('void') ? `-${n('push') + n('void')}` : ''}</dd></div><div><dt>Risked</dt><dd>${cash(risk)}</dd></div></dl>`;
+  const mine = S.bets.filter(inRange), set = mine.filter(done).sort((a, b) => at(a) - at(b)), net = set.reduce((s, b) => s + (b.net || 0), 0), risk = set.filter((b) => b.status === 'won' || b.status === 'lost').reduce((s, b) => s + b.stake, 0), n = (k) => set.filter((b) => b.status === k).length, op = S.bets.filter((b) => !done(b)), avg = average(mine);
+  $('#nums').innerHTML = `<small>Profit</small><strong class="${cls(net)}">${cash(net, true)}</strong><dl><div><dt>Return</dt><dd class="${cls(net)}">${risk ? `${net < 0 ? '\u2212' : net > 0 ? '+' : ''}${Math.abs(net / risk * 100).toFixed(1)}%` : '\u2013'}</dd></div><div><dt>Record</dt><dd>${n('won')}-${n('lost')}${n('push') + n('void') ? `-${n('push') + n('void')}` : ''}</dd></div><div><dt>Risked</dt><dd>${cash(risk)}</dd></div>${avg ? `<div><dt>Price grade</dt><dd title="Average edge of ${avg.n} graded ${avg.n === 1 ? 'bet' : 'bets'}, weighed by stake"><i class="b-g ${gcls(avg)}">${avg.letter}</i>${evTxt(avg)}</dd></div>` : ''}</dl>`;
   line(set); calendar(); $('#risk').innerHTML = op.length ? `<b>${op.length}</b> open, ${cash(op.reduce((s, b) => s + b.stake, 0))} at risk` : ''; list(mine);
 }
 let pts = [];
@@ -39,10 +42,13 @@ function calendar() {
   $('#cal').innerHTML = `<header><button type="button" data-mo="-1" aria-label="Previous month">\u2039</button><b>${m.toLocaleDateString([], { month: 'long', year: 'numeric' })}</b><em class="${cls(sum)}">${sum ? cash(sum, true) : ''}</em><button type="button" data-mo="1" aria-label="Next month">\u203a</button></header><div class="b-days">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<i>${d}</i>`).join('')}${cells}</div>`;
 }
 const RES = { won: 'Won', lost: 'Lost', push: 'Push', void: 'Void', open: 'Open' };
+const fairAm = (p) => am(Math.round(p >= 0.5 ? -100 * p / (1 - p) : 100 * (1 - p) / p));
+// Why a ticket has its grade: the price taken against the fair one, margin removed, as it stood when the bet was tracked.
+const why = (b, g, pc) => (g ? `<i class="b-g ${gcls(g)}">${g.letter}</i><span>Price grade: <b>${evTxt(g)}</b> at ${am(b.odds)} against a fair ${fairAm(pc)} when you tracked it${b.legs.length > 1 ? ', the legs\u2019 fair chances multiplied' : ''}.</span>` : `<i class="b-g g0">\u2013</i><span>No price grade: ${b.legs.length > 1 && b.legs.every((l) => l.p > 0) ? 'two legs share a game, so their chances do not multiply.' : 'no fair price was known for this bet when it was tracked.'}</span>`);
 function item(b) {
-  const L = b.legs, par = L.length > 1, l = L[0], live = !done(b) && window.tbLive?.text(b.sport, l.gid), w = b.net || 0, open = S.open === b.id;
-  const legRow = (x) => `<li class="${esc(x.state)}"><i></i><span><b>${esc(x.label)}</b><small>${esc(x.matchup)}</small></span><em>${am(x.odds)}</em></li>`, fin = !par && (l.got != null ? `finished with ${l.got}` : l.final ? `final ${l.final.a}-${l.final.h}` : '');
-  return `<li class="b-it ${b.status}" data-id="${esc(b.id)}"><button type="button" class="b-main" aria-expanded="${open}">${badge(b.book, TB.bookName(b.book))}<span class="b-w"><b>${esc(par ? `${L.length}-leg parlay` : l.label)}</b><small>${esc(par ? `${SP[b.sport]}, ${TB.bookName(b.book)}` : [SP[b.sport], l.matchup || MK[l.mkt], fin].filter(Boolean).join(' \u00b7 '))}</small>${live ? `<small class="b-live">${esc(live)}</small>` : ''}</span><span class="b-o"><b>${am(b.odds)}</b><small>${cash(b.stake)}</small></span><span class="b-r ${done(b) ? cls(w) : ''}"><b>${done(b) ? (w ? cash(w, true) : RES[b.status]) : cash(toWin(b))}</b><small>${done(b) ? RES[b.status] : 'to win'}</small></span></button>${par ? `<ul class="b-legs">${L.map(legRow).join('')}</ul>` : ''}${open ? `<div class="b-act"><span>${done(b) ? 'Result wrong?' : 'Set the result'}</span>${['won', 'lost', 'push', ...(done(b) ? ['open'] : [])].filter((k) => k !== b.status).map((k) => `<button type="button" data-res="${k}">${k === 'open' ? 'Reopen' : RES[k]}</button>`).join('')}<button type="button" data-del>Delete</button></div>` : ''}</li>`;
+  const L = b.legs, par = L.length > 1, l = L[0], live = !done(b) && window.tbLive?.text(b.sport, l.gid), w = b.net || 0, open = S.open === b.id, g = ticketGrade(b), pc = ticketChance(L);
+  const legRow = (x) => `<li class="${esc(x.state)}"><i></i><span><b>${esc(x.label)}</b><small>${esc(x.matchup)}</small></span>${b.fixed ? '' : `<em>${am(x.odds)}</em>`}</li>`, fin = !par && (l.got != null ? `finished with ${l.got}` : l.final ? `final ${l.final.a}-${l.final.h}` : '');
+  return `<li class="b-it ${b.status}" data-id="${esc(b.id)}"><button type="button" class="b-main" aria-expanded="${open}">${badge(b.book, TB.bookName(b.book))}<span class="b-w"><b>${esc(par ? `${L.length}-leg parlay` : l.label)}${g ? `<i class="b-g ${gcls(g)}" title="Price grade ${g.letter}, ${evTxt(g)}">${g.letter}</i>` : ''}</b><small>${esc(par ? `${SP[b.sport]}, ${TB.bookName(b.book)}` : [SP[b.sport], l.matchup || MK[l.mkt], fin].filter(Boolean).join(' \u00b7 '))}</small>${live ? `<small class="b-live">${esc(live)}</small>` : ''}</span><span class="b-o"><b>${am(b.odds)}</b><small>${cash(b.stake)}</small></span><span class="b-r ${done(b) ? cls(w) : ''}"><b>${done(b) ? (w ? cash(w, true) : RES[b.status]) : cash(toWin(b))}</b><small>${done(b) ? RES[b.status] : 'to win'}</small></span></button>${par ? `<ul class="b-legs">${L.map(legRow).join('')}</ul>` : ''}${open ? `<p class="b-why">${why(b, g, pc)}</p><div class="b-act"><span>${done(b) ? 'Result wrong?' : 'Set the result'}</span>${['won', 'lost', 'push', ...(done(b) ? ['open'] : [])].filter((k) => k !== b.status).map((k) => `<button type="button" data-res="${k}">${k === 'open' ? 'Reopen' : RES[k]}</button>`).join('')}<button type="button" data-del>Delete</button></div>` : ''}</li>`;
 }
 function list(mine) {
   const L = mine.filter((b) => (S.show === 'all' || (S.show === 'open') !== done(b)) && (!S.day || dayKey(at(b)) === S.day)).sort((a, b) => at(b) - at(a)); let h = S.day ? `<button type="button" class="b-clear" data-clear>Showing one day. Show every day</button>` : '', k0 = null;
@@ -53,6 +59,7 @@ async function change(b, opt) { const r = await fetch(`/${b.sport}/api/bets/${b.
 document.addEventListener('click', (e) => {
   const t = e.target.closest('.bt button'); if (!t) return; const d = t.dataset, id = t.closest('[data-id]')?.dataset.id, b = id && S.bets.find((x) => x.id === id);
   if ('retry' in d) return load();
+  if (t.id === 'add') return openAdd();
   if (d.k) { if (t.parentNode.id === 'range') S.range = d.k; else S.show = d.k; return draw(); }
   if (d.mo) { S.month = new Date(S.month.getFullYear(), S.month.getMonth() + Number(d.mo), 1); return calendar(); }
   if (d.day) { S.day = S.day === d.day ? null : d.day; S.range = 'all'; S.show = 'all'; return draw(); }
@@ -61,5 +68,10 @@ document.addEventListener('click', (e) => {
   if (b && 'del' in d) { if (d.sure) return change(b, { method: 'DELETE' }); d.sure = '1'; t.textContent = 'Delete for good?'; return; }
   if (b) { S.open = S.open === id ? null : id; draw(); }
 });
+const pics = (list) => [...(list || [])].filter((f) => f.type.startsWith('image/')), shut = () => !document.documentElement.classList.contains('ad-open');
+document.addEventListener('paste', (e) => { const f = pics(e.clipboardData?.files); if (f.length && shut()) { e.preventDefault(); openAdd(f); } });
+document.addEventListener('dragover', (e) => { if (shut() && [...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', (e) => { if (!shut()) return; const f = pics(e.dataTransfer?.files); if (f.length) { e.preventDefault(); openAdd(f); } });
+if (location.hash === '#add') { history.replaceState(null, '', location.pathname); openAdd(); }
 addEventListener('tb:tracked', load); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 load();
