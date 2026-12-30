@@ -215,6 +215,8 @@ td.splc{border-right:1px solid var(--line)}
 .gt{grid-row:1/3;display:grid;gap:3px;align-content:center;justify-items:start;font-size:11px;line-height:1.15;color:var(--muted);min-width:0}
 .gt .when{font-family:var(--mono);font-weight:600;font-size:11.5px;color:var(--ink-2);white-space:nowrap}
 .tm{display:flex;align-items:center;gap:8px;min-width:0}
+/* team marks: the league's own, on a faint disc so a dark mark still reads on a dark card */
+.lg{flex:none;width:22px;height:22px;object-fit:contain;border-radius:50%;background:radial-gradient(closest-side,var(--disc),transparent)}.tm .lg{width:19px;height:19px}.dhead h2 b{display:inline-flex;align-items:center;gap:10px}.dhead h2 .lg{width:.82em;height:.82em}
 .ab{flex:none;min-width:40px;padding:3px 4px 2px;border-radius:6px;background:var(--fill);border:1px solid var(--line);font:800 10.5px/1 var(--display);letter-spacing:.03em;text-align:center;color:var(--ink)}
 .t{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -437,11 +439,11 @@ html.ux-still :is(.sports a,.sports a.on span,.sports a.on::after,.eyebrow .puls
 .q.inslip,.q.inslip:hover{background:var(--money)!important;box-shadow:none;border-radius:7px}.q.inslip,.q.inslip *{color:var(--money-ink)!important}
 .board{border-radius:var(--r)}
 /* ---------- phone: both teams against every market ---------- */
-.card.gc{margin-bottom:10px;border:0;border-radius:var(--r);padding:10px 12px 0;box-shadow:none;content-visibility:auto;contain-intrinsic-size:auto 158px}
+.card.gc{margin-bottom:10px;border:0;border-radius:var(--r);padding:10px 12px 0;box-shadow:var(--sh-in);background-image:var(--lit);content-visibility:auto;contain-intrinsic-size:auto 158px}
 .gc header,.gr{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),74px);gap:6px;align-items:center}
 .card.gc header{padding:0 0 6px;border:0;background:none}.gc header i{font:500 11px/1 var(--font);font-style:normal;text-align:center;color:var(--muted)}.gc header .when{font-size:12px;white-space:nowrap}
-.gr+.gr{margin-top:6px}.gn{position:relative;min-width:0;padding-right:4px}.gn b{display:block;font:750 16px/1.15 var(--display)}.gn small{display:block;margin-top:2px;font-size:11px;line-height:1.2;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gn strong{position:absolute;right:6px;top:0;font:700 17px/1.1 var(--mono)}
-.gx{position:relative;display:grid;align-content:center;justify-items:start;gap:3px;height:46px;padding:0 6px 0 8px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:500 11.5px/1 var(--mono);font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .12s,background .15s}.gx:active{transform:scale(.95)}.gx span{color:var(--ink-2)}.gx>b{font:700 14px/1 var(--mono)}.gx.pos>b{color:var(--money)}.gx .bdg{position:absolute;right:5px;top:5px;width:16px;height:16px;border-radius:5px;font-size:10px;letter-spacing:-.08em}.gx.none{place-content:center;color:var(--muted)}
+.gr+.gr{margin-top:6px}.gn{position:relative;min-width:0;padding-right:4px}.gn b{display:flex;align-items:center;gap:7px;font:750 16px/1.15 var(--display)}.gn small{display:block;margin-top:2px;font-size:11px;line-height:1.2;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gn strong{position:absolute;right:6px;top:0;font:700 17px/1.1 var(--mono)}
+.gx{position:relative;display:grid;align-content:center;justify-items:start;gap:3px;height:46px;padding:0 6px 0 8px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:500 11.5px/1 var(--mono);font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .12s,background .15s}.gx:active{transform:scale(.95)}.gx span{color:var(--ink-2)}.gx>b{font:700 14px/1 var(--mono)}.gx.pos>b{color:var(--money)}.gx.pos:not([aria-pressed=true]){background:color-mix(in srgb,var(--money) 10%,var(--fill));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--money) 26%,transparent)}.gx .bdg{position:absolute;right:5px;top:5px;width:16px;height:16px;border-radius:5px;font-size:10px;letter-spacing:-.08em}.gx.none{place-content:center;color:var(--muted)}
 .gx[aria-pressed=true]{background:var(--money)}.gx[aria-pressed=true] :is(b,span:not(.bdg)){color:var(--money-ink)}
 .gm2{display:flex;justify-content:space-between;align-items:center;padding:9px 0 10px;font-size:12px;color:var(--muted)}.gm2 b{font-size:17px;line-height:1}.arbcard .gm2 span{color:var(--money);font-weight:600}
 @media (max-width:760px){header.hero .stats,#spots,.spots,#markets{display:none!important}}

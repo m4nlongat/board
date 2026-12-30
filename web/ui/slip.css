@@ -20,7 +20,7 @@ html.ui[data-theme=light]{--money:#12894B;--money-ink:#fff;--loss:#D32F26}
 #slipRoot{--s1:var(--surface,#14161D);--s2:var(--raise,#1C1F28);--t1:var(--ink,#F2F5FA);--t2:var(--ink-2,#B6BDCA);--t3:var(--ink-3,#8A93A6);--ln:var(--line,rgba(255,255,255,.08));--fl:var(--fill,rgba(255,255,255,.055));font-family:var(--font,system-ui);color:var(--t1);font-size:14px;line-height:1.35}
 #slipRoot button{font:inherit;color:inherit;cursor:pointer}
 #slipRoot [hidden]{display:none!important}
-#slipPill{position:fixed;right:22px;bottom:22px;z-index:52;display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border:0;border-radius:24px;background:var(--money);color:var(--money-ink)!important;font-weight:650;box-shadow:0 10px 30px rgba(0,0,0,.38)}
+#slipPill{position:fixed;right:22px;bottom:22px;z-index:52;display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border:0;border-radius:24px;background:var(--money);color:var(--money-ink)!important;font-weight:650;box-shadow:0 10px 30px rgba(0,0,0,.38),0 12px 32px -10px color-mix(in srgb,var(--money) 80%,transparent)}
 #slipPill .sl-n{display:grid;place-items:center;min-width:32px;height:32px;border-radius:16px;background:rgba(0,0,0,.18);font:700 14px/1 var(--mono,system-ui)}
 #slipPill .sl-pw{font:500 13px/1 var(--mono,system-ui);opacity:.78}
 #slipPill .sl-pw:empty{display:none}
@@ -81,7 +81,7 @@ html.ui[data-theme=light]{--money:#12894B;--money-ink:#fff;--loss:#D32F26}
 .sl-go{display:block;width:100%;height:52px;border:0;border-radius:16px;background:var(--money);color:var(--money-ink)!important;font-weight:700!important;font-size:16px!important;letter-spacing:-.01em;transition:transform .12s,opacity .15s}
 .sl-go:active{transform:scale(.985)}.sl-go:disabled{opacity:.4;cursor:default}
 .sl-fine{margin:8px 0 0;text-align:center;color:var(--t3);font-size:12px}
-.sl-none{padding:34px 18px 40px;text-align:center}.sl-none b{font-size:16px}.sl-none p{margin:6px auto 0;max-width:30ch;color:var(--t3)}
+.sl-none{padding:34px 18px 40px;text-align:center}.sl-none b{font-size:16px}.sl-none p{margin:6px auto 0;max-width:30ch;color:var(--t3)}.sl-none a{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 18px;border-radius:14px;background:var(--fill);color:var(--ink);font-weight:650;font-size:14px;text-decoration:none}
 #slipToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:var(--s2);box-shadow:0 0 0 1px var(--ln),0 12px 34px rgba(0,0,0,.4);white-space:nowrap;font-weight:550}
 #slipToast button,#slipToast a{border:0;background:none;padding:0;color:var(--money)!important;font-weight:650!important;text-decoration:none}
 #slipRoot :focus-visible{outline:2px solid var(--t1);outline-offset:2px}#slipRoot .sl-st input:focus-visible{outline:0}

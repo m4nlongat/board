@@ -62,6 +62,15 @@ Three families, each with one job: Archivo Wide for headings and short labels, G
 - **A negative number has a true minus sign**, not a hyphen. The hyphen is 5px wide at the price size and the plus is 7px, so "-115" over "+104" sat ragged; the minus is as wide as the plus. `web/board/board.js` formats every signed number through `sg`, and `mn` fixes the sentences the server writes. Attributes keep the raw numbers. Props already did this.
 - **A half-point prop says "At least 1" and "None"** in its best price, not "1+", which ran into the price as "1++150".
 
+## Depth and light
+
+The pages sit under three soft lights (blue, mint, a trace of gold) at the top of the body. Cards carry one
+inner highlight and one soft shadow (`--sh-card`, `--sh-in`), floating things a glass edge (`--sh-float`). On a
+phone the tab bar is a glass pill that floats over the page, which fades out beneath it. Team marks come from
+the leagues' own sites (ESPN's resizer for football, the NHL's dark or light drawing by theme) and are removed
+if they fail to load, leaving the abbreviation. A price that beats the fair one is tinted mint before it is
+tapped. Quick pick and the price grades are described in `docs/quick-pick.md`.
+
 ## Turning it off
 The switch in the bar (saved as `ui.fx`) and the device's reduced-motion setting both stop everything that moves:
 flashes become a still tint, and the board of lights becomes a still pattern.

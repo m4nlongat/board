@@ -8,9 +8,9 @@
 @font-face{font-family:"Archivo Wide";src:url(/ui/fonts/archivo-wide.woff2) format("woff2");font-weight:560 800;font-display:swap}
 
 
-:root{--display:"Archivo Wide","Geist",ui-sans-serif,system-ui,sans-serif;--glow:rgb(70 104 214/.2);--glow-2:rgb(48 209 123/.07);--ux-up:48 209 123;--ux-dn:255 69 58;--ux-ln:92 157 255;--ux-gold:#F5B301;--ux-ease:cubic-bezier(.2,.8,.2,1)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--glow:rgb(90 130 240/.15);--glow-2:rgb(48 209 123/.08);--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}}
-:root[data-theme="light"]{--glow:rgb(90 130 240/.15);--glow-2:rgb(48 209 123/.08);--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}
+:root{--display:"Archivo Wide","Geist",ui-sans-serif,system-ui,sans-serif;--glow:rgb(76 110 230/.27);--glow-2:rgb(48 209 123/.13);--glow-3:rgb(245 179 1/.07);--sh-card:inset 0 1px 0 rgb(255 255 255/.055),0 22px 44px -30px rgb(0 0 0/.9);--sh-in:inset 0 1px 0 rgb(255 255 255/.055);--sh-float:inset 0 0 0 1px rgb(255 255 255/.13),inset 0 1px 0 rgb(255 255 255/.08),0 16px 40px -12px rgb(0 0 0/.75);--lit:linear-gradient(180deg,rgb(255 255 255/.03),transparent 130px);--disc:rgb(255 255 255/.15);--ux-up:48 209 123;--ux-dn:255 69 58;--ux-ln:92 157 255;--ux-gold:#F5B301;--ux-ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--glow:rgb(90 130 240/.19);--glow-2:rgb(48 209 123/.12);--glow-3:rgb(245 179 1/.08);--sh-card:0 1px 2px rgb(16 24 40/.05),0 16px 36px -24px rgb(16 24 40/.22);--sh-in:0 1px 2px rgb(16 24 40/.05);--sh-float:inset 0 0 0 1px rgb(16 24 40/.1),0 12px 32px -12px rgb(16 24 40/.3);--lit:none;--disc:transparent;--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}}
+:root[data-theme="light"]{--glow:rgb(90 130 240/.19);--glow-2:rgb(48 209 123/.12);--glow-3:rgb(245 179 1/.08);--sh-card:0 1px 2px rgb(16 24 40/.05),0 16px 36px -24px rgb(16 24 40/.22);--sh-in:0 1px 2px rgb(16 24 40/.05);--sh-float:inset 0 0 0 1px rgb(16 24 40/.1),0 12px 32px -12px rgb(16 24 40/.3);--lit:none;--disc:transparent;--ux-up:18 137 75;--ux-dn:220 38 38;--ux-ln:31 99 214;--ux-gold:#C98A00}
 
 html.ui{color-scheme:dark;--font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Num","Geist",ui-sans-serif,system-ui,sans-serif;
   --r:20px;--r-s:12px;--bg:#0A0B0F;--surface:#14161D;--raise:#1C1F28;--ink:#F4F6FA;--ink-2:#B8BECB;--ink-3:#8C94A6;--muted:#8C94A6;--line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.16);--fill:rgba(255,255,255,.055);--fill-2:rgba(255,255,255,.1);--on:#2A2E3A;
@@ -26,7 +26,7 @@ html.ui[data-theme="light"]{color-scheme:light;
   --best:#1F63D6;--best-bg:rgba(31,99,214,.1);--sharp:#1F63D6;--gold:#9A6A00;--gold-bg:rgba(233,175,20,.18);--lift:0 1px 2px rgba(16,27,47,.05),0 16px 40px -24px rgba(16,27,47,.35)}
 
 /* ---------- one soft light at the top of the page, still, the same on every tab ---------- */
-html body{background-image:radial-gradient(70% 340px at 50% -90px,var(--glow),transparent 100%),radial-gradient(38% 220px at 84% -70px,var(--glow-2),transparent 100%)!important;background-repeat:no-repeat!important}
+html body{background-image:radial-gradient(64% 330px at 22% -90px,var(--glow),transparent 100%),radial-gradient(48% 280px at 90% -70px,var(--glow-2),transparent 100%),radial-gradient(40% 210px at 58% -130px,var(--glow-3),transparent 100%)!important;background-repeat:no-repeat!important}
 html{background-color:var(--bg)}html body{background-color:transparent!important}
 
 /* ---------- the top bar ---------- */
@@ -73,7 +73,7 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
 /* ---------- on a phone it is an app: a title bar on top, the tabs under the thumb ---------- */
 #tbn .tbn-i,#tbn .tbn-t{display:none}
 @media (max-width:760px){
-  :root{--tabbar:58px}
+  :root{--tabbar:72px;--tabpill:58px}
   html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
   html.ui body{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px))}
   html.ui :is(#tbn,button,summary,[role=button],[role=tab],.seg,.chips,nav){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -95,6 +95,11 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
   #tbn nav a[aria-current] .tbn-i,#tbn .tbn-more[data-on] summary .tbn-i{color:var(--ux-gold)}
   #tbn nav>a:active .tbn-i,#tbn .tbn-more summary:active .tbn-i{transform:scale(.82)}
   #tbn .tbn-m{display:none}
+  /* the bar floats: a glass pill over the page, which fades out beneath it */
+  #tbn nav{padding:7px max(14px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:linear-gradient(to top,var(--bg) 6%,color-mix(in srgb,var(--bg) 66%,transparent) 60%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0}
+  #tbn nav::before{content:"";position:absolute;z-index:-1;inset:7px 10px calc(7px + env(safe-area-inset-bottom,0px));border-radius:26px;background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--sh-float)}
+  #tbn .tbn-more,#tbn nav>a,#tbn .tbn-more summary{height:var(--tabpill)}
+  #tbn nav a[aria-current] .tbn-i,#tbn .tbn-more[data-on] summary .tbn-i{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--ux-gold) 60%,transparent))}
   /* More is a sheet that rises over the bar, with the page dimmed behind it */
   #tbn .tbn-more[open]::before{content:"";position:fixed;inset:0;z-index:-1;background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:app-fade .2s ease-out}
   #tbn .tbn-more div{position:fixed;top:auto;right:10px;left:10px;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 10px);min-width:0;padding:8px;border-radius:22px;gap:2px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 -10px 50px -12px rgb(0 0 0/.7);animation:app-sheet .26s var(--ux-ease)}

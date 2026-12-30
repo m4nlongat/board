@@ -173,12 +173,16 @@
   const bookName = (b) => names[b] || [...rows.values()].find((r) => r.book === b)?.bookName || b;
 
   // ---------- list ----------
+  // The mark of the team the bet is on; both teams' for a total. From the leagues' own sites, never guessed.
+  const darkNow = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) !== 'light';
+  const logo = (u) => { if (!u || !/^https:\/\/(?:a\.espncdn\.com\/i\/|assets\.nhle\.com\/)/.test(u)) return ''; const src = u.includes('espncdn') ? `https://a.espncdn.com/combiner/i?img=${u.slice(21)}&w=72&h=72` : u.replace(/_(?:light|dark)\.svg$/, darkNow() ? '_dark.svg' : '_light.svg'); return `<img class="lg" src="${esc(src)}" alt="" width="20" height="20" decoding="async" loading="lazy" onerror="this.remove()">`; };
+  const marks = (r) => (r.side === 'home' ? logo(r.homeLogo) : r.side === 'away' ? logo(r.awayLogo) : logo(r.awayLogo) + logo(r.homeLogo));
   function rowHtml(g, c, max) {
     const r = g.lead, more = g.rows.length - 1, t = tier(r.evPct), was = seen.get(g.key);
     const tags = [r.live ? '<em class="lv">Live</em>' : '', was?.fresh > now() ? '<em class="nw">New</em>' : '', r.refMovedAt ? '<em class="lt">Late</em>' : '', agrees(r) ? `<em class="mm" title="The price also pays on my model's number: it would need ${am(r.model.fair)}.">My model agrees</em>` : '', c.saved.has(g.key) ? '<em class="sv">Saved</em>' : ''].join('');
     const both = r.references.length > 1;
     return `<span class="v ${t}"><b>${evp(r.evPct)}</b><i style="width:${Math.max(6, Math.round((r.evPct / max) * 100))}%"></i></span>`
-      + `<span class="b"><b>${esc(r.label)}${tags}</b><small><u>${SPORTS[r.sport]}</u>${esc(r.away)} at ${esc(r.home)}</small></span>`
+      + `<span class="b"><b>${marks(r)}${esc(r.label)}${tags}</b><small><u>${SPORTS[r.sport]}</u>${esc(r.away)} at ${esc(r.home)}</small></span>`
       + `<span class="k">${window.TB.badge(r.book, r.bookName)}<b>${esc(r.bookName || r.book)}</b><small><s class="${both ? 'two' : ''}" title="${both ? 'Beats Pinnacle and Circa' : `Beats ${SHARP[r.references[0]?.book] || 'the sharp book'}`}"></s>${more ? `+${more} more book${more === 1 ? '' : 's'}` : 'Only here'}</small></span>`
       + `<span class="w">${esc(starts(r))}</span>`;
   }
@@ -249,7 +253,7 @@
     if (r.beforeCommission) notes.push('<p class="nt">Exchange price, before any commission your account pays on wins.</p>');
     const focus = box.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') || document.activeElement.id : null;
     const changed = html(box, `${head(g, isSaved)}
-<div class="pt"><p class="pm">${SPORTS[r.sport]} · ${esc(r.away)} at ${esc(r.home)}</p><h2>${esc(r.label)}</h2><p class="pw" id="pw"></p></div>
+<div class="pt"><p class="pm">${SPORTS[r.sport]} · ${esc(r.away)} at ${esc(r.home)}</p><h2>${marks(r)}${esc(r.label)}</h2><p class="pw" id="pw"></p></div>
 <div class="pp"><button type="button" class="pxb add2" ${window.TB.attr(slipOf(r))}>Add to slip</button><div><span class="big">${am(r.odds)}</span><span class="at">${esc(r.bookName || r.book)}</span></div>${r.handoff ? `<a class="go" href="${esc(href)}" target="_blank" rel="noopener">Open ${esc(r.bookName || r.book)} ↗</a>` : `<a class="go" href="/${r.sport}/">${SPORTS[r.sport]} board ›</a>`}</div>
 <dl class="facts"><div><dt>Value</dt><dd class="g">${evp(r.evPct)}</dd></div><div><dt>Fair price</dt><dd>${am(fair)}</dd></div><div title="Past this price the bet no longer beats every way of removing the sharp book’s fee."><dt>Worth it down to</dt><dd>${am(floor)}</dd></div></dl>
 <div id="strip"></div>${notes.join('')}
