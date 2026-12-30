@@ -10,7 +10,7 @@
 <rect x="176" y="86" width="160" height="26" rx="13" fill="#FFC72E"/>
 <g>
 <rect x="126" y="186" width="150" height="48" rx="15" fill="#F5F5F7"/><rect x="298" y="186" width="88" height="48" rx="15" fill="#F5F5F7" fill-opacity=".5"/>
-<rect x="126" y="258" width="150" height="48" rx="15" fill="#F5F5F7"/><rect x="298" y="258" width="88" height="48" rx="15" fill="#FF453A"/>
+<rect x="126" y="258" width="150" height="48" rx="15" fill="#F5F5F7"/><rect x="298" y="258" width="88" height="48" rx="15" fill="#30D17B"/>
 <rect x="126" y="330" width="150" height="48" rx="15" fill="#F5F5F7" fill-opacity=".5"/><rect x="298" y="330" width="88" height="48" rx="15" fill="#F5F5F7" fill-opacity=".5"/>
 </g>
 </svg>
