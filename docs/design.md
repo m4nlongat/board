@@ -71,6 +71,16 @@ the leagues' own sites (ESPN's resizer for football, the NHL's dark or light dra
 if they fail to load, leaving the abbreviation. A price that beats the fair one is tinted mint before it is
 tapped. Quick pick and the price grades are described in `docs/quick-pick.md`.
 
+## Names that two stylesheets can both claim
+
+`board.css` is shared by the Odds page and the classic boards, and its short class names (`.live`, `.dot`, `.up`) are
+styled there as labels and lights. A page that reuses one of those names for something else inherits the look and
+breaks around it: the Performance record section was once `class="live"`, which made it an inline, upper-case, red
+label wider than a phone. Name a section for what it holds (`kept`, `t-sep`), and look at it on a phone before it ships.
+
+On a phone, the game drawer's header puts the date, `Full analysis` and the close button on one line and gives the two
+team names their own line under it. Beside the buttons the home team's abbreviation ran underneath `Full analysis`.
+
 ## Turning it off
 The switch in the bar (saved as `ui.fx`) and the device's reduced-motion setting both stop everything that moves:
 flashes become a still tint, and the board of lights becomes a still pattern.

@@ -80,7 +80,7 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
   html.ui :is(a,button,summary,select,label,[role=button],[role=tab]){touch-action:manipulation}
   /* the title bar: the mark, where you are, the theme switch */
   #tbn{gap:10px;height:52px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));align-items:center;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
-  #tbn::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--line)}
+  #tbn::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--line)}
   #tbn .tbn-b{margin:0;gap:0}#tbn .tbn-b svg{width:30px;height:30px}
   #tbn .tbn-t{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:780 19px/1 var(--display);letter-spacing:-.015em;color:var(--ink)}
   #tbn .tbn-r{margin-left:0}#tbn .tbn-r button{width:40px;height:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent)}

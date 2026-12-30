@@ -205,7 +205,7 @@ button.so:hover{background:var(--raise)}button.so:focus-visible{outline:2px soli
 .bt .pc{border:0;background:none;color:inherit;font:inherit;padding:5px 7px;margin:-5px -7px;border-radius:8px;cursor:pointer}.bt .pc:hover{background:var(--fill-2)}.bt .pc[aria-pressed=true]{background:var(--money);color:var(--money-ink)}
 @media (min-width:861px) and (max-width:1180px){.prw .pr{grid-template-columns:38px minmax(96px,1fr) 84px 48px}.prw .ch,.sh .ax{display:none}.sh{grid-template-columns:minmax(146px,1fr) 84px 48px 132px}}
 @media (max-width:860px){
-  .pp .hero h1{display:none}.sh{display:block}.sh>:not(h2):not(.lean){display:none}.prw{grid-template-columns:minmax(0,1fr) 124px;gap:10px;padding-right:12px}
+  .pp .hero h1,.pp .hero>div:first-child{display:none}.sh{display:block}.sh>:not(h2):not(.lean){display:none}.prw{grid-template-columns:minmax(0,1fr) 124px;gap:10px;padding-right:12px}
   .prw .pr{grid-template-columns:38px minmax(0,1fr);grid-template-areas:"f who" "f hx";gap:6px 10px;padding:12px 0 12px 12px}.prw .pr .face{grid-area:f}.prw .pr .hx{grid-area:hx;display:flex;align-items:center;gap:8px}.prw .pr :is(.ch,.r),.prw .pr .ch{display:none}.prw .pr .hx.none{display:none}
   .prw button.so{grid-template-columns:38px minmax(0,1fr);gap:6px 10px;padding:12px 0 12px 12px}.prw .so>:is(.hit,.g){display:none}.prw .so .face{grid-row:1/3}.prw .so .hx{grid-column:2;display:flex;align-items:center;gap:8px}
 }

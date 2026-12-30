@@ -23,6 +23,9 @@
 .t-ic{display:none;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:var(--fill);color:var(--ink);transition:transform .15s var(--ux-ease)}
 .t-add{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px 0 14px;border:0;border-radius:22px;background:var(--money);color:var(--money-ink);font-weight:700;font-size:15px;box-shadow:0 12px 28px -14px var(--money);transition:transform .15s var(--ux-ease)}
 .t-add:active,.t-ic:active{transform:scale(.95)}
+/* With nothing tracked the Quick pick card below is the one way in, so the header does not offer it twice, and on a phone the title bar already says Bets. */
+.bt.none .t-add{display:none}
+@media (max-width:760px){.bt.none .t-top{margin:0}.bt.none h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 /* ---------- profit, return, record, and the line under them ---------- */
 .t-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .t-perf,.t-cal{min-width:0;border-radius:var(--r);background:var(--surface) var(--lit);box-shadow:var(--sh-card)}
@@ -175,7 +178,7 @@ html.t-open{overflow:hidden}
 .t-sheet>footer button{height:50px;padding:0 20px;border:0;border-radius:16px;background:var(--fill);font-size:15px;font-weight:650}
 .t-sheet>footer .t-done{background:var(--money);color:var(--money-ink);font-weight:750}
 /* ---------- no bets yet ---------- */
-.b-none{max-width:440px;margin:12vh auto 0;text-align:center}.b-none b{font:750 24px/1.2 var(--display)}.b-none p{margin:12px 0 22px;color:var(--ink-2);font-size:15px;line-height:1.5;text-wrap:pretty}.b-none>div{display:flex;justify-content:center;gap:10px}
+.b-none{max-width:440px;margin:min(8vh,64px) auto 0;text-align:center}.b-none b{font:750 24px/1.2 var(--display)}.b-none p{margin:12px 0 22px;color:var(--ink-2);font-size:15px;line-height:1.5;text-wrap:pretty}.b-none>div{display:flex;justify-content:center;gap:10px}
 .b-go,.b-alt{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-radius:16px;background:var(--fill);color:var(--ink);font-weight:650;font-size:15px;text-decoration:none}.bt .b-go{background:var(--money);color:var(--money-ink);box-shadow:0 12px 30px -12px var(--money)}
 :is(.bt,.t-sheet) :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .t-row:focus-visible,.t-brk button:focus-visible,.t-chart:focus-visible{outline-offset:-2px}
@@ -238,7 +241,7 @@ html.ad-open{overflow:hidden}
 .ad :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:760px){.ad{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:calc(100dvh - 26px);border-radius:26px 26px 0 0}.ad>header{padding:20px 18px 12px}.ad h2{font-size:21px}.ad-body{padding:2px 18px 16px}#adFoot{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
   .ad-p{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"g w x" "g o x";gap:8px 12px;align-items:start}.ad-o{justify-self:start}.ad-g{width:56px;height:56px}#adOut h3{flex-direction:column;gap:3px}#adOut h3 small{text-align:left}
-  .b-add{padding:13px 14px;gap:12px}.b-add em{display:none}.b-add small{font-size:12.5px}}
+  .b-add{padding:13px 14px;gap:12px}.b-add em{display:none}.b-add small{font-size:12.5px}.b-none{margin-top:30px}}
 .ad-scrim{animation:app-fade .2s ease-out}.ad{animation:ad-in .26s var(--ux-ease)}@keyframes ad-in{from{opacity:0;transform:translate(-50%,calc(-50% + 14px)) scale(.985)}}
 @media (max-width:760px){.ad{animation-name:ad-up}}@keyframes ad-up{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ad-prog.wait u{animation:none;width:100%!important;opacity:.5}.b-add,.ad-track{transition:none}.ad,.ad-scrim{animation:none}}
