@@ -118,3 +118,35 @@ test('the game drawer opens above its own backdrop on a phone', () => {
   const z = (sel) => Number(css.match(new RegExp(`html\\.ui \\${sel}\\{z-index:(\\d+)`))[1]);
   assert.ok(z('.drawer') > z('.scrim'));
 });
+
+test('polish: the kept record on Performance does not borrow the .live label, so the page fits a phone', () => {
+  const js = fs.readFileSync(new URL('../web/performance/performance.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../web/performance/performance.css', import.meta.url), 'utf8');
+  assert.ok(!/class="[^"]*\blive\b/.test(js) && !/id="live"/.test(js), 'board.css gives .live an inline-flex, uppercase, red label look');
+  assert.match(js, /<section class="card sec kept" id="kept">/);
+  // On a phone its rows are a label and a number with the note under them, not a table that scrolls sideways.
+  assert.match(css, /@media \(max-width:640px\)\{[\s\S]*\.pf \.kept \.rt tr\{display:grid/);
+});
+
+test('polish: one live pill never runs past a phone\'s edge, and Props has no empty block above its tabs', () => {
+  const live = fs.readFileSync(new URL('../web/ui/live.css', import.meta.url), 'utf8');
+  assert.match(live, /@media \(max-width:640px\)\{[^\n]*#lvr \.lv\{max-width:calc\(100vw - 84px\)\}/);
+  assert.match(live, /#lvr \.lv-x\{flex:0 1 auto;min-width:0;/);   // the situation text is what gives way
+  const props = fs.readFileSync(new URL('../web/props/props.css', import.meta.url), 'utf8');
+  assert.match(props, /\.pp \.hero h1,\.pp \.hero>div:first-child\{display:none\}/);
+});
+
+test('polish: with nothing tracked the Bets header does not offer Quick pick a second time', () => {
+  const css = fs.readFileSync(new URL('../web/bets/bets.css', import.meta.url), 'utf8');
+  assert.match(css, /\.bt\.none \.t-add\{display:none\}/);
+  assert.match(css, /@media \(max-width:760px\)\{\.bt\.none \.t-top\{margin:0\}\.bt\.none h1\{position:absolute/);
+  assert.doesNotMatch(css, /\.b-none\{[^}]*margin:12vh/);   // the card above it already sets the empty state apart
+});
+
+test('polish: on a phone the game drawer puts both buttons on the date line, so Full analysis never covers a team name', () => {
+  const css = fs.readFileSync(new URL('../web/board/board.css', import.meta.url), 'utf8');
+  const phone = css.slice(css.indexOf('@media (max-width:760px){'));
+  assert.match(phone, /\.dhead\{display:grid;grid-template-columns:minmax\(0,1fr\) auto auto/);
+  assert.match(phone, /\.dmatch\{display:contents\}/);
+  assert.match(phone, /\.dhead h2\{grid-column:1\/-1;grid-row:2/);
+});
