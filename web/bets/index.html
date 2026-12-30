@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bets · THE.BOARD</title>
-<meta name="description" content="The bets you track: profit, return, record and a calendar, graded from final scores and box scores.">
+<meta name="description" content="Your bet tracker: profit, return and record for any period, a profit line, filters, breakdowns and a calendar, with a grade for every price and results from final scores.">
 <meta name="theme-color" content="#0A0B0F">
 <link rel="stylesheet" href="/board/board.css">
 <link rel="stylesheet" href="/bets/bets.css">
@@ -12,17 +12,33 @@
 </head>
 <body>
 <!--ui:nav-->
-<main class="bt">
-  <section class="hero"><h1>Bets</h1><div class="b-seg" id="range" role="group" aria-label="Period"></div></section>
-  <button type="button" class="b-add" id="add"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6h1.200l1-1.600A1.500 1.500 0 0 1 10 3.700h4a1.500 1.500 0 0 1 1.300.700l1 1.600h1.200A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12.300" r="3.400" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></i><span><b>Quick pick</b><small>Add a picture of a slip, or type a bet. Each one gets a grade for its price.</small></span><em>Add</em></button>
+<main class="bt none">
+  <header class="t-top">
+    <h1><span class="vh">Bets: </span><button type="button" id="per" aria-haspopup="menu" aria-expanded="false" aria-controls="perM"><b id="perT">Bets</b><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 5l4.500 4.500L11.500 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1>
+    <div class="t-acts">
+      <button type="button" class="t-ic" id="flip" aria-pressed="false" aria-label="Show the calendar" hidden></button>
+      <button type="button" class="t-add" id="add" data-add aria-label="Quick pick: add bets from a picture or a typed line" title="Quick pick"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6h1.200l1-1.600A1.500 1.500 0 0 1 10 3.700h4a1.500 1.500 0 0 1 1.300.700l1 1.600h1.200A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.300" r="3.300" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Quick pick</span></button>
+    </div>
+    <div class="t-menu" id="perM" role="menu" aria-label="Period" hidden></div>
+  </header>
   <div id="empty" hidden></div>
-  <div id="sum" class="b-sum" hidden>
-    <section class="b-card b-profit"><div id="nums"></div><div id="line"></div></section>
-    <section class="b-card b-cal" id="cal"></section>
+  <div id="body" hidden>
+    <div class="t-head" id="head">
+      <section class="t-perf" aria-label="Performance">
+        <dl class="t-stats" id="stats"></dl>
+        <div class="t-chart" id="chart"></div>
+      </section>
+      <section class="t-cal" id="cal" aria-label="Calendar"></section>
+    </div>
+    <div class="t-chips" id="chips" role="group" aria-label="Filters"></div>
+    <div class="t-tiles" id="tiles" hidden></div>
+    <div class="t-seg" id="view" role="tablist" aria-label="View"></div>
+    <div id="list" role="tabpanel"></div>
+    <div id="brk" role="tabpanel" hidden></div>
   </div>
-  <div id="tools" class="b-tools" hidden><div class="b-seg" id="show" role="group" aria-label="Which bets"></div><span id="risk"></span></div>
-  <div id="list"></div>
 </main>
+<div class="t-scrim" id="fScrim" hidden></div>
+<section class="t-sheet" id="fSheet" role="dialog" aria-modal="true" aria-labelledby="fT" tabindex="-1" hidden></section>
 <script type="module" src="/bets/bets.js"></script>
 </body>
 </html>
