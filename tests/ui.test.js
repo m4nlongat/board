@@ -150,3 +150,17 @@ test('polish: on a phone the game drawer puts both buttons on the date line, so 
   assert.match(phone, /\.dmatch\{display:contents\}/);
   assert.match(phone, /\.dhead h2\{grid-column:1\/-1;grid-row:2/);
 });
+
+test('the only endless animations are the ones that report something is live or working', () => {
+  const root = new URL('../web/', import.meta.url).pathname;
+  const found = fs.readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.css'))
+    .flatMap((f) => [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/animation:\s*([\w-]+)[^;}]*\binfinite/g)].map((m) => m[1])).sort();
+  assert.deepEqual(found, ['ad-run', 'blink', 'ping', 'pulse', 'reel', 'sk', 'ux-ping']);
+});
+
+test('the bars are named for a page change and at no other time, so their glass can blur', () => {
+  const css = fs.readFileSync(new URL('../web/ui/ui.css', import.meta.url), 'utf8');
+  for (const rule of css.match(/[^{}\n]*\{[^{}]*view-transition-name:t[^{}]*\}/g)) assert.match(rule, /ux-nav/);
+  const lib = fs.readFileSync(new URL('../lib/ui.js', import.meta.url), 'utf8');
+  assert.match(lib, /pageswap/); assert.match(lib, /pagereveal/);
+});

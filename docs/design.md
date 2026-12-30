@@ -14,17 +14,28 @@ Every page wears the same shell, served from `web/ui/` by `lib/ui.js`.
   `ui.dress(html, page)`. The captured boards get the same through `lib/frontend.js`.
 
 ## What moves, and why
-Nothing fires on a timer or at random. Every effect answers a real change in the data, or the pointer.
+An effect has to say something: a number changed, a page changed, a press landed, or something is still working.
+Nothing moves for decoration, and with reduced motion (or the Motion switch off) the movement stops.
 
-| Effect | Fires when |
-| --- | --- |
-| Cell flash: green, red or blue, with rolling digits | A price on screen differs from the last one shown for the same bet. Green is better for the bettor, red worse, blue a new number. |
-| Spark to the lamp, ring on the board of lights | The same, when the move is big: a new number, or at least half a point of implied chance. A one-cent wobble gets a quiet tint only. |
-| Lamp brightens | A spark lands, or a big change happened off screen. |
-| Lights under the pointer, ring from a press, leaning cards | The pointer. |
-| Light runs out across the field, headline rises | A page opens. |
-| Move tape (Odds), under the board | Shows the biggest moves since each game opened; hidden with fewer than four. |
-| Swaying floodlights, travelling border on the arbitrage banner | Always, slowly. |
+| Effect | Fires when | Why it is this way |
+| --- | --- | --- |
+| Cell flash in green, red or blue, rolling digits | A shown price differs from the last one for the same bet | The change is the news. Color says whether it got better, worse, or moved to a new number. |
+| Score roll, gold sweep, event banner | A live score changes | Same, for the game itself. |
+| Lamp flash on the current tab (.9s) | New data arrives | Shows the page is current without a toast. |
+| Lamp glides between tabs (.38s, slight overshoot, desktop) | A tab is chosen | The eye follows where it went. |
+| Page rises into place (phone: .12s out, .26s in) or cross-fades (.2s) | Going to another page | Reads as an app screen. The bars stay put. The old page leaves faster than the new one arrives. |
+| Theme opens as a circle from the button (.6s) | The theme is switched | Ties the change to the press, and softens a full-screen light and dark flip. |
+| Buttons press in (.97) | A press | Confirms the touch before the network answers. |
+| Ping on the live dot, loading shimmer, progress bar, tape on the Odds page | While live, loading, or (tape) while not hovered | The only loops. A test holds this list, so a new loop needs a reason. |
+
+The bars are named for page transitions only while a page is changing. A permanent name stops their glass from
+blurring the page underneath.
+
+## The icon
+A lamp over a board of prices, one of them lit: the site finds the good one. The lit price is green because green
+means value everywhere on the site (red means a loss). It is one drawing, `web/ui/icons/icon.svg`;
+`node tools/build-icons.mjs` makes the PNGs. Desktop icons keep the rounded tile. Apple and Android maskable icons are
+painted to the edges, with the drawing inside the circle a launcher may cut.
 
 To make a number flash, render it with `data-px="a stable key"` and `data-v="line|odds"` inside a container that
 `ui.js` watches. To make a total roll to its new value, add `data-roll`.

@@ -31,7 +31,7 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
 
 /* ---------- the top bar ---------- */
 #tbn{position:sticky;top:0;z-index:40;display:flex;align-items:stretch;gap:22px;height:56px;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));box-sizing:border-box;
-  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);color:var(--ink);font:600 13.5px/1 "Geist",ui-sans-serif,system-ui,sans-serif;view-transition-name:tbn}
+  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);color:var(--ink);font:600 13.5px/1 "Geist",ui-sans-serif,system-ui,sans-serif}
 #tbn *{box-sizing:border-box}
 #tbn .tbn-b{display:inline-flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:var(--ink);font:760 15px/1 var(--display);letter-spacing:.015em}
 #tbn .tbn-b svg{width:27px;height:27px;display:block;transition:transform .45s var(--ux-ease)}#tbn .tbn-b:hover svg{transform:rotate(-8deg) scale(1.06)}
@@ -52,7 +52,7 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
 #tbn .tbn-more div a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #tbn .tbn-more div a[aria-current]{color:var(--ux-gold)}
 #tbn:has(.tbn-more[open]){z-index:60}
-#tbn .tbn-m{position:absolute;inset:0;pointer-events:none;view-transition-name:tbn-lamp;z-index:-1}
+#tbn .tbn-m{position:absolute;inset:0;pointer-events:none;z-index:-1}
 #tbn .tbn-m::before{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--ux-gold)}
 #tbn.beat .tbn-m::before{animation:ux-beat .9s ease-out}
 @keyframes ux-beat{0%{filter:brightness(2.1) saturate(1.3)}100%{filter:none}}
@@ -80,13 +80,14 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
   html.ui :is(a,button,summary,select,label,[role=button],[role=tab]){touch-action:manipulation}
   /* the title bar: the mark, where you are, the theme switch */
   #tbn{gap:10px;height:52px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));align-items:center;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
-  #tbn::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--line)}
+  #tbn::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--line)}
   #tbn .tbn-b{margin:0;gap:0}#tbn .tbn-b svg{width:30px;height:30px}
   #tbn .tbn-t{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:780 19px/1 var(--display);letter-spacing:-.015em;color:var(--ink)}
   #tbn .tbn-r{margin-left:0}#tbn .tbn-r button{width:40px;height:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent)}
   /* the tab bar: five places, one thumb, the lamp over the one you are on */
   #tbn nav{position:fixed;left:0;right:0;bottom:0;z-index:50;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
-    background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line);flex:none;justify-content:normal;view-transition-name:tbb}
+    background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line);flex:none;justify-content:normal}
+  html.ux-nav #tbn nav{view-transition-name:tbb}
   #tbn .tbn-more{display:block;height:var(--tabbar);position:static}
   #tbn nav>a,#tbn .tbn-more summary{height:var(--tabbar);width:100%;padding:0;flex-direction:column;justify-content:center;gap:3px;font-size:10.5px;font-weight:650;letter-spacing:.01em;color:var(--muted);transition:color .15s}
   #tbn .tbn-more summary::after{display:none}
@@ -183,14 +184,15 @@ html.ui .seg :is(.on,[aria-pressed=true])::before{content:"";position:absolute;i
 html body #xsport #livePill:not(.stale) .dot{background:rgb(var(--ux-up));position:relative}
 html body #xsport #livePill:not(.stale) .dot::after{content:"";display:block;position:absolute;inset:-1px;border-radius:50%;border:1.5px solid rgb(var(--ux-up));animation:ux-ping 2.6s ease-out infinite}
 @keyframes ux-ping{0%{transform:scale(.8);opacity:.9}70%,100%{transform:scale(3.2);opacity:0}}
-html.ui .live:not(#live){position:relative}
+html.ui .live{position:relative}
 
 /* ---------- moving between tabs, and changing theme ---------- */
 @view-transition{navigation:auto}
+/* The bars are named only while a page is changing (ui.head adds ux-nav). A name left on all the time cuts them off from
+   the page behind, and their blur then blurs nothing. */
+html.ux-nav #tbn{view-transition-name:tbn}html.ux-nav #tbn .tbn-m{view-transition-name:tbn-lamp}
 ::view-transition-group(tbn-lamp){animation-duration:.38s;animation-timing-function:cubic-bezier(.3,1.2,.4,1)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
-html.ux-vt::view-transition-group(tbn),html.ux-vt::view-transition-group(tbn-lamp){animation:none}
-html.ux-vt #tbn,html.ux-vt #tbn .tbn-m{view-transition-name:none}
+@media (min-width:761px){::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}}   /* on a phone the page rises instead: app-out, app-in */
 html.ux-vt::view-transition-old(root){animation:none}
 html.ux-vt::view-transition-new(root){animation:ux-iris .6s cubic-bezier(.3,0,.2,1)}
 @keyframes ux-iris{from{clip-path:circle(0 at var(--ix,90%) var(--iy,28px))}to{clip-path:circle(150vmax at var(--ix,90%) var(--iy,28px))}}
