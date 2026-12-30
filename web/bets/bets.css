@@ -9,7 +9,7 @@
 .b-seg button{padding:8px 14px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-weight:600;font-size:13px}
 .b-seg button[aria-pressed=true]{background:var(--on,var(--raise));color:var(--ink)}
 .b-sum{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}
-.b-card{border-radius:var(--r);background:var(--surface);padding:20px}
+.b-card{border-radius:var(--r);background:var(--surface) var(--lit);padding:20px;box-shadow:var(--sh-card)}
 #nums>small{color:var(--ink-3);font-size:13px}#nums>strong{display:block;margin:4px 0 14px;font:700 46px/1 var(--mono);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 #nums dl{display:flex;gap:28px;margin:0}#nums dt{color:var(--ink-3);font-size:12px}#nums dd{margin:3px 0 0;font:650 17px/1.1 var(--mono);font-variant-numeric:tabular-nums}
 #line{position:relative;margin-top:18px;touch-action:pan-y}#line svg{display:block;width:100%;height:150px;color:var(--ink-3)}#line svg.up{color:var(--money)}#line svg.dn{color:var(--loss)}
@@ -24,7 +24,7 @@
 .b-days small{font-size:10px;font-weight:600}.b-days .now{box-shadow:inset 0 0 0 1.5px var(--ux-gold)}.b-days [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .b-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px}#risk{color:var(--ink-3);font-size:13px}#risk b{color:var(--ink)}
 .b-day{display:flex;justify-content:space-between;margin:20px 4px 8px;font:600 13px/1.2 var(--font);color:var(--ink-3)}.b-day em{font-family:var(--mono);font-style:normal}
-.b-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.b-it{border-radius:18px;background:var(--surface);overflow:hidden}
+.b-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.b-it{border-radius:18px;background:var(--surface);overflow:hidden;box-shadow:var(--sh-in)}
 .b-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto 92px;gap:14px;align-items:center;width:100%;padding:14px 16px;border:0;background:none;text-align:left}.b-main .bdg{width:32px;height:32px;border-radius:10px;font-size:12px}
 .b-main b,.b-main small{display:block}.b-w b{font-size:15px;font-weight:650;line-height:1.25}.b-w small{margin-top:3px;color:var(--ink-3);font-size:12.5px;line-height:1.35}.b-w .b-live{color:var(--loss);font-weight:600}
 .b-o,.b-r{text-align:right}.b-o b,.b-r b{font:650 15px/1.2 var(--mono);font-variant-numeric:tabular-nums}.b-o small,.b-r small{margin-top:3px;color:var(--ink-3);font-size:12px}
@@ -32,7 +32,7 @@
 .b-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 16px 14px}.b-act span{flex:1 1 120px;color:var(--ink-3);font-size:13px}.b-act button{min-height:38px;padding:0 14px;border:0;border-radius:12px;background:var(--fill);font-weight:600;font-size:13px}.b-act [data-res=won]{color:var(--money)}.b-act [data-res=lost]{color:var(--loss)}
 .b-clear{margin-top:14px;padding:9px 14px;border:0;border-radius:12px;background:var(--fill);font-size:13px!important;font-weight:600!important}
 .b-none{max-width:440px;margin:12vh auto 0;text-align:center}.b-none b{font:750 24px/1.2 var(--display)}.b-none p{margin:12px 0 22px;color:var(--ink-2);font-size:15px;line-height:1.5;text-wrap:pretty}.b-none>div{display:flex;justify-content:center;gap:10px}
-.b-go,.b-alt{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-radius:16px;background:var(--fill);color:var(--ink);font-weight:650;font-size:15px;text-decoration:none}.bt .b-go{background:var(--money);color:var(--money-ink)}
+.b-go,.b-alt{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-radius:16px;background:var(--fill);color:var(--ink);font-weight:650;font-size:15px;text-decoration:none}.bt .b-go{background:var(--money);color:var(--money-ink);box-shadow:0 12px 30px -12px var(--money)}
 .bt :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* ---------- price grades: mint beats the fair price, red is well under it, grey has none ---------- */
 .ga{--g:var(--money)}.gb{--g:var(--ink-2)}.gd{--g:var(--loss)}.g0{--g:var(--ink-3)}
@@ -95,6 +95,9 @@ html.ad-open{overflow:hidden}
 @media (max-width:760px){.ad{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:calc(100dvh - 26px);border-radius:26px 26px 0 0}.ad>header{padding:20px 18px 12px}.ad h2{font-size:21px}.ad-body{padding:2px 18px 16px}#adFoot{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
   .ad-p{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"g w x" "g o x";gap:8px 12px;align-items:start}.ad-o{justify-self:start}.ad-g{width:56px;height:56px}#adOut h3{flex-direction:column;gap:3px}#adOut h3 small{text-align:left}
   .b-add{padding:13px 14px;gap:12px}.b-add em{display:none}.b-add small{font-size:12.5px}#nums dl{flex-wrap:wrap;gap:14px 22px}}
-@media (prefers-reduced-motion:reduce){.ad-prog.wait u{animation:none;width:100%!important;opacity:.5}.b-add,.ad-track{transition:none}}
+.ad-scrim{animation:app-fade .2s ease-out}.ad{animation:ad-in .26s var(--ux-ease)}@keyframes ad-in{from{opacity:0;transform:translate(-50%,calc(-50% + 14px)) scale(.985)}}
+@media (max-width:760px){.ad{animation-name:ad-up}}@keyframes ad-up{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ad-prog.wait u{animation:none;width:100%!important;opacity:.5}.b-add,.ad-track{transition:none}.ad,.ad-scrim{animation:none}}
+html.ux-still .ad,html.ux-still .ad-scrim{animation:none}
 html.ux-still .ad-prog.wait u{animation:none;width:100%!important;opacity:.5}
 @media (max-width:760px){.bt{padding-top:14px}.bt h1{display:none}.bt .hero{justify-content:stretch}.b-seg{flex:1}.b-seg button{flex:1;padding:9px 6px}.b-sum{grid-template-columns:minmax(0,1fr)}.b-tools{flex-direction:column;align-items:stretch}.b-main{gap:11px;padding:13px 14px;grid-template-columns:auto minmax(0,1fr) auto 76px}#nums>strong{font-size:40px}.b-legs{padding-left:57px}}

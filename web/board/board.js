@@ -99,6 +99,9 @@
   const arbBadge = (g, v) => (v?.arb ? `<span class="chip arb${v.arb.confirmed ? '' : ' unconf'}" title="${esc(arbTip(g, v))}">ARB +${v.arb.pct}%</span>` : '');
 
   /* ---------- model ---------- */
+  // A team's mark from the league's own site: sized down by ESPN's resizer, the NHL's dark or light drawing by theme.
+  const darkNow = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) !== 'light';
+  const logo = (u) => { if (!u || !/^https:\/\/(?:a\.espncdn\.com\/i\/|assets\.nhle\.com\/)/.test(u)) return ''; const src = u.includes('espncdn') ? `https://a.espncdn.com/combiner/i?img=${u.slice(21)}&w=72&h=72` : u.replace(/_(?:light|dark)\.svg$/, darkNow() ? '_dark.svg' : '_light.svg'); return `<img class="lg" src="${esc(src)}" alt="" width="22" height="22" decoding="async" onerror="this.remove()">`; };
   const qLab = (mk, side, line) => (mk === 't' ? `${side === 'over' ? 'o' : 'u'}${line}` : mk === 's' ? ln(line) : '');
   const modelLine = (v, s, mk = st.market) => (!v.model ? '' : mk === 'ml' ? `${v.model.p[s]}%` : mk === 't' ? `${s === 'over' ? 'o' : 'u'}${v.model.line}` : ln(s === 'away' ? -v.model.line : v.model.line));
   function modelSay(g) {
@@ -360,7 +363,7 @@
     const mineTd = (g, v) => `<td class="minec"><div class="c">${sides.map((s) => mineCell(g, v, s)).join('')}</div></td>`;
     const splCell = (g) => `<div class="c">${sides.map((s) => `<div class="q splq" title="${esc(splitTip(g, s))}">${splitHtml(g, s)}</div>`).join('')}</div>`;
     const body = list.map(({ g, v }) => {
-      const gameCell = `<td class="game"><div class="g"><div class="gt"><span class="when">${when(g)}</span>${v?.arb ? arbBadge(g, v) : v?.hold != null ? `<span class="hold" title="Median book margin at this number">hold ${v.hold}%</span>` : ''}</div>${[[g.away, g.awayAbbr], [g.home, g.homeAbbr]].map(([n, a]) => `<div class="tm" title="${esc(n)}">${a ? `<b class="ab">${esc(a)}</b>` : ''}<span class="t">${esc(n)}</span></div>`).join('')}</div></td>`;
+      const gameCell = `<td class="game"><div class="g"><div class="gt"><span class="when">${when(g)}</span>${v?.arb ? arbBadge(g, v) : v?.hold != null ? `<span class="hold" title="Median book margin at this number">hold ${v.hold}%</span>` : ''}</div>${[[g.away, g.awayAbbr, g.awayLogo], [g.home, g.homeAbbr, g.homeLogo]].map(([n, a, l]) => `<div class="tm" title="${esc(n)}">${logo(l)}${a ? `<b class="ab">${esc(a)}</b>` : ''}<span class="t">${esc(n)}</span></div>`).join('')}</div></td>`;
       const rowAttr = `data-gid="${esc(g.id)}" tabindex="-1"`;
       if (!v) return `<tr ${rowAttr} class="${String(g.id) === st.focus ? 'focus' : ''}">${gameCell}<td class="fair">${blank}</td><td class="lampc">${blank}</td><td class="bestc">${blank}</td>${mineTd(g, null)}<td class="movec">${blank}</td><td class="splc">${splCell(g)}</td>${books.map(() => `<td class="bkc">${blank}</td>`).join('')}<td class="fill"></td></tr>`;
       const fair = `<td class="fair" title="${esc(v.fairFrom ? `Fair from ${v.fairFrom === 'pin' ? 'Pinnacle' : v.fairFrom === 'circa' ? 'Circa' : v.fairFrom}` : 'Not enough two-way prices for a fair line')}"><div class="c">${sides.map((s) => v.fair ? `<div class="q fairq">${sideLine(v, s) ? `<span class="ln">${esc(sideLine(v, s))}</span>` : ''}<span class="od">${am(v.fair[s])}</span></div>` : '<div class="q none">–</div>').join('')}</div></td>`;
@@ -397,7 +400,7 @@
       const key = `${g.id}|${mk}|${b.book}|${s}`, L = mk === 't' ? `${s === 'over' ? 'o' : 'u'}${b.line ?? v.line}` : mk === 's' ? sideLine(v, s, mk) : '', on = slipHas(key);
       return `<button type="button" class="gx${b.ev > 0 ? ' pos' : ''}" data-tap="${esc(key)}" aria-pressed="${on}" aria-label="${esc(`${mk === 't' ? '' : sideName(g, s)} ${L} ${am(b.odds)} at ${st.data.names[b.book] || b.book}`.trim())}">${L ? `<span>${esc(L)}</span>` : ''}<b data-px="${esc(key)}" data-v="${v.line ?? ''}|${b.odds}">${am(b.odds)}</b>${window.TB ? window.TB.badge(b.book, st.data.names[b.book]) : ''}</button>`;
     };
-    const live = window.tbLive?.get(st.sport, g.id), team = (s) => { const ab = s === 'home' ? g.homeAbbr : g.awayAbbr, nm = s === 'home' ? g.home : g.away; return `<div class="gn"><b>${esc(ab || nm)}</b>${ab ? `<small>${esc(nm)}</small>` : ''}${live && live.state === 'in' ? `<strong>${esc(String(live[s].score))}</strong>` : ''}</div>`; };
+    const live = window.tbLive?.get(st.sport, g.id), team = (s) => { const ab = s === 'home' ? g.homeAbbr : g.awayAbbr, nm = s === 'home' ? g.home : g.away; return `<div class="gn"><b>${logo(s === 'home' ? g.homeLogo : g.awayLogo)}${esc(ab || nm)}</b>${ab ? `<small>${esc(nm)}</small>` : ''}${live && live.state === 'in' ? `<strong>${esc(String(live[s].score))}</strong>` : ''}</div>`; };
     return `<article class="card gc${arb ? ' arbcard' : ''}${String(g.id) === st.focus ? ' focus' : ''}" data-gid="${esc(g.id)}" tabindex="-1" style="--n:${mks.length || 1}"><header><span class="when">${when(g)}</span>${mks.map((k) => `<i>${{ s: 'Spread', t: 'Total', ml: 'Winner' }[k]}</i>`).join('')}</header>${mks.length ? [['away', 'over'], ['home', 'under']].map(([s, o]) => `<div class="gr">${team(s)}${mks.map((k) => cell(k, k === 't' ? o : s)).join('')}</div>`).join('') : `<p class="muted">${esc(g.away)} at ${esc(g.home)}: no prices yet.</p>`}<div class="gm2"><span>${arb ? 'Two books cover both sides at a profit' : 'Every book, my model and movement'}</span><b aria-hidden="true">\u203a</b></div></article>`;
   }
 
@@ -421,7 +424,7 @@
     if (!g) { $('#dbody').innerHTML = '<p class="muted">This game is no longer on the board.</p>'; return; }
     const mk = st.open.mk, v = view(g.markets[mk]), abbr = g.awayAbbr && g.homeAbbr;
     $('.dhead').innerHTML = `<div class="dmatch"><div class="when">${when(g)}${v?.hold != null ? `<span title="Median book margin at this number">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</div>
-      <h2 id="dtitle"${abbr ? '' : ' class="long"'}>${abbr ? `<b>${esc(g.awayAbbr)}</b><i>at</i><b>${esc(g.homeAbbr)}</b>` : `${esc(g.away)} <i>at</i> ${esc(g.home)}`}</h2>${abbr ? `<p>${esc(g.away)} at ${esc(g.home)}</p>` : ''}</div>
+      <h2 id="dtitle"${abbr ? '' : ' class="long"'}>${abbr ? `<b>${logo(g.awayLogo)}${esc(g.awayAbbr)}</b><i>at</i><b>${logo(g.homeLogo)}${esc(g.homeAbbr)}</b>` : `${esc(g.away)} <i>at</i> ${esc(g.home)}`}</h2>${abbr ? `<p>${esc(g.away)} at ${esc(g.home)}</p>` : ''}</div>
       <a class="full" href="/${st.sport}/#game/${encodeURIComponent(g.id)}">Full analysis ›</a><button class="x" id="dclose" aria-label="Close">×</button>`;
     $('.dtabs').innerHTML = Object.keys(MKT).filter((k) => g.markets[k]).map((k) => `<button data-dm="${k}" class="${k === mk ? 'on' : ''}" role="tab" aria-selected="${k === mk}">${MKT[k][0].toUpperCase() + MKT[k].slice(1)}</button>`).join('');
     if (!v) { $('#dbody').innerHTML = `<p class="dmodel">${modelSay(g)}</p><p class="muted">No ${MKT[mk]} prices yet.</p>`; return; }

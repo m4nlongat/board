@@ -154,7 +154,7 @@
     list.querySelector('.sl-none')?.remove();
     for (const b of doc.items) { const k = keyOf(b); let c = had.get(k); had.delete(k); const fresh = !c; if (fresh) c = card(b); paint(c, b); const at = prev ? prev.nextSibling : list.firstChild; if (c !== at) list.insertBefore(c, at); if (fresh && open && !still()) c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); prev = c; }
     for (const c of had.values()) c.remove();
-    if (!n) list.innerHTML = '<div class="sl-none"><b>Your slip is empty</b><p>Tap any price on Odds, Edges or Props. Every book\u2019s price for that bet lands here.</p></div>';
+    if (!n) list.innerHTML = '<div class="sl-none"><b>Your slip is empty</b><p>Tap any price on Odds, Edges or Props. Every book\u2019s price for that bet lands here.</p><a href="/bets#add">Already placed it? Add it from a picture</a></div>';
     sheet.classList.toggle('par', doc.mode === 'parlay'); for (const m of el.querySelectorAll('[data-mode]')) m.setAttribute('aria-pressed', String(m.dataset.mode === doc.mode));
     $('.sl-mode').hidden = n < 2; $('.sl-f').hidden = !n; drawParlay(); nums();
     set(pill.querySelector('.sl-n'), String(n)); pill.hidden = !n || (open && !phone.matches);
