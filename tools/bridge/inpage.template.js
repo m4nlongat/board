@@ -7,13 +7,15 @@
   const SPORTS = { 'football/NFL': 'nfl', 'football/NCAAF': 'ncaaf', 'baseball/MLB': 'mlb', 'hockey/NHL': 'nhl' };
   const POST_MS = 500, BOARD_MS = 2500;
   const BOOK_MAP = { SHARPBOOKC: 'circa', STN: 'stn', BOOMERS: 'boom', HARDROCK: 'hardrock', PINNACLE: 'pin', BETMGM: 'mgm', CAESARS: 'czr', DRAFTKINGS: 'dk', FANDUEL: 'fd', BET365: 'bet365', BETRIVERS: 'betrivers', UNIBET: 'unibet', BOVADA: 'bovada', BETONLINE: 'betonline', SHARPBOOKB: 'bookmaker', LOWVIG: 'lowvig', FANATICS: 'fanatics', NOVIG: 'novig', THESCORE: 'thescore' };
+  // Every book is sent: one this list does not name goes under its own 4codds code and the site finds its place.
+  const bookOf = (c) => BOOK_MAP[c] || (/^[A-Za-z0-9_]{2,32}$/.test(c) ? c : null);
   const state = {}; for (const s of Object.values(SPORTS)) state[s] = { roster: new Map(), books: new Map(), dirty: false };
   const emptyLine = () => ({ ml: [null, null], s: null, so: [null, null], t: null, to: [null, null] });
   const sportOfView = (v) => SPORTS[v] || null;
   function putCell(sport, gid, cell) {
     const [market, side, lineVal, , best] = cell;
     if (!Array.isArray(best) || typeof best[0] !== 'string') return;
-    const key = BOOK_MAP[best[0]], odds = best[1]; if (!Number.isFinite(odds)) return;
+    const key = bookOf(best[0]), odds = best[1]; if (!Number.isFinite(odds)) return;
     const g = state[sport].books.get(gid) || {};
     const set = (bk) => { const b = g[bk] || (g[bk] = emptyLine()); if (market === 'ml') b.ml[side === 'home' ? 0 : 1] = odds; else if (market === 'sp') { if (side === 'home') b.s = lineVal; b.so[side === 'home' ? 0 : 1] = odds; } else if (market === 'tot') { b.t = lineVal; b.to[side === 'over' ? 0 : 1] = odds; } };
     if (key) set(key); set('4c');
@@ -55,7 +57,7 @@
   // --- history enrichment: fills each book's own column (both sides), which best-per-cell can't ---
   const ENRICH_MS = 1200;
   function setBook(sport, gid, code, market, side, lineVal, odds) {
-    const key = BOOK_MAP[code]; if (!key || !Number.isFinite(odds)) return;
+    const key = bookOf(code); if (!key || !Number.isFinite(odds)) return;
     const g = state[sport].books.get(gid) || {}; const b = g[key] || (g[key] = emptyLine());
     if (market === 'ml') b.ml[side === 'home' ? 0 : 1] = odds;
     else if (market === 'sp') { if (side === 'home') b.s = lineVal; b.so[side === 'home' ? 0 : 1] = odds; }

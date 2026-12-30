@@ -27,7 +27,7 @@
   function putCell(sport, gid, cell) {
     const [market, side, lineVal, , best] = cell;
     if (!Array.isArray(best) || typeof best[0] !== 'string') return;
-    const key = BOOK_MAP[best[0]]; const odds = best[1]; if (!key || !Number.isFinite(odds)) return;
+    const key = BOOK_MAP[best[0]] || (/^[A-Za-z0-9_]{2,32}$/.test(best[0]) ? best[0] : null); const odds = best[1]; if (!key || !Number.isFinite(odds)) return;
     const g = state[sport].books.get(gid) || {}; const b = g[key] || (g[key] = emptyLine());
     if (market === 'ml') b.ml[side === 'home' ? 0 : 1] = odds;
     else if (market === 'sp') { if (side === 'home') b.s = lineVal; b.so[side === 'home' ? 0 : 1] = odds; }

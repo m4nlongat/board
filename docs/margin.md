@@ -41,7 +41,7 @@ Refit the weight with `node tools/model-proof.mjs nfl --write` (and `ncaaf`) aft
 - **Level gap.** On NFL, the anchor at the close says 49.9% and actual was 48.7% (z -1.85). The ~1.1 point gap is the same at every distance from the close, so it is a level, not a shape, and is inherited rather than corrected.
 - **My model has no demonstrated edge** (backtest below), so it is priced at its backtested weight, not raw. It is never the default.
 - **Spreads only.** Totals and moneyline ladders are not built. NHL and MLB lines are fixed, so there is no ladder.
-- **Nevada-only books** (Stations, Boomer's, Wynn, South Point, Westgate) have no prices until the 4codds bridge is connected (`tools/bridge/README.md`).
+- **Nevada-only books** (Stations, Boomer's, Wynn, South Point, Westgate) have no prices until the 4codds bridge is connected (`tools/bridge/README.md`). While it runs, 4codds also stands behind SportsGameOdds for every other book: it fills any book or market the primary feed does not have (`lib/merge.js`).
 - Pregame games only.
 
 ## Rerun
