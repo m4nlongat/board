@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live · THE.BOARD</title>
+<meta name="description" content="Every play of the game, drawn on the ice, the field or the diamond as it happens, with scores and player stats.">
+<link rel="stylesheet" href="/live/cast.css">
+<link rel="preload" href="/api/games" as="fetch" crossorigin>
+<!--ui:head-->
+</head>
+<body>
+<!--ui:nav-->
+<main class="gc" id="gc">
+  <h1 class="sr">Live games</h1>
+  <nav class="rail" id="rail" aria-label="Games"><p class="quiet">Loading scores…</p></nav>
+  <section class="show" id="show" aria-label="Game">
+    <div class="stage" id="stage">
+      <div class="score" id="score"></div>
+      <canvas id="cv" role="img" aria-label="The game, drawn play by play"></canvas>
+      <div class="call" id="call" aria-hidden="true"></div>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="line" id="line">
+      <div class="graph" id="graph"></div>
+      <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="Move through the game">
+    </div>
+    <div class="ctl" id="ctl">
+      <button type="button" id="play" aria-label="Play"></button>
+      <button type="button" id="speed" aria-label="Speed">1×</button>
+      <div class="two" id="mode" role="group" aria-label="What to play"><button type="button" data-m="all" aria-pressed="true">Every play</button><button type="button" data-m="big" aria-pressed="false">Big plays</button></div>
+      <button type="button" id="head" class="tolive" hidden>Live</button>
+    </div>
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="bars" id="bars"></div>
+    <h2 id="bigh" hidden>Big plays</h2>
+    <ol class="big" id="big"></ol>
+  </section>
+  <aside class="men" id="men" aria-label="Player stats"></aside>
+</main>
+<script type="module" src="/live/cast.js"></script>
+</body>
+</html>

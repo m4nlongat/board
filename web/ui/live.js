@@ -17,7 +17,7 @@
   const label = (r) => `${SPORT[r.sport]}: ${r.away.name} ${r.state === 'pre' ? 'at' : r.away.score + ','} ${r.home.name}${r.state === 'pre' ? '' : ' ' + r.home.score}, ${r.state === 'in' ? r.clock : r.state === 'post' ? 'final' : 'starts ' + startAt(r)}`;
   function paint(r, fresh) {
     let el = cards.get(r.key); const old = el?._r;
-    if (!el) { el = document.createElement('a'); el.className = 'lv'; el.href = `/${r.sport}/`; cards.set(r.key, el); }
+    if (!el) { el = document.createElement('a'); el.className = 'lv'; el.href = `/live#${r.sport}/${r.id}`; cards.set(r.key, el); }
     el.className = `lv ${r.state}${r.hot ? ' hot' : ''}`; el.setAttribute('aria-label', label(r)); el.style.setProperty('--tc', r.home.color || 'var(--line)');
     // One slim pill a game: the clock, both scores, where the ball is. The last play is the pill's tooltip.
     el.title = r.last || '';

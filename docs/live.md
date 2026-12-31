@@ -1,5 +1,28 @@
 # Live games, the wire, and the app icon
 
+## The Live page
+
+`/live` is one screen: every score, one game on stage, and its player stats. `lib/gamecast.js` turns ESPN's play-by-play
+into one list of plays for hockey, football and baseball; `web/live/scene.js` draws it on a canvas in three dimensions;
+`web/live/cast.js` runs the replay, the slider and the lists. A game is kept in the page once loaded and is fetched ahead
+when the pointer or a finger lands on it, so changing game took 25 to 36 ms when measured. `/live#nhl/401893033` links to a game.
+
+The picture depends only on which play it is and how far through it is, so the slider can jump anywhere. A live game
+opens at its latest play and follows it (asked every 3 seconds; an unchanged game answers in a few bytes). A finished
+game replays from the start, or only its scoring plays and the biggest swings in win chance.
+
+What is the source's and what is drawn:
+
+| | from the source | drawn |
+|---|---|---|
+| Hockey | where each shot, hit and penalty happened | the puck's path to the net |
+| Football | yard line at the start and end, left, middle or right | which of three lanes, the ball's arc |
+| Baseball | where the ball landed, its type, pitch speed | the height of the arc, typical fences (330 to 400 ft) |
+
+The line under the stage is ESPN's win chance. ESPN gives none for hockey, so there it is which team has been taking
+more shots lately. Player stats are totals for the whole game so far, whatever play is on stage. Tapping a player draws
+only his plays; football plays name players in words, so a name two teammates share is left out.
+
 ## Live games
 
 One stream, `/api/live/stream`, carries every game that is on, in every sport. `lib/live.js` looks at the engines once a
