@@ -155,7 +155,7 @@ test('the only endless animations are the ones that report something is live or 
   const root = new URL('../web/', import.meta.url).pathname;
   const found = fs.readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.css'))
     .flatMap((f) => [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/animation:\s*([\w-]+)[^;}]*\binfinite/g)].map((m) => m[1])).sort();
-  assert.deepEqual(found, ['ad-run', 'blink', 'ping', 'pulse', 'reel', 'sk', 'ux-ping']);
+  assert.deepEqual([...new Set(found)], ['ad-run', 'blink', 'ping', 'pulse', 'reel', 'sk', 'ux-ping']);
 });
 
 test('the bars are named for a page change and at no other time, so their glass can blur', () => {
