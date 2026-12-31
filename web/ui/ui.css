@@ -84,8 +84,8 @@ html{background-color:var(--bg)}html body{background-color:transparent!important
   #tbn .tbn-b{margin:0;gap:0}#tbn .tbn-b svg{width:30px;height:30px}
   #tbn .tbn-t{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:780 19px/1 var(--display);letter-spacing:-.015em;color:var(--ink)}
   #tbn .tbn-r{margin-left:0}#tbn .tbn-r button{width:40px;height:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent)}
-  /* the tab bar: five places, one thumb, the lamp over the one you are on */
-  #tbn nav{position:fixed;left:0;right:0;bottom:0;z-index:50;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  /* the tab bar: six places, one thumb, the lamp over the one you are on */
+  #tbn nav{position:fixed;left:0;right:0;bottom:0;z-index:50;isolation:isolate;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
     background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line);flex:none;justify-content:normal}
   html.ux-nav #tbn nav{view-transition-name:tbb}
   #tbn .tbn-more{display:block;height:var(--tabbar);position:static}

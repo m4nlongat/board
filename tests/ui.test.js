@@ -12,11 +12,11 @@ const ui = createUi({ root });
 test('the bar carries four pages, keeps the rest under More, and lights exactly one place', () => {
   for (const page of ['board', 'odds', 'edges', 'mybooks', 'props', 'bets', 'performance', 'news']) {
     const h = ui.nav(page), tabs = h.slice(h.indexOf('<nav'), h.indexOf('<details')), menu = h.slice(h.indexOf('<details'), h.indexOf('</details>'));
-    assert.deepEqual([...tabs.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['odds', 'edges', 'props', 'bets']);
+    assert.deepEqual([...tabs.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['live', 'odds', 'edges', 'props', 'bets']);
     assert.deepEqual([...menu.matchAll(/data-t="(\w+)"/g)].map((m) => m[1]), ['news', 'performance', 'board', 'mybooks']);
     for (const href of ['/board', '/edges', '/mybooks', '/props', '/nfl/', '/performance', '/news']) assert.ok(h.includes(`href="${href}"`), `${page} links ${href}`);
     assert.equal(h.match(/aria-current="page"/g).length, 1); assert.equal(h.match(/class="tbn-m"/g).length, 1);
-    if (['odds', 'edges', 'props', 'bets'].includes(page)) assert.match(h, new RegExp(`data-t="${page}" aria-current="page"><i class="tbn-m"`));
+    if (['live', 'odds', 'edges', 'props', 'bets'].includes(page)) assert.match(h, new RegExp(`data-t="${page}" aria-current="page"><i class="tbn-m"`));
     else { assert.match(menu, new RegExp(`data-t="${page}" aria-current="page"`)); assert.match(menu, /<details class="tbn-more" data-on><summary><i class="tbn-m"/); }
   }
   assert.equal(ui.nav('account').match(/aria-current/g), null);   // a page outside the five lights none
@@ -73,7 +73,7 @@ test('the slim header is the odds page\'s alone: the other pages keep their own'
 test('the bar is an app on a phone: an icon and a label for every place, the page title, and the home-screen meta', () => {
   for (const page of ['odds', 'edges', 'props', 'bets', 'news', 'performance', 'board', 'mybooks']) {
     const h = ui.nav(page);
-    assert.equal(h.match(/class="tbn-i"/g).length, 9, `${page}: five tabs and four menu entries each carry an icon`);
+    assert.equal(h.match(/class="tbn-i"/g).length, 10, `${page}: six tabs and four menu entries each carry an icon`);
     assert.equal(h.match(/<span class="tbn-t"/g).length, 1);
   }
   assert.match(ui.nav('edges'), /<span class="tbn-t" aria-hidden="true">Edges<\/span>/);

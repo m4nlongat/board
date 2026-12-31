@@ -25,6 +25,8 @@ Nothing moves for decoration, and with reduced motion (or the Motion switch off)
 | Lamp glides between tabs (.38s, slight overshoot, desktop) | A tab is chosen | The eye follows where it went. |
 | Page rises into place (phone: .12s out, .26s in) or cross-fades (.2s) | Going to another page | Reads as an app screen. The bars stay put. The old page leaves faster than the new one arrives. |
 | Theme opens as a circle from the button (.6s) | The theme is switched | Ties the change to the press, and softens a full-screen light and dark flip. |
+| Each play on the Live page, and the camera leaning toward a goal | A play happens, or a replay reaches it | The movement is the play: where it started, where it ended, who had it. |
+| Goal, Touchdown, Home run in large type (1.5s), rings and sparks | A replay or a live game reaches a score, an interception or a fumble | The moments a fan would call out, and only those. |
 | Buttons press in (.97) | A press | Confirms the touch before the network answers. |
 | Ping on the live dot, loading shimmer, progress bar, tape on the Odds page | While live, loading, or (tape) while not hovered | The only loops. A test holds this list, so a new loop needs a reason. |
 
