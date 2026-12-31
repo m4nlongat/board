@@ -33,7 +33,7 @@ export function createScene(canvas) {
     const s = c.zoom * W;
     return (px, py, pz = 0) => { const a = px - c.eye[0], b = py - c.eye[1], d = pz - c.eye[2], k = Math.max(4, a * z[0] + b * z[1] + d * z[2]); return [W / 2 + ((a * x[0] + b * x[1]) / k) * s, H * c.sink - ((a * y[0] + b * y[1] + d * y[2]) / k) * s, s / k]; };
   }
-  const tall = () => W / H < 1.35;
+  const tall = () => W / H < 1.08;
   // On a tall screen the rink and the field stand up and home attacks away from you; on a wide one you sit at the side.
   function want(p, t) {
     const T = tall();
@@ -44,7 +44,7 @@ export function createScene(canvas) {
     }
     if (game.sport === 'mlb') { const deep = p?.x != null ? clamp(ball(p)[1] / 380, 0.25, 1) : 0.6, side = p?.x != null ? ball(p)[0] * 0.12 : 0; return { eye: [side * -0.6, T ? -190 : -200, T ? 400 : 290], at: [side * 0.6, (T ? 150 : 165) + deep * 20, 0], zoom: T ? 1.06 : 0.78, sink: T ? 0.47 : 0.5 }; }
     const c = p?.x1 != null ? mix(p.x0, clamp(p.x1, 0, 100), ease(t)) : cam?.fx ?? 50;
-    if (T) { const x = clamp(c, 24, 72) * YARD; return { eye: [x - 150, 0, 175], at: [x, 0, 0], zoom: 0.98, sink: 0.54, fx: c }; }
+    if (T) { const x = clamp(c, 24, 72) * YARD; return { eye: [x - 150, 0, 175], at: [x, 0, 0], zoom: 0.98, sink: 0.6, fx: c }; }
     const x = clamp(c, 32, 68) * YARD; return { eye: [x, -170, 150], at: [x, -4, 0], zoom: 0.84, sink: 0.46, fx: c };
   }
   function aim(p, t, snap) {
@@ -74,7 +74,7 @@ export function createScene(canvas) {
     path([[-30, -Y, 0], [330, -Y, 0], [330, Y, 0], [-30, Y, 0]], true); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1.5; g.stroke();
     g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 10; i < 100; i += 10) { const s = P(i * YARD, -Y + 12, 0); g.font = `700 ${clamp(s[2] * 9, 8, 22)}px Geist,system-ui,sans-serif`; g.fillStyle = 'rgba(255,255,255,.42)'; g.fillText(i > 50 ? 100 - i : i, s[0], s[1]); }
     for (const [x, T] of [[-5, game.home], [105, game.away]]) { const s = P(x * YARD, 0, 0); g.font = `800 ${clamp(s[2] * 16, 10, 34)}px "Archivo Wide",Geist,system-ui,sans-serif`; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(T.abbr, s[0], s[1]); }
-    for (const x of [-10, 110]) { line([[x * YARD, 0, 0], [x * YARD, 0, 10]], '#f5c84b', 2); line([[x * YARD, -9, 34], [x * YARD, -9, 10], [x * YARD, 9, 10], [x * YARD, 9, 34]], '#f5c84b', 2); }
+    for (const x of [-10, 110]) { line([[x * YARD, 0, 0], [x * YARD, 0, 10]], '#f5c84b', 2); line([[x * YARD, -9, 24], [x * YARD, -9, 10], [x * YARD, 9, 10], [x * YARD, 9, 24]], '#f5c84b', 2); }
   }
   // Left field to right field, drawn to typical fences (330 down the lines, 400 to center).
   const fence = (a) => 330 + 70 * Math.sin((a - Math.PI / 4) * 2) ** 1.3;
