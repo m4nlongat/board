@@ -264,3 +264,102 @@ html.ux-still :is(.t-plot .fg,.t-menu,.t-sheet,.t-scrim){animation:none}html.ux-
   .t-row>.t-w>b{align-items:flex-start}.t-row>.t-w>b>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}.t-row>.t-w .b-g{margin-top:1px}
   .b-act span{flex:1 1 100%}.b-act button{flex:1 1 0;padding:0 8px}
   .t-sheet{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:calc(100dvh - 60px);border-radius:26px 26px 0 0;animation-name:ad-up}}
+
+/* A bet in play: how it stands now, and for a player or a total, how far along it is. */
+.t-now{font-style:normal;font-weight:650}.t-now.up{color:var(--money,#30D17B)}.t-now.dn{color:var(--loss,#FF5C52)}.t-now.eq{color:var(--ink)}
+.t-prog{display:block;height:3px;margin-top:5px;border-radius:2px;background:var(--fill-2);text-decoration:none;position:relative;overflow:hidden;max-width:220px}.t-prog::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--of)*100%);border-radius:inherit;background:currentColor;transition:width .4s var(--ux-ease,ease)}.t-prog.up{color:var(--money,#30D17B)}.t-prog.dn{color:var(--loss,#FF5C52)}.t-prog.eq{color:var(--ux-gold)}
+.t-watch{display:inline-flex;align-items:center;margin:4px 0 10px;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink);font-weight:650;font-size:14px;text-decoration:none}.t-watch::before{content:"";width:8px;height:8px;margin-right:8px;border-radius:50%;background:#FF5C52}
+@media (prefers-reduced-motion:reduce){.t-prog::after{transition:none}}
+
+/* ---------- Live, Up next, Settled, Breakdowns ----------
+   What is on now comes first: on a phone the open bets used to start below the fold, under the profit line. */
+.t-tabs{display:flex;gap:22px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.t-tabs::-webkit-scrollbar{display:none}
+.t-tabs button{position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;height:42px;padding:0;border:0;background:none;color:var(--ink-3);font-size:15px;font-weight:650;white-space:nowrap}
+.t-tabs button small{min-width:20px;padding:2px 6px;border-radius:9px;background:var(--fill);color:var(--ink-2);font:650 12px/1.2 var(--mono);text-align:center}
+.t-tabs button[aria-selected=true]{color:var(--ink)}
+.t-tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--ink)}
+.t-rec{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--loss);font-style:normal}
+.t-tabs .t-rec{animation:blink 1.6s ease-in-out infinite}
+/* At risk, max win, how many */
+.t-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin:0;padding:16px 18px;border-radius:var(--r);background:var(--surface) var(--lit);box-shadow:var(--sh-card)}
+.t-sum dt{color:var(--ink-3);font-size:12.5px;font-weight:500}
+.t-sum dd{margin:4px 0 0;font:650 22px/1.1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.t-sum div:nth-child(2){text-align:center}.t-sum div:nth-child(3){text-align:right}
+.t-tally{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-weight:600}
+.t-tally span{display:inline-flex;align-items:center;gap:6px}.t-tally i{width:8px;height:8px;border-radius:50%;background:currentColor}.t-tally .eq{color:var(--ink-2)}
+/* Your games */
+.t-games .t-day{margin-top:20px}
+.t-gs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.t-gs::-webkit-scrollbar{display:none}
+.t-gc{flex:none;display:grid;gap:7px;width:142px;padding:12px 13px;border-radius:18px;background:var(--surface);box-shadow:var(--sh-card),inset 0 0 0 1.5px var(--line);color:var(--ink);text-decoration:none;scroll-snap-align:start;transition:transform .15s var(--ux-ease)}
+.t-gc.up{box-shadow:var(--sh-card),inset 0 0 0 1.5px color-mix(in srgb,var(--money) 70%,transparent)}
+.t-gc.dn{box-shadow:var(--sh-card),inset 0 0 0 1.5px color-mix(in srgb,var(--loss) 70%,transparent)}
+.t-gc:active{transform:scale(.97)}
+.t-gt{display:flex;align-items:center;gap:8px;min-width:0}.t-gt .lg{width:22px;height:22px;object-fit:contain}
+.t-gt b{flex:1;font-size:14px;font-weight:700}.t-gt em{font:700 15px/1 var(--mono);font-style:normal}
+.t-gc small{display:flex;align-items:center;gap:6px;color:var(--ink-3);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-gc u{padding-top:7px;border-top:1px solid var(--line);color:var(--ink-2);font:600 12.5px/1.2 var(--mono);text-decoration:none;white-space:nowrap}.t-gc u i{margin:0 4px;font-style:normal;color:var(--ink-3)}
+.t-on{display:inline-flex;align-items:center;gap:6px;color:var(--loss);font-weight:700}
+/* Sort */
+.t-sort{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 4px 10px;color:var(--ink-3);font-size:13px;font-weight:600}
+.t-sort:empty{margin:14px 0 0}
+.t-sort div{display:flex;gap:6px}
+.t-sort button{height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--fill);color:var(--ink-2);font-size:13px;font-weight:650}
+.t-sort button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* A bet card: what it is and its price, the game in a box, then the money. */
+.t-cards{background:none;box-shadow:none;overflow:visible;display:grid;gap:12px}
+.t-cards .t-it{border-radius:var(--r);background:var(--surface);box-shadow:var(--sh-card);overflow:hidden}
+.t-cards .t-it+.t-it{border-top:0}
+.t-cd .t-row{grid-template-columns:44px minmax(0,1fr) auto;row-gap:12px;padding:15px 16px 14px}
+.t-cd.s-up{box-shadow:var(--sh-card),inset 3px 0 0 var(--money)}.t-cd.s-dn{box-shadow:var(--sh-card),inset 3px 0 0 var(--loss)}
+.t-odds{font:700 17px/1 var(--mono);font-variant-numeric:tabular-nums}
+.t-sb{grid-column:1/-1;display:grid;gap:9px;padding:11px 13px;border-radius:14px;background:var(--fill)}
+.t-sb:empty{display:none}
+.t-sbg{display:flex;align-items:center;gap:12px}
+.t-sbs{flex:1;display:grid;gap:7px;min-width:0}
+.t-sbt{display:flex;align-items:center;gap:9px;color:var(--ink-2)}.t-sbt.me{color:var(--ink)}
+.t-sbt .lg{width:20px;height:20px;object-fit:contain}.t-sbt b{flex:1;font-size:14px;font-weight:650}.t-sbt.me b{font-weight:800}
+.t-sbt em{min-width:24px;font:700 16px/1 var(--mono);font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.t-ball{order:-1;width:6px;height:6px;margin-right:-3px;border-radius:50%;background:#C98A4B}
+.t-sbc{display:grid;justify-items:end;gap:4px;padding-left:12px;border-left:1px solid var(--line);font-size:13px;white-space:nowrap}
+.t-sbc b{font-weight:700}.t-sbc small{color:var(--ink-3);font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.t-sbn{display:block;padding-top:9px;border-top:1px solid var(--line);font-size:13.5px}.t-sbn .t-prog{max-width:none}
+.t-money{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;color:var(--ink-3);font-size:12.5px;font-weight:500}
+.t-money span{display:grid;gap:3px}.t-money span+span{text-align:right}
+.t-money b{color:var(--ink);font:650 15px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.t-void span{display:block;margin-top:6px;color:var(--ink-3);font-size:14px}
+/* The open bet: its chance now, its price over time, its details */
+.t-wp{display:flex;align-items:center;gap:14px;margin:2px 16px 12px;padding:14px;border-radius:15px;background:var(--fill)}
+.t-wp svg{flex:none;width:64px;height:64px}.t-wp circle{fill:none;stroke-width:7}.t-wp .bg{stroke:var(--fill-2)}.t-wp .fg{stroke:var(--money);stroke-linecap:round}
+.t-wp span{display:grid;gap:2px;min-width:0}.t-wp small{color:var(--ink-3);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.t-wp b{font:700 26px/1.1 var(--mono)}.t-wp u{color:var(--ink-2);font-size:13px;text-decoration:none}
+.t-ph{margin:0 16px 12px;padding:14px 14px 12px;border-radius:15px;background:var(--fill)}
+.t-ph.none{color:var(--ink-3);font-size:13px;line-height:1.45}
+.t-ph figcaption{display:flex;justify-content:space-between;gap:10px;font-size:13px}.t-ph figcaption small{color:var(--ink-3)}
+.t-phg{position:relative;height:120px;margin:10px 0 8px}
+.t-phg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.t-phg .l{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.t-phg .g{stroke:var(--ink-3);stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.t-me,.t-end{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--money);box-shadow:0 0 0 3px var(--fill)}
+.t-end{background:var(--ink)}
+.t-chip{position:absolute;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:10px;background:var(--raise);box-shadow:var(--sh-card);font:700 12.5px/1 var(--mono);white-space:nowrap}
+.t-chip em{color:var(--money);font:600 11.5px/1 var(--font);font-style:normal}
+.t-hi,.t-lo{position:absolute;right:0;color:var(--ink-3);font:600 11px/1 var(--mono)}.t-hi{top:0}.t-lo{bottom:0}
+.t-ph p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.45}
+.t-facts{margin:0 16px 12px;padding:2px 14px;border-radius:15px;background:var(--fill)}
+.t-facts div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}.t-facts div+div{border-top:1px solid var(--line)}
+.t-facts dt{color:var(--ink-3);font-size:13.5px}.t-facts dd{display:flex;align-items:center;gap:8px;margin:0;font:650 14.5px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.t-facts .t-bk{font-family:var(--font)}
+.t-legs em small{display:block;color:var(--ink-3);font-size:11px;font-weight:500}
+@media (max-width:760px){
+  .t-tabs{margin-inline:-20px;padding-inline:20px;gap:20px}
+  .t-sum{padding:14px 16px}.t-sum dd{font-size:19px}
+  .t-gs{margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+  .t-cards{margin-inline:0}.t-cards .t-it{border-radius:20px}
+  .t-cd .t-row{padding:14px 14px 13px}
+  .t-wp,.t-ph,.t-facts{margin-inline:14px}
+  .t-chart{min-height:150px}}
+@media (min-width:761px){.t-gc{width:160px}.t-cards{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));align-items:start}}
+@media (prefers-reduced-motion:reduce){.t-tabs .t-rec{animation:none}.t-gc{transition:none}}
+html.ux-still .t-tabs .t-rec{animation:none}

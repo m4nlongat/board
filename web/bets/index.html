@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bets · THE.BOARD</title>
-<meta name="description" content="Your bet tracker: profit, return and record for any period, a profit line, filters, breakdowns and a calendar, with a grade for every price and results from final scores.">
+<meta name="description" content="Your bet tracker: what is live and up next with scores and prices, then profit, return and record for any period, a profit line, filters, breakdowns and a calendar, with a grade for every price and results from final scores.">
 <meta name="theme-color" content="#0A0B0F">
 <link rel="stylesheet" href="/board/board.css">
 <link rel="stylesheet" href="/bets/bets.css">
@@ -23,18 +23,26 @@
   </header>
   <div id="empty" hidden></div>
   <div id="body" hidden>
-    <div class="t-head" id="head">
-      <section class="t-perf" aria-label="Performance">
-        <dl class="t-stats" id="stats"></dl>
-        <div class="t-chart" id="chart"></div>
-      </section>
-      <section class="t-cal" id="cal" aria-label="Calendar"></section>
-    </div>
-    <div class="t-chips" id="chips" role="group" aria-label="Filters"></div>
-    <div class="t-tiles" id="tiles" hidden></div>
-    <div class="t-seg" id="view" role="tablist" aria-label="View"></div>
-    <div id="list" role="tabpanel"></div>
-    <div id="brk" role="tabpanel" hidden></div>
+    <nav class="t-tabs" id="tabs" role="tablist" aria-label="Bets"></nav>
+    <section id="now" role="tabpanel" hidden>
+      <dl class="t-sum" id="sum"></dl>
+      <div class="t-games" id="games" hidden></div>
+      <div class="t-sort" id="sort"></div>
+      <div id="olist"></div>
+    </section>
+    <section id="past" role="tabpanel">
+      <div class="t-head" id="head">
+        <section class="t-perf" aria-label="Performance">
+          <dl class="t-stats" id="stats"></dl>
+          <div class="t-chart" id="chart"></div>
+        </section>
+        <section class="t-cal" id="cal" aria-label="Calendar"></section>
+      </div>
+      <div class="t-chips" id="chips" role="group" aria-label="Filters"></div>
+      <div class="t-tiles" id="tiles" hidden></div>
+      <div id="list"></div>
+      <div id="brk" hidden></div>
+    </section>
   </div>
 </main>
 <div class="t-scrim" id="fScrim" hidden></div>

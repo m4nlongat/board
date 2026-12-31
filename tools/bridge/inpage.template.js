@@ -19,7 +19,7 @@
     const g = state[sport].books.get(gid) || {};
     const set = (bk) => { const b = g[bk] || (g[bk] = emptyLine()); if (market === 'ml') b.ml[side === 'home' ? 0 : 1] = odds; else if (market === 'sp') { if (side === 'home') b.s = lineVal; b.so[side === 'home' ? 0 : 1] = odds; } else if (market === 'tot') { b.t = lineVal; b.to[side === 'over' ? 0 : 1] = odds; } };
     if (key) set(key); set('4c');
-    g.__at = Date.now(); state[sport].books.set(gid, g); state[sport].dirty = true;
+    g.__at = window.__TB_LAST__ = Date.now(); state[sport].books.set(gid, g); state[sport].dirty = true;
   }
   const NativeWS = window.WebSocket; let currentView = null;
   window.WebSocket = function (url, protocols) {
@@ -47,7 +47,7 @@
     badge();
   }
   // A small status pill on the 4codds page, so it is clear the relay runs and whether each board accepts it.
-  const sent = {};
+  const sent = {}; window.__TB_SENT__ = sent;
   function badge() {
     let el = document.getElementById('tb-bridge'); if (!el) { el = document.createElement('div'); el.id = 'tb-bridge'; el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:2147483647;font:600 12px/1.35 system-ui,sans-serif;background:#0B0D12;color:#F2F5FA;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:320px'; document.body.appendChild(el); }
     const rows = TARGETS.map((t) => { const s = sent[t.url], host = t.url.replace(/^https?:\/\//, '').split('/')[0].split('.')[0];
@@ -62,7 +62,7 @@
     if (market === 'ml') b.ml[side === 'home' ? 0 : 1] = odds;
     else if (market === 'sp') { if (side === 'home') b.s = lineVal; b.so[side === 'home' ? 0 : 1] = odds; }
     else if (market === 'tot') { b.t = lineVal; b.to[side === 'over' ? 0 : 1] = odds; }
-    g.__at = Date.now(); state[sport].books.set(gid, g); state[sport].dirty = true;
+    g.__at = window.__TB_LAST__ = Date.now(); state[sport].books.set(gid, g); state[sport].dirty = true;
   }
   async function history(gid, market, line) {
     const q = line != null ? '?market=' + market + '&line=' + line : '?market=' + market;
