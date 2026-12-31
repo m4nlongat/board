@@ -425,7 +425,7 @@
     const mk = st.open.mk, v = view(g.markets[mk]), abbr = g.awayAbbr && g.homeAbbr;
     $('.dhead').innerHTML = `<div class="dmatch"><div class="when">${when(g)}${v?.hold != null ? `<span title="Median book margin at this number">hold ${v.hold}%</span>` : ''}${arbBadge(g, v)}</div>
       <h2 id="dtitle"${abbr ? '' : ' class="long"'}>${abbr ? `<b>${logo(g.awayLogo)}${esc(g.awayAbbr)}</b><i>at</i><b>${logo(g.homeLogo)}${esc(g.homeAbbr)}</b>` : `${esc(g.away)} <i>at</i> ${esc(g.home)}`}</h2>${abbr ? `<p>${esc(g.away)} at ${esc(g.home)}</p>` : ''}</div>
-      <a class="full" href="/${st.sport}/#game/${encodeURIComponent(g.id)}">Full analysis ›</a><button class="x" id="dclose" aria-label="Close">×</button>`;
+      ${g.state === 'in' || (g.state === 'pre' && Date.parse(g.start) < Date.now() + 3 * 3600e3) ? `<a class="full gowatch" href="/live/go?sport=${encodeURIComponent(st.sport)}&home=${encodeURIComponent(g.home)}&away=${encodeURIComponent(g.away)}">${g.state === 'in' ? 'Watch live' : 'Gamecast'}</a>` : ''}<a class="full" href="/${st.sport}/#game/${encodeURIComponent(g.id)}">Full analysis ›</a><button class="x" id="dclose" aria-label="Close">×</button>`;
     $('.dtabs').innerHTML = Object.keys(MKT).filter((k) => g.markets[k]).map((k) => `<button data-dm="${k}" class="${k === mk ? 'on' : ''}" role="tab" aria-selected="${k === mk}">${MKT[k][0].toUpperCase() + MKT[k].slice(1)}</button>`).join('');
     if (!v) { $('#dbody').innerHTML = `<p class="dmodel">${modelSay(g)}</p><p class="muted">No ${MKT[mk]} prices yet.</p>`; return; }
     const stake = Math.max(0, +st.stake || 0), sides = mk === 't' ? ['over', 'under'] : ['away', 'home'];

@@ -47,7 +47,7 @@
     badge();
   }
   // A small status pill on the 4codds page, so it is clear the relay runs and whether each board accepts it.
-  const sent = {}; window.__TB_SENT__ = sent;   // read by the bridge agent's watchdog
+  const sent = {}; window.__TB_SENT__ = sent;
   function badge() {
     let el = document.getElementById('tb-bridge'); if (!el) { el = document.createElement('div'); el.id = 'tb-bridge'; el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:2147483647;font:600 12px/1.35 system-ui,sans-serif;background:#0B0D12;color:#F2F5FA;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:320px'; document.body.appendChild(el); }
     const rows = TARGETS.map((t) => { const s = sent[t.url], host = t.url.replace(/^https?:\/\//, '').split('/')[0].split('.')[0];
